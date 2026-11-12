@@ -1,0 +1,421 @@
+/* ==========================================================================
+   Gale Research and Thesis Tracker (RTS) — Global design system
+   --------------------------------------------------------------------------
+   1. Brand palette        — the ONLY raw brand hex values in the codebase.
+   2. Semantic tokens      — what components consume (switch per theme).
+   3. Tailwind bridge      — exposes tokens as utilities (bg-surface, text-fg…).
+   Rule: components never use raw hex values or ad-hoc fonts. Use a token.
+   ========================================================================== */
+
+@import 'tailwindcss';
+
+/* Dark mode is driven by <html data-theme="dark"> (see ThemeProvider). */
+@custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
+
+/* -------------------------------------------------------------------------- */
+/* 1. Brand palette (supplied — do not change)                                */
+/* -------------------------------------------------------------------------- */
+:root {
+  /* Light */
+  --rts-brand-navy: #0b2740;
+  --rts-brand-blue: #1687c5;
+  --rts-brand-teal: #16b7b1;
+  --rts-brand-app-bg: #f7f9fb;
+  --rts-brand-surface: #ffffff;
+  --rts-brand-muted-bg: #eff3f6;
+
+  /* Dark */
+  --rts-brand-dark-bg: #071a2c;
+  --rts-brand-dark-border: #1c4a6d;
+  --rts-brand-dark-blue: #269bda;
+
+  /* Semantic status hues (not brand colours — feedback states only) */
+  --rts-status-success: #1f9d55;
+  --rts-status-warning: #b7791f;
+  --rts-status-danger: #d14343;
+  --rts-status-warning-tint: #f5b13d;
+
+  /* ------------------------------------------------------------------------ */
+  /* Typography                                                               */
+  /* ------------------------------------------------------------------------ */
+  --rts-font-family-base: 'Inter', 'Segoe UI', 'OV Soge', 'Poppins', Arial, sans-serif;
+  --rts-font-family-display: 'Inter', 'Segoe UI', 'OV Soge', 'Poppins', Arial, sans-serif;
+
+  --rts-font-weight-regular: 400;
+  --rts-font-weight-medium: 500;
+  --rts-font-weight-semibold: 600;
+  --rts-font-weight-bold: 700;
+
+  /* Type scale (Figma: Display / Page title / Section / Body / Caption) */
+  --rts-font-size-display-lg: 2.75rem; /* 44 — marketing hero */
+  --rts-font-size-display: 2.25rem; /* 36 */
+  --rts-font-size-display-sm: 2rem; /* 32 — mobile */
+  --rts-font-size-page-title: 1.75rem; /* 28 */
+  --rts-font-size-page-title-sm: 1.5rem; /* 24 — mobile */
+  --rts-font-size-section: 1.125rem; /* 18 */
+  --rts-font-size-body: 0.875rem; /* 14 */
+  --rts-font-size-body-lg: 1rem; /* 16 */
+  --rts-font-size-caption: 0.75rem; /* 12 */
+  --rts-font-size-micro: 0.6875rem; /* 11 */
+
+  /* ------------------------------------------------------------------------ */
+  /* Spacing (Figma: 4 / 8 / 12 / 16 / 20 / 24 / 32 / 40 / 48 / 64)          */
+  /* ------------------------------------------------------------------------ */
+  --rts-space-1: 4px;
+  --rts-space-2: 8px;
+  --rts-space-3: 12px;
+  --rts-space-4: 16px;
+  --rts-space-5: 20px;
+  --rts-space-6: 24px;
+  --rts-space-8: 32px;
+  --rts-space-10: 40px;
+  --rts-space-12: 48px;
+  --rts-space-16: 64px;
+
+  /* Radii (Figma: 6 / 8 / 12 / 16 / pill) */
+  --rts-radius-xs: 6px;
+  --rts-radius-sm: 8px;
+  --rts-radius-md: 12px;
+  --rts-radius-lg: 16px;
+  --rts-radius-pill: 999px;
+
+  /* Borders */
+  --rts-border-width: 1px;
+  --rts-border-width-focus: 2px;
+
+  /* Layout (Figma: 1440 × 1024 desktop frame, 252px sidebar, 40–44 controls) */
+  --rts-layout-sidebar-width: 252px;
+  --rts-layout-topbar-height: 64px;
+  --rts-layout-bottom-nav-height: 64px;
+  --rts-layout-content-max: 1080px;
+  --rts-layout-content-inset: 40px;
+  --rts-layout-main-max: calc(var(--rts-layout-content-max) + 2 * var(--rts-layout-content-inset));
+  --rts-control-height-sm: 32px;
+  --rts-control-height-md: 40px;
+  --rts-control-height-lg: 44px;
+
+  /* Motion */
+  --rts-duration-fast: 120ms;
+  --rts-duration-base: 200ms;
+  --rts-ease-standard: cubic-bezier(0.2, 0, 0, 1);
+}
+
+/* -------------------------------------------------------------------------- */
+/* 2. Semantic tokens — light theme (default)                                 */
+/* -------------------------------------------------------------------------- */
+:root {
+  color-scheme: light;
+
+  --rts-color-app-bg: var(--rts-brand-app-bg);
+  --rts-color-surface: var(--rts-brand-surface);
+  --rts-color-surface-muted: var(--rts-brand-muted-bg);
+  --rts-color-surface-raised: var(--rts-brand-surface);
+
+  /* Text — neutral greys are tints of navy so no foreign hues are introduced */
+  --rts-color-fg: var(--rts-brand-navy);
+  --rts-color-fg-muted: color-mix(in srgb, var(--rts-brand-navy) 68%, var(--rts-brand-surface));
+  --rts-color-fg-subtle: color-mix(in srgb, var(--rts-brand-navy) 48%, var(--rts-brand-surface));
+  --rts-color-fg-inverse: var(--rts-brand-surface);
+
+  --rts-color-border: color-mix(in srgb, var(--rts-brand-navy) 14%, var(--rts-brand-surface));
+  --rts-color-border-strong: color-mix(in srgb, var(--rts-brand-navy) 24%, var(--rts-brand-surface));
+
+  --rts-color-primary: var(--rts-brand-blue);
+  --rts-color-primary-hover: color-mix(in srgb, var(--rts-brand-blue) 86%, var(--rts-brand-navy));
+  --rts-color-primary-fg: var(--rts-brand-surface);
+  --rts-color-primary-soft: color-mix(in srgb, var(--rts-brand-blue) 10%, var(--rts-brand-surface));
+  --rts-color-accent: var(--rts-brand-teal);
+  --rts-color-accent-soft: color-mix(in srgb, var(--rts-brand-teal) 12%, var(--rts-brand-surface));
+
+  --rts-color-info: var(--rts-brand-blue);
+  --rts-color-info-soft: color-mix(in srgb, var(--rts-brand-blue) 10%, var(--rts-brand-surface));
+  --rts-color-success: var(--rts-status-success);
+  --rts-color-success-soft: color-mix(in srgb, var(--rts-status-success) 12%, var(--rts-brand-surface));
+  --rts-color-warning: var(--rts-status-warning);
+  --rts-color-warning-soft: color-mix(in srgb, var(--rts-status-warning-tint) 18%, var(--rts-brand-surface));
+  --rts-color-danger: var(--rts-status-danger);
+  --rts-color-danger-soft: color-mix(in srgb, var(--rts-status-danger) 10%, var(--rts-brand-surface));
+  --rts-color-neutral: color-mix(in srgb, var(--rts-brand-navy) 62%, var(--rts-brand-surface));
+  --rts-color-neutral-soft: var(--rts-brand-muted-bg);
+
+  --rts-color-focus-ring: color-mix(in srgb, var(--rts-brand-blue) 35%, transparent);
+  --rts-color-overlay: color-mix(in srgb, var(--rts-brand-navy) 48%, transparent);
+
+  /* Sidebar (navy in light mode — Figma "Theme parity") */
+  --rts-color-sidebar-bg: var(--rts-brand-navy);
+  --rts-color-sidebar-fg: var(--rts-brand-surface);
+  --rts-color-sidebar-fg-muted: color-mix(in srgb, var(--rts-brand-surface) 64%, var(--rts-brand-navy));
+  --rts-color-sidebar-item: color-mix(in srgb, var(--rts-brand-dark-bg) 60%, var(--rts-brand-navy));
+  --rts-color-sidebar-item-hover: color-mix(in srgb, var(--rts-brand-dark-border) 55%, var(--rts-brand-navy));
+  --rts-color-sidebar-item-active: color-mix(in srgb, var(--rts-brand-dark-border) 85%, var(--rts-brand-navy));
+  --rts-color-sidebar-border: color-mix(in srgb, var(--rts-brand-dark-border) 70%, var(--rts-brand-navy));
+  --rts-color-sidebar-indicator: var(--rts-brand-teal);
+
+  /* Shadows (navy-tinted) */
+  --rts-shadow-xs: 0 1px 2px color-mix(in srgb, var(--rts-brand-navy) 6%, transparent);
+  --rts-shadow-sm: 0 1px 2px color-mix(in srgb, var(--rts-brand-navy) 6%, transparent),
+    0 1px 3px color-mix(in srgb, var(--rts-brand-navy) 5%, transparent);
+  --rts-shadow-md: 0 4px 12px -2px color-mix(in srgb, var(--rts-brand-navy) 10%, transparent),
+    0 2px 4px -2px color-mix(in srgb, var(--rts-brand-navy) 6%, transparent);
+  --rts-shadow-lg: 0 16px 40px -12px color-mix(in srgb, var(--rts-brand-navy) 22%, transparent);
+}
+
+/* -------------------------------------------------------------------------- */
+/* Semantic tokens — dark theme (same hierarchy, theme tokens only)          */
+/* -------------------------------------------------------------------------- */
+[data-theme='dark'] {
+  color-scheme: dark;
+
+  --rts-color-app-bg: var(--rts-brand-dark-bg);
+  --rts-color-surface: var(--rts-brand-navy);
+  --rts-color-surface-muted: color-mix(in srgb, var(--rts-brand-dark-border) 35%, var(--rts-brand-navy));
+  --rts-color-surface-raised: color-mix(in srgb, var(--rts-brand-dark-border) 22%, var(--rts-brand-navy));
+
+  --rts-color-fg: var(--rts-brand-surface);
+  --rts-color-fg-muted: color-mix(in srgb, var(--rts-brand-surface) 72%, var(--rts-brand-dark-bg));
+  --rts-color-fg-subtle: color-mix(in srgb, var(--rts-brand-surface) 50%, var(--rts-brand-dark-bg));
+  --rts-color-fg-inverse: var(--rts-brand-navy);
+
+  --rts-color-border: var(--rts-brand-dark-border);
+  --rts-color-border-strong: color-mix(in srgb, var(--rts-brand-dark-border) 70%, var(--rts-brand-surface));
+
+  --rts-color-primary: var(--rts-brand-dark-blue);
+  --rts-color-primary-hover: color-mix(in srgb, var(--rts-brand-dark-blue) 85%, var(--rts-brand-surface));
+  --rts-color-primary-fg: var(--rts-brand-surface);
+  --rts-color-primary-soft: color-mix(in srgb, var(--rts-brand-dark-blue) 16%, var(--rts-brand-navy));
+  --rts-color-accent: var(--rts-brand-teal);
+  --rts-color-accent-soft: color-mix(in srgb, var(--rts-brand-teal) 16%, var(--rts-brand-navy));
+
+  --rts-color-info: var(--rts-brand-dark-blue);
+  --rts-color-info-soft: color-mix(in srgb, var(--rts-brand-dark-blue) 18%, var(--rts-brand-navy));
+  --rts-color-success: color-mix(in srgb, var(--rts-status-success) 75%, var(--rts-brand-surface));
+  --rts-color-success-soft: color-mix(in srgb, var(--rts-status-success) 20%, var(--rts-brand-navy));
+  --rts-color-warning: color-mix(in srgb, var(--rts-status-warning-tint) 85%, var(--rts-brand-surface));
+  --rts-color-warning-soft: color-mix(in srgb, var(--rts-status-warning-tint) 16%, var(--rts-brand-navy));
+  --rts-color-danger: color-mix(in srgb, var(--rts-status-danger) 78%, var(--rts-brand-surface));
+  --rts-color-danger-soft: color-mix(in srgb, var(--rts-status-danger) 18%, var(--rts-brand-navy));
+  --rts-color-neutral: color-mix(in srgb, var(--rts-brand-surface) 68%, var(--rts-brand-dark-bg));
+  --rts-color-neutral-soft: color-mix(in srgb, var(--rts-brand-dark-border) 40%, var(--rts-brand-navy));
+
+  --rts-color-focus-ring: color-mix(in srgb, var(--rts-brand-dark-blue) 45%, transparent);
+  --rts-color-overlay: color-mix(in srgb, var(--rts-brand-dark-bg) 72%, transparent);
+
+  --rts-color-sidebar-bg: var(--rts-brand-dark-bg);
+  --rts-color-sidebar-fg: var(--rts-brand-surface);
+  --rts-color-sidebar-fg-muted: color-mix(in srgb, var(--rts-brand-surface) 60%, var(--rts-brand-dark-bg));
+  --rts-color-sidebar-item: var(--rts-brand-navy);
+  --rts-color-sidebar-item-hover: color-mix(in srgb, var(--rts-brand-dark-border) 50%, var(--rts-brand-navy));
+  --rts-color-sidebar-item-active: color-mix(in srgb, var(--rts-brand-dark-border) 80%, var(--rts-brand-navy));
+  --rts-color-sidebar-border: var(--rts-brand-dark-border);
+  --rts-color-sidebar-indicator: var(--rts-brand-dark-blue);
+
+  --rts-shadow-xs: 0 1px 2px rgb(0 0 0 / 0.3);
+  --rts-shadow-sm: 0 1px 3px rgb(0 0 0 / 0.35);
+  --rts-shadow-md: 0 6px 16px -4px rgb(0 0 0 / 0.45);
+  --rts-shadow-lg: 0 20px 48px -12px rgb(0 0 0 / 0.6);
+}
+
+/* -------------------------------------------------------------------------- */
+/* 3. Tailwind bridge — utilities resolve to the semantic tokens above        */
+/* -------------------------------------------------------------------------- */
+@theme inline {
+  /* Breakpoints (Figma: mobile 390 · tablet 768 · desktop canonical 1440) */
+  --breakpoint-desktop: 90rem;
+
+  /* Brand (use sparingly; prefer semantic utilities) */
+  --color-brand-navy: var(--rts-brand-navy);
+  --color-brand-blue: var(--rts-brand-blue);
+  --color-brand-teal: var(--rts-brand-teal);
+
+  /* Semantic colours */
+  --color-app: var(--rts-color-app-bg);
+  --color-surface: var(--rts-color-surface);
+  --color-surface-muted: var(--rts-color-surface-muted);
+  --color-surface-raised: var(--rts-color-surface-raised);
+  --color-fg: var(--rts-color-fg);
+  --color-fg-muted: var(--rts-color-fg-muted);
+  --color-fg-subtle: var(--rts-color-fg-subtle);
+  --color-fg-inverse: var(--rts-color-fg-inverse);
+  --color-border: var(--rts-color-border);
+  --color-border-strong: var(--rts-color-border-strong);
+  --color-primary: var(--rts-color-primary);
+  --color-primary-hover: var(--rts-color-primary-hover);
+  --color-primary-fg: var(--rts-color-primary-fg);
+  --color-primary-soft: var(--rts-color-primary-soft);
+  --color-accent: var(--rts-color-accent);
+  --color-accent-soft: var(--rts-color-accent-soft);
+  --color-info: var(--rts-color-info);
+  --color-info-soft: var(--rts-color-info-soft);
+  --color-success: var(--rts-color-success);
+  --color-success-soft: var(--rts-color-success-soft);
+  --color-warning: var(--rts-color-warning);
+  --color-warning-soft: var(--rts-color-warning-soft);
+  --color-danger: var(--rts-color-danger);
+  --color-danger-soft: var(--rts-color-danger-soft);
+  --color-neutral: var(--rts-color-neutral);
+  --color-neutral-soft: var(--rts-color-neutral-soft);
+  --color-overlay: var(--rts-color-overlay);
+  --color-focus: var(--rts-color-focus-ring);
+  --color-sidebar: var(--rts-color-sidebar-bg);
+  --color-sidebar-fg: var(--rts-color-sidebar-fg);
+  --color-sidebar-fg-muted: var(--rts-color-sidebar-fg-muted);
+  --color-sidebar-item: var(--rts-color-sidebar-item);
+  --color-sidebar-item-hover: var(--rts-color-sidebar-item-hover);
+  --color-sidebar-item-active: var(--rts-color-sidebar-item-active);
+  --color-sidebar-border: var(--rts-color-sidebar-border);
+  --color-sidebar-indicator: var(--rts-color-sidebar-indicator);
+
+  /* Typography */
+  --font-sans: var(--rts-font-family-base);
+  --font-display: var(--rts-font-family-display);
+  --font-weight-regular: var(--rts-font-weight-regular);
+
+  --text-display-lg: var(--rts-font-size-display-lg);
+  --text-display-lg--line-height: 1.12;
+  --text-display-lg--letter-spacing: -0.025em;
+  --text-display-sm: var(--rts-font-size-display-sm);
+  --text-display-sm--line-height: 1.15;
+  --text-display-sm--letter-spacing: -0.02em;
+  --text-display: var(--rts-font-size-display);
+  --text-display--line-height: 1.2;
+  --text-display--letter-spacing: -0.02em;
+  --text-page-title: var(--rts-font-size-page-title);
+  --text-page-title--line-height: 1.25;
+  --text-page-title--letter-spacing: -0.01em;
+  --text-page-title-sm: var(--rts-font-size-page-title-sm);
+  --text-page-title-sm--line-height: 1.3;
+  --text-section: var(--rts-font-size-section);
+  --text-section--line-height: 1.4;
+  --text-body: var(--rts-font-size-body);
+  --text-body--line-height: 1.55;
+  --text-body-lg: var(--rts-font-size-body-lg);
+  --text-body-lg--line-height: 1.6;
+  --text-caption: var(--rts-font-size-caption);
+  --text-caption--line-height: 1.4;
+  --text-micro: var(--rts-font-size-micro);
+  --text-micro--line-height: 1.3;
+
+  /* Radii */
+  --radius-xs: var(--rts-radius-xs);
+  --radius-sm: var(--rts-radius-sm);
+  --radius-md: var(--rts-radius-md);
+  --radius-lg: var(--rts-radius-lg);
+  --radius-pill: var(--rts-radius-pill);
+
+  /* Shadows */
+  --shadow-xs: var(--rts-shadow-xs);
+  --shadow-sm: var(--rts-shadow-sm);
+  --shadow-md: var(--rts-shadow-md);
+  --shadow-lg: var(--rts-shadow-lg);
+
+  /* Layout sizes — usable as w-sidebar, h-control, max-w-content, etc. */
+  --spacing-sidebar: var(--rts-layout-sidebar-width);
+  --spacing-topbar: var(--rts-layout-topbar-height);
+  --spacing-bottom-nav: var(--rts-layout-bottom-nav-height);
+  --spacing-content-inset: var(--rts-layout-content-inset);
+  --spacing-control-sm: var(--rts-control-height-sm);
+  --spacing-control: var(--rts-control-height-md);
+  --spacing-control-lg: var(--rts-control-height-lg);
+  --container-content: var(--rts-layout-content-max);
+  --container-main: var(--rts-layout-main-max);
+
+  --ease-standard: var(--rts-ease-standard);
+
+  --animate-fade-in: fade-in var(--rts-duration-base) var(--rts-ease-standard);
+  --animate-pop-in: pop-in var(--rts-duration-base) var(--rts-ease-standard);
+  --animate-pulse-dot: pulse-dot 2s ease-in-out infinite;
+}
+
+@keyframes fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes pop-in {
+  from { opacity: 0; transform: translateY(4px) scale(0.98); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes pulse-dot {
+  0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, currentColor 45%, transparent); }
+  50% { box-shadow: 0 0 0 5px color-mix(in srgb, currentColor 0%, transparent); }
+}
+
+/* -------------------------------------------------------------------------- */
+/* Base                                                                       */
+/* -------------------------------------------------------------------------- */
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    min-height: 100dvh;
+    background-color: var(--rts-color-app-bg);
+    color: var(--rts-color-fg);
+    font-family: var(--rts-font-family-base);
+    font-size: var(--rts-font-size-body);
+    font-weight: var(--rts-font-weight-regular);
+    line-height: 1.55;
+    transition: background-color var(--rts-duration-base) var(--rts-ease-standard),
+      color var(--rts-duration-base) var(--rts-ease-standard);
+  }
+
+  #root {
+    min-height: 100dvh;
+    isolation: isolate;
+  }
+
+  ::selection {
+    background-color: var(--rts-color-primary-soft);
+    color: var(--rts-color-fg);
+  }
+
+  :focus-visible {
+    outline: var(--rts-border-width-focus) solid var(--rts-color-primary);
+    outline-offset: 2px;
+  }
+
+  dialog::backdrop {
+    background-color: var(--rts-color-overlay);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+/* -------------------------------------------------------------------------- */
+/* Decorative utilities (token-driven)                                        */
+/* -------------------------------------------------------------------------- */
+
+/* Faint graph-paper grid — the "research notebook" texture used on marketing surfaces. */
+@utility bg-grid {
+  background-image:
+    linear-gradient(to right, color-mix(in srgb, var(--rts-color-border) 55%, transparent) 1px, transparent 1px),
+    linear-gradient(to bottom, color-mix(in srgb, var(--rts-color-border) 55%, transparent) 1px, transparent 1px);
+  background-size: var(--rts-space-8) var(--rts-space-8);
+}
+
+/* Fades a decorative layer out towards its edges. */
+@utility mask-fade {
+  mask-image: radial-gradient(ellipse 70% 60% at 50% 35%, #000 30%, transparent 100%);
+}
+
+/* Figma "Display" underline accent. */
+@utility underline-accent {
+  text-decoration-line: underline;
+  text-decoration-color: var(--rts-color-primary);
+  text-decoration-thickness: 0.09em;
+  text-underline-offset: 0.16em;
+  text-decoration-skip-ink: none;
+}
