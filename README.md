@@ -1,4 +1,4 @@
-# Gale Research and Thesis Tracker (RTS) — Frontend
+# Gale Research and Thesis Tracker: Frontend
 
 React 19 · TypeScript 5.9 · Vite · Tailwind CSS v4 · React Router 7 · Lucide React · React Icons · ESLint 9
 
