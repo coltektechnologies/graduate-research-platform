@@ -27,6 +27,7 @@ export { SidebarNavItem, type SidebarNavItemProps } from './SidebarNavItem';
 export { StatusBadge, type StatusBadgeProps } from './StatusBadge';
 export { Table, type TableColumn, type TableProps } from './Table';
 export { Tabs, type TabItem, type TabsProps } from './Tabs';
+export { Toaster, type ToasterProps } from './Toast';
 export {
   AVATAR_SIZES,
   BADGE_SIZES,

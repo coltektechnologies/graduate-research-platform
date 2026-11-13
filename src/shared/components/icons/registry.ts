@@ -6,7 +6,7 @@
  *
  * Navigation icons mirror the Figma "Icon" component set (outline, 1.75 stroke).
  */
-import type { ComponentType, SVGProps } from "react";
+import type { ComponentType, SVGProps } from 'react';
 import {
   Archive,
   ArrowDownRight,
@@ -57,27 +57,32 @@ import {
   UserStar,
   Users,
   Bell,
+  Building2,
+  ImagePlus,
+  KeyRound,
+  Library,
+  Lock,
+  Send,
+  ShieldCheck,
+  Sparkles,
   X,
   createLucideIcon,
-} from "lucide-react";
-import { TbMessageQuestion } from "react-icons/tb";
+} from 'lucide-react';
+import { TbMessageQuestion } from 'react-icons/tb';
 
 export type IconComponent = ComponentType<
-  SVGProps<SVGSVGElement> & {
-    size?: number | string;
-    strokeWidth?: number | string;
-    title?: string;
-  }
+  SVGProps<SVGSVGElement> & { size?: number | string; strokeWidth?: number | string; title?: string }
 >;
 
 /** Circle-framed pulse — matches the Figma "Health" glyph (no direct lucide equivalent). */
-const CirclePulse = createLucideIcon("CirclePulse", [
-  ["circle", { cx: "12", cy: "12", r: "10", key: "circle" }],
-  ["path", { d: "M5.5 12h2.75l1.75-3.5 3 7 1.75-3.5h3.75", key: "pulse" }],
+const CirclePulse = createLucideIcon('CirclePulse', [
+  ['circle', { cx: '12', cy: '12', r: '10', key: 'circle' }],
+  ['path', { d: 'M5.5 12h2.75l1.75-3.5 3 7 1.75-3.5h3.75', key: 'pulse' }],
 ]);
 
 /** Sidebar / module icons — keys match navigation items (see app/layouts/navigation.ts). */
 export const NAV_ICONS = {
+  // Group 1
   dashboard: LayoutGrid,
   researchCases: FileText,
   reviews: MessageSquareCheck,
@@ -86,6 +91,7 @@ export const NAV_ICONS = {
   support: CircleHelp,
   students: Users,
   externalAssignments: SquareArrowOutUpRight,
+  // Group 2
   supervisors: UserPlus,
   defenses: Podium,
   administration: Landmark,
@@ -94,6 +100,7 @@ export const NAV_ICONS = {
   workflow: GitMerge,
   audit: FileCheck,
   institutions: Landmark,
+  // Group 3
   platform: UserStar,
   health: CirclePulse,
   settings: Sun,
@@ -137,6 +144,14 @@ export const UI_ICONS = {
   themeLight: Sun,
   themeDark: Moon,
   themeSystem: Monitor,
+  shield: ShieldCheck,
+  lock: Lock,
+  key: KeyRound,
+  library: Library,
+  building: Building2,
+  image: ImagePlus,
+  send: Send,
+  sparkles: Sparkles,
 } as const satisfies Record<string, IconComponent>;
 
 export const ICONS = { ...NAV_ICONS, ...UI_ICONS } as const;

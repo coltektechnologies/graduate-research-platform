@@ -1,17 +1,36 @@
 import type { RouteObject } from 'react-router-dom';
 import { navItemsForDomain } from '@/app/layouts/navigation';
+import { WebsiteLayout } from '@/app/layouts/WebsiteLayout';
 import { lazyPage } from '../lazyPage';
 import { PATHS } from '../paths';
 import type { RouteMeta } from '../types';
 import { toModuleRoutes } from './moduleRoutes';
 
-/** Public platform routes — rendered without the app shell. */
-export const platformPublicRoutes: RouteObject[] = [
+const websitePage = (path: string | undefined, title: string, loader: () => Promise<Record<string, unknown>>): RouteObject => ({
+  ...(path ? { path } : { index: true }),
+  lazy: lazyPage(loader),
+  handle: { title, domain: 'platform' } satisfies RouteMeta,
+});
+
+/** Public website pages, all sharing the website header and footer. */
+export const websiteRoutes: RouteObject[] = [
   {
-    index: true,
-    lazy: lazyPage(() => import('@/app/pages/platform/LandingPage')),
-    handle: { title: 'Welcome', domain: 'platform' } satisfies RouteMeta,
+    Component: WebsiteLayout,
+    children: [
+      websitePage(undefined, 'Welcome', () => import('@/app/pages/platform/website/HomePage')),
+      websitePage(PATHS.website.product, 'Product', () => import('@/app/pages/platform/website/ProductPage')),
+      websitePage(PATHS.website.howItWorks, 'How it works', () => import('@/app/pages/platform/website/HowItWorksPage')),
+      websitePage(PATHS.website.universities, 'For universities', () => import('@/app/pages/platform/website/UniversitiesPage')),
+      websitePage(PATHS.website.repository, 'Repository', () => import('@/app/pages/platform/website/RepositoryPage')),
+      websitePage(PATHS.website.security, 'Security', () => import('@/app/pages/platform/website/SecurityPage')),
+      websitePage(PATHS.website.about, 'About', () => import('@/app/pages/platform/website/AboutPage')),
+    ],
   },
+];
+
+/** Public pages without the app shell. */
+export const platformPublicRoutes: RouteObject[] = [
+  ...websiteRoutes,
   {
     path: PATHS.platform.designSystem,
     lazy: lazyPage(() => import('@/app/pages/platform/DesignSystemPage')),
@@ -19,7 +38,7 @@ export const platformPublicRoutes: RouteObject[] = [
   },
 ];
 
-/** Authenticated platform routes — rendered inside the app shell. */
+/** Signed-in platform pages, shown inside the app shell. */
 export const platformRoutes: RouteObject[] = [
   ...toModuleRoutes(navItemsForDomain('platform')),
   {

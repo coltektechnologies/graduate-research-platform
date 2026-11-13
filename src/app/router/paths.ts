@@ -1,41 +1,53 @@
 /**
- * Central route path definitions. Never hard-code a URL in a component —
- * import from here so renames happen in one place.
+ * Every URL in the project. Import from here instead of typing a path.
+ * The public website lives at the root; the signed-in app lives under /app.
  */
+const APP = '/app';
+
 export const PATHS = {
+  website: {
+    home: '/',
+    product: '/product',
+    howItWorks: '/how-it-works',
+    universities: '/universities',
+    repository: '/repository',
+    security: '/security',
+    about: '/about',
+    contact: '/about#contact',
+  },
   platform: {
     home: '/',
     designSystem: '/design-system',
-    dashboard: '/dashboard',
-    notifications: '/notifications',
-    support: '/support',
-    helpSupport: '/help',
-    settings: '/settings',
-    profile: '/account/profile',
-    administration: '/admin',
-    users: '/admin/users',
-    academicSetup: '/admin/academic-setup',
-    workflow: '/admin/workflows',
-    audit: '/admin/audit',
-    platform: '/platform/staff',
-    institutions: '/platform/institutions',
-    health: '/platform/health',
+    dashboard: `${APP}/dashboard`,
+    notifications: `${APP}/notifications`,
+    support: `${APP}/support`,
+    helpSupport: `${APP}/help`,
+    settings: `${APP}/settings`,
+    profile: `${APP}/account/profile`,
+    administration: `${APP}/admin`,
+    users: `${APP}/admin/users`,
+    academicSetup: `${APP}/admin/academic-setup`,
+    workflow: `${APP}/admin/workflows`,
+    audit: `${APP}/admin/audit`,
+    platform: `${APP}/platform/staff`,
+    institutions: `${APP}/platform/institutions`,
+    health: `${APP}/platform/health`,
   },
   lifecycle: {
-    researchCases: '/cases',
-    students: '/students',
-    supervisors: '/supervisors',
+    researchCases: `${APP}/cases`,
+    students: `${APP}/students`,
+    supervisors: `${APP}/supervisors`,
   },
   examination: {
-    reviews: '/reviews',
-    externalAssignments: '/external-assignments',
-    defenses: '/defenses',
-    repository: '/repository',
+    reviews: `${APP}/reviews`,
+    externalAssignments: `${APP}/external-assignments`,
+    defenses: `${APP}/defenses`,
+    repository: `${APP}/repository`,
   },
   notFound: '*',
 } as const;
 
-/** Replace `:param` segments — buildPath('/cases/:id', { id: '42' }) → '/cases/42'. */
+/** Fill in `:param` parts of a path: buildPath('/cases/:id', { id: 42 }) → '/cases/42'. */
 export const buildPath = (pattern: string, params: Record<string, string | number> = {}): string =>
   pattern.replace(/:([A-Za-z0-9_]+)/g, (_, key: string) => {
     const value = params[key];

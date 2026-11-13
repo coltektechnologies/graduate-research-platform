@@ -1,10 +1,12 @@
 import type { ReactNode } from 'react';
 import { ThemeProvider } from './ThemeProvider';
+import { ToastProvider } from './ToastProvider';
 
-/**
- * Root provider composition. Add global providers (query client, auth session,
- * toasts…) here so App.tsx stays a one-liner.
- */
+/** Every app-wide provider, wrapped once around the router. */
 export function AppProviders({ children }: { children: ReactNode }) {
-  return <ThemeProvider>{children}</ThemeProvider>;
+  return (
+    <ThemeProvider>
+      <ToastProvider>{children}</ToastProvider>
+    </ThemeProvider>
+  );
 }

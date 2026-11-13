@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from 'react';
 import { ThemeToggle } from '@/app/layouts/ThemeToggle';
 import { PATHS } from '@/app/router/paths';
-import { SiteHeader } from '@/features/platform/website';
+import { BrandMark } from '@/shared/components/brand';
 import { Icon, NAV_ICONS, type NavIconName } from '@/shared/components/icons';
 import {
   Avatar,
@@ -23,6 +23,7 @@ import {
   Tabs,
   type TableColumn,
 } from '@/shared/components/ui';
+import { useToast } from '@/shared/hooks/useToast';
 import { formatDate } from '@/shared/utils/format';
 import { SAMPLE_CASES, type SampleCase } from '@/mocks/designSystem';
 
@@ -61,10 +62,14 @@ const CASE_COLUMNS: TableColumn<SampleCase>[] = [
 export default function DesignSystemPage() {
   const [page, setPage] = useState(2);
   const [dialogOpen, setDialogOpen] = useState(false);
+  const toast = useToast();
 
   return (
     <div className="min-h-dvh bg-app">
-      <SiteHeader actions={<ThemeToggle />} />
+      <header className="mx-auto flex h-20 w-full max-w-main items-center justify-between px-4 md:px-6 lg:px-content-inset">
+        <BrandMark withName />
+        <ThemeToggle />
+      </header>
       <main className="mx-auto flex w-full max-w-main flex-col gap-12 px-4 pb-20 md:px-6 lg:px-content-inset">
         <PageHeader
           eyebrow="Design system"
@@ -242,6 +247,23 @@ export default function DesignSystemPage() {
               </>
             }
           />
+        </Section>
+
+        <Section title="Toast">
+          <div className="flex flex-wrap gap-3">
+            <Button variant="secondary" onClick={() => toast.success('Changes saved', 'Your thesis draft was updated.')}>
+              Success
+            </Button>
+            <Button variant="secondary" onClick={() => toast.info('New review assigned')}>
+              Info
+            </Button>
+            <Button variant="secondary" onClick={() => toast.warning('Deadline in 3 days')}>
+              Warning
+            </Button>
+            <Button variant="secondary" onClick={() => toast.error('Upload failed', 'Check your connection and try again.')}>
+              Error
+            </Button>
+          </div>
         </Section>
 
         <Section title="Icons" description="Central registry · 20px · 1.75 stroke">
