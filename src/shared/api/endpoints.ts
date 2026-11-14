@@ -1,6 +1,6 @@
 /**
  * Central endpoint map. Paths are relative to APP_CONFIG.apiBaseUrl.
- * Placeholders only — confirm against the backend contract before use.
+ * Placeholders only confirm against the backend contract before use.
  */
 export const ENDPOINTS = {
   platform: {

@@ -6,7 +6,7 @@ import { StageTracker } from './StageTracker';
 
 /**
  * Decorative product preview composed from real shared components.
- * Hidden from assistive tech — the sample data is illustrative only.
+ * Hidden from assistive tech the sample data is illustrative only.
  */
 export function LifecyclePreview({ className }: { className?: string }) {
   const { reference, programme, title, stages, nextAction, metric, supervisor, file } = PREVIEW_CASE;

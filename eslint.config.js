@@ -9,7 +9,7 @@ import tseslint from 'typescript-eslint';
 export default defineConfig([
   globalIgnores(['dist', 'coverage', 'node_modules']),
 
-  // Application source — type-aware rules
+  // Application source type-aware rules
   {
     files: ['src/**/*.{ts,tsx}'],
     extends: [

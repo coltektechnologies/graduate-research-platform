@@ -1,5 +1,5 @@
 /**
- * Central icon registry — the single place icons are chosen.
+ * Central icon registry the single place icons are chosen.
  * Developers import `Icon` (or a key from `ICONS`) instead of importing
  * from lucide-react / react-icons directly. To swap an icon app-wide,
  * change the mapping here.

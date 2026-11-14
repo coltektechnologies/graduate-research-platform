@@ -21,7 +21,7 @@ It also enforces two project rules:
 - icon libraries (`lucide-react`, `react-icons`) may only be imported inside `src/shared/components/icons/`;
 - use the `@/` alias instead of deep relative imports (`../../`).
 
-Component files export components only (Fast Refresh) — put constants in a sibling `variants.ts` / `config.ts`.
+Component files export components only (Fast Refresh) put constants in a sibling `variants.ts` / `config.ts`.
 VS Code users: install the recommended extensions; ESLint fixes run on save via `.vscode/settings.json`.
 
 > TypeScript is pinned to 5.9 because `typescript-eslint` does not yet support TypeScript 7.
@@ -31,7 +31,7 @@ VS Code users: install the recommended extensions; ESLint fixes run on save via 
 | Path | What |
 |---|---|
 | `/` | Landing page (platform under development) |
-| `/design-system` | Living component reference (Figma "Core Review") — check light/dark parity here |
+| `/design-system` | Living component reference (Figma "Core Review") check light/dark parity here |
 | `/dashboard`, `/cases`, `/reviews`, … | Module placeholders rendered inside the raw app shell |
 
 ## Where things live
@@ -47,7 +47,7 @@ VS Code users: install the recommended extensions; ESLint fixes run on save via 
 | Sidebar items, labels, icons | `src/app/layouts/navigation.ts` |
 | App shell (raw layout) | `src/app/layouts/AppShell.tsx` |
 | Product naming, env, storage keys | `src/shared/config/app.ts` |
-| API client / middleware / endpoints | `src/shared/api` (scaffold only — no live integration) |
+| API client / middleware / endpoints | `src/shared/api` (scaffold only, no live integration) |
 
 ## Team rules
 
@@ -73,7 +73,7 @@ export const lifecycleRoutes: RouteObject[] = [
 
 ## Theming
 
-`<html data-theme="light|dark">` is set by `ThemeProvider` (persists to localStorage, follows the OS when set to "system"). Components never branch on theme — tokens switch automatically. Use `useTheme()` to read or change it.
+`<html data-theme="light|dark">` is set by `ThemeProvider` (persists to localStorage, follows the OS when set to "system"). Components never branch on theme tokens switch automatically. Use `useTheme()` to read or change it.
 
 ## Breakpoints
 

@@ -1,18 +1,18 @@
 /**
  * Application-wide, non-visual configuration.
- * Change product naming, storage keys or environment values here — never inline.
+ * product naming, storage keys or environment values here never inline.
  */
 export const APP_CONFIG = {
   name: 'Gale Research and Thesis Tracker',
-  shortName: 'RTS',
-  /** Workspace product mark shown in the app shell (Figma: "GF GradFlow"). */
+  shortName: 'GRTT',
+  /** Workspace product mark shown in the app shell ("Gale"). */
   workspace: {
-    mark: 'GF',
-    name: 'GradFlow',
+    mark: 'G',
+    name: 'Gale',
   },
   tagline: 'Graduate research, clearly managed.',
   description:
-    'One place for graduate research and thesis lifecycles — from proposal and supervision through examination, defense and the institutional repository.',
+    'One place for graduate research and thesis lifecycles from proposal and supervision through examination, defense and the institutional repository.',
   organisation: 'Gale',
   supportEmail: import.meta.env.VITE_SUPPORT_EMAIL ?? 'support@example.edu',
   apiBaseUrl: import.meta.env.VITE_API_BASE_URL ?? '/api',

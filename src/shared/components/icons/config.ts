@@ -1,4 +1,4 @@
-/** Icon sizes in px (Figma: 16 inline, 20 navigation, 24 feature). */
+/** Icon sizes in px (16 inline, 20 navigation, 24 feature). */
 export const ICON_SIZES = {
   xs: 14,
   sm: 16,
