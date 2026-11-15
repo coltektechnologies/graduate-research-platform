@@ -1,0 +1,15 @@
+name: Main source check
+on:
+  pull_request:
+    branches: [main]
+
+jobs:
+  only-from-staging:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Allow only staging into main
+        run: |
+          if [ "${{ github.head_ref }}" != "staging" ]; then
+            echo "Pull requests into main must come from staging."
+            exit 1
+          fi
