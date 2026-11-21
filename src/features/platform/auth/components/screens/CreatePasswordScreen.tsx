@@ -1,30 +1,15 @@
-import { useState, type FormEvent } from "react";
-import { Button, PasswordInput } from "@/shared/components/ui";
-import { useMutation } from "@/shared/hooks/useMutation";
-import { useToast } from "@/shared/hooks/useToast";
-import { resetPassword } from "@/features/platform/auth/api/authApi";
-import { AUTH_TEXT } from "@/features/platform/auth/content/auth";
-import { useTenantBranding } from "@/features/platform/auth/hooks";
-import {
-  MIN_NEW_PASSWORD_LENGTH,
-  scorePassword,
-} from "@/features/platform/auth/utils";
-import { AuthCard, AuthLayout } from "../AuthLayout";
-import {
-  institutionPanel,
-  institutionTitle,
-  secureSignInLabel,
-} from "../panels";
-import { PasswordStrengthMeter } from "../PasswordStrengthMeter";
+import { useState, type FormEvent } from 'react';
+import { Button, PasswordInput, PasswordStrengthMeter } from '@/shared/components/ui';
+import { useMutation } from '@/shared/hooks/useMutation';
+import { useToast } from '@/shared/hooks/useToast';
+import { resetPassword } from '@/features/platform/auth/api/authApi';
+import { AUTH_TEXT } from '@/features/platform/auth/content/auth';
+import { useTenantBranding } from '@/features/platform/auth/hooks';
+import { MIN_NEW_PASSWORD_LENGTH, scorePassword } from '@/shared/utils/password';
+import { AuthCard, AuthLayout } from '../AuthLayout';
+import { institutionPanel } from '../panels';
 
 const TEXT = AUTH_TEXT.createPassword;
-
-const getInstitutionTitle = institutionTitle as (
-  tenant: ReturnType<typeof useTenantBranding>,
-) => string | undefined;
-const getSecureSignInLabel = secureSignInLabel as (
-  shortName?: string,
-) => string | undefined;
 
 export interface CreatePasswordScreenProps {
   tenantKey: string | null;
@@ -32,30 +17,19 @@ export interface CreatePasswordScreenProps {
 }
 
 /** Set a new password from a reset link. */
-export function CreatePasswordScreen({
-  tenantKey,
-  onDone,
-}: CreatePasswordScreenProps) {
+export function CreatePasswordScreen({ tenantKey, onDone }: CreatePasswordScreenProps) {
   const tenant = useTenantBranding(tenantKey);
   const toast = useToast();
   const save = useMutation(resetPassword);
-  const [password, setPassword] = useState("");
-  const [confirm, setConfirm] = useState("");
-  const [errors, setErrors] = useState<{ password?: string; confirm?: string }>(
-    {},
-  );
+  const [password, setPassword] = useState('');
+  const [confirm, setConfirm] = useState('');
+  const [errors, setErrors] = useState<{ password?: string; confirm?: string }>({});
 
   const onSubmit = async (event: FormEvent) => {
     event.preventDefault();
     const next = {
-      password:
-        password.length < MIN_NEW_PASSWORD_LENGTH
-          ? AUTH_TEXT.validation.passwordTooShort
-          : undefined,
-      confirm:
-        confirm !== password
-          ? AUTH_TEXT.validation.passwordMismatch
-          : undefined,
+      password: password.length < MIN_NEW_PASSWORD_LENGTH ? AUTH_TEXT.validation.passwordTooShort : undefined,
+      confirm: confirm !== password ? AUTH_TEXT.validation.passwordMismatch : undefined,
     };
     setErrors(next);
     if (next.password || next.confirm) return;
@@ -64,25 +38,18 @@ export function CreatePasswordScreen({
     onDone();
   };
 
+  // Institution name for the context pill is added later, once institution details are available:
+  // contextLabel={joinMeta(AUTH_TEXT.secureSignIn, institution.shortName)}
   return (
-    <AuthLayout
-      panel={institutionPanel(getInstitutionTitle(tenant))}
-      contextLabel={getSecureSignInLabel(tenant.data?.shortName)}
-    >
+    <AuthLayout panel={institutionPanel(tenant.data?.name)} contextLabel={AUTH_TEXT.secureSignIn}>
       <AuthCard
         badge={TEXT.badge}
         eyebrow={TEXT.eyebrow}
         title={TEXT.title}
         description={TEXT.description}
-        after={
-          <p className="px-1 text-caption text-fg-muted">{TEXT.footnote}</p>
-        }
+        after={<p className="px-1 text-caption text-fg-muted">{TEXT.footnote}</p>}
       >
-        <form
-          noValidate
-          onSubmit={(event) => void onSubmit(event)}
-          className="flex flex-col gap-4"
-        >
+        <form noValidate onSubmit={(event) => void onSubmit(event)} className="flex flex-col gap-4">
           <PasswordInput
             label={TEXT.newLabel}
             autoComplete="new-password"

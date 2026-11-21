@@ -1,16 +1,18 @@
 import { createBrowserRouter, type RouteObject } from 'react-router-dom';
+import { AccountShell } from '@/app/layouts/AccountShell';
 import { AppShell } from '@/app/layouts/AppShell';
 import { PageLoader } from '@/app/layouts/PageLoader';
 import { RootLayout } from '@/app/layouts/RootLayout';
 import { RouteErrorPage } from '@/app/pages/RouteErrorPage';
 import { lazyPage } from './lazyPage';
 import { PATHS } from './paths';
-import { examinationRoutes, lifecycleRoutes, platformPublicRoutes, platformRoutes } from './routes';
+import { examinationRoutes, lifecycleRoutes, platformAccountRoutes, platformPublicRoutes, platformRoutes } from './routes';
 
 /**
  * Central route tree:
  *   RootLayout
- *   ├── public platform routes (landing, design system)
+ *   ├── public platform routes (website, sign in, design system)
+ *   ├── AccountShell → account pages
  *   ├── AppShell → platform + lifecycle + examination routes
  *   └── 404
  */
@@ -22,6 +24,10 @@ export const routes: RouteObject[] = [
     hydrateFallbackElement: <PageLoader fullScreen />,
     children: [
       ...platformPublicRoutes,
+      {
+        element: <AccountShell />,
+        children: platformAccountRoutes,
+      },
       {
         element: <AppShell />,
         children: [...platformRoutes, ...lifecycleRoutes, ...examinationRoutes],

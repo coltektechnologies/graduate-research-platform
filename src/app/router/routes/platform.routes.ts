@@ -5,6 +5,7 @@ import { lazyPage } from '../lazyPage';
 import { PATHS } from '../paths';
 import type { RouteMeta } from '../types';
 import { toModuleRoutes } from './moduleRoutes';
+import { accountRoutes } from './platform/account.routes';
 import { authRoutes } from './platform/auth.routes';
 import { platformPage } from './platform/helpers';
 import { institutionAdminRoutes } from './platform/institutionAdmin.routes';
@@ -57,3 +58,6 @@ export const platformRoutes: RouteObject[] = [
   platformSupportRoutes,
   operationsRoutes,
 ];
+
+/** Account pages, shown in the account frame instead of the app shell. */
+export const platformAccountRoutes: RouteObject[] = accountRoutes;

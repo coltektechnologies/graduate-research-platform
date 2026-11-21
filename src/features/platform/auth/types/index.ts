@@ -9,7 +9,12 @@ export type AuthErrorCode =
   | 'rate_limited'
   | 'invitation_expired'
   | 'invitation_not_found'
-  | 'session_expired';
+  | 'session_expired'
+  | 'code_not_sent'
+  | 'recovery_code_used';
+
+/** Ways a platform user can complete the second sign-in step. */
+export type MfaMethod = 'app' | 'email' | 'recovery';
 
 /** Institution details shown on institution sign-in screens. */
 export interface TenantBranding {
@@ -38,9 +43,4 @@ export interface PlatformSignInResult {
 
 export interface SignedIn {
   role: RoleKey;
-}
-
-export interface PasswordStrength {
-  /** 0 (too weak) to 4 (strong). */
-  score: 0 | 1 | 2 | 3 | 4;
 }

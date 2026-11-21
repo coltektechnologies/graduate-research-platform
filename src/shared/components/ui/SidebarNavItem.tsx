@@ -12,20 +12,25 @@ export interface SidebarNavItemProps {
   end?: boolean;
   /** Force the active state, e.g. when a related page is open. */
   active?: boolean;
+  /** Icon-only mode: the label becomes a tooltip and the count a dot. */
+  collapsed?: boolean;
   onNavigate?: () => void;
   className?: string;
 }
 
 /** Sidebar link with default, hover and active states. */
-export function SidebarNavItem({ to, label, icon, count, end, active, onNavigate, className }: SidebarNavItemProps) {
+export function SidebarNavItem({ to, label, icon, count, end, active, collapsed = false, onNavigate, className }: SidebarNavItemProps) {
   return (
     <NavLink
       to={to}
       end={end}
       onClick={onNavigate}
+      title={collapsed ? label : undefined}
+      aria-label={collapsed ? label : undefined}
       className={({ isActive }) =>
         cn(
-          'group relative flex h-9 items-center gap-2.5 rounded-xs border px-3 type-label',
+          'group relative flex h-9 items-center rounded-xs border type-label',
+          collapsed ? 'justify-center px-0' : 'gap-2.5 px-3',
           'transition-colors duration-150 ease-standard',
           'focus-visible:outline-sidebar-indicator',
           isActive || active
@@ -48,12 +53,15 @@ export function SidebarNavItem({ to, label, icon, count, end, active, onNavigate
             size="sm"
             className={cn('transition-transform duration-150 group-hover:scale-110', isActive || active ? 'text-sidebar-indicator' : 'text-current')}
           />
-          <span className="truncate">{label}</span>
-          {count !== undefined && count > 0 && (
-            <span className="ml-auto rounded-pill bg-sidebar-indicator px-1.5 type-caption text-sidebar">
-              {count > 99 ? '99+' : count}
-            </span>
-          )}
+          {!collapsed && <span className="truncate">{label}</span>}
+          {count !== undefined && count > 0 &&
+            (collapsed ? (
+              <span aria-hidden="true" className="absolute top-1.5 right-2 size-2 animate-pop-in rounded-full bg-sidebar-indicator" />
+            ) : (
+              <span className="ml-auto rounded-pill bg-sidebar-indicator px-1.5 type-caption text-sidebar">
+                {count > 99 ? '99+' : count}
+              </span>
+            ))}
         </>
       )}
     </NavLink>

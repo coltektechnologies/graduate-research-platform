@@ -18,4 +18,6 @@ export const UI_TEXT = {
   clearFilters: 'Clear filters',
   open: 'Open',
   view: 'View',
+  passwordStrength: 'Password strength',
+  strength: ['Too weak', 'Weak', 'Fair', 'Good', 'Strong'],
 } as const;

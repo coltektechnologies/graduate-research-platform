@@ -12,6 +12,8 @@ export interface IdentityBlockProps {
   avatarUrl?: string | null;
   profileHref?: string;
   settingsHref?: string;
+  /** Avatar only, for the collapsed sidebar. */
+  compact?: boolean;
   className?: string;
 }
 
@@ -23,8 +25,23 @@ export function IdentityBlock({
   avatarUrl,
   profileHref,
   settingsHref,
+  compact = false,
   className,
 }: IdentityBlockProps) {
+  if (compact) {
+    const summary = joinMeta(name, roleLabel, context);
+    const avatar = <Avatar name={name} src={avatarUrl} size="md" />;
+    return profileHref ? (
+      <Link to={profileHref} title={summary} aria-label={summary} className={cn('flex justify-center rounded-md p-1.5 transition-colors hover:bg-sidebar-item-hover', className)}>
+        {avatar}
+      </Link>
+    ) : (
+      <div title={summary} className={cn('flex justify-center p-1.5', className)}>
+        {avatar}
+      </div>
+    );
+  }
+
   return (
     <div
       className={cn(
@@ -40,9 +57,9 @@ export function IdentityBlock({
         </div>
       </div>
       {(profileHref || settingsHref) && (
-        <div className="flex flex-col gap-1.5 text-caption">
+        <div className="flex flex-col gap-1.5 type-caption">
           {profileHref && (
-            <Link to={profileHref} className="w-fit font-medium text-brand-teal hover:underline">
+            <Link to={profileHref} className="w-fit type-label text-brand-teal hover:underline">
               View profile
             </Link>
           )}

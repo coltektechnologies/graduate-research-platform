@@ -13,6 +13,7 @@ import {
 import type {
   AuthErrorCode,
   InvitationDetails,
+  MfaMethod,
   PlatformSignInResult,
   SignedIn,
   TenantBranding,
@@ -67,9 +68,33 @@ export class AuthError extends Error {
 
 const MAX_CODE_ATTEMPTS = 3;
 const CODE_PATTERN = /^\d{6}$/;
+const RECOVERY_PATTERN = /^[A-Z0-9]{4}-[A-Z0-9]{4}$/;
+const RECOVERY_CODE_COUNT = 8;
+const RECOVERY_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 
 /** Platform account waiting for its second step. */
-let pending: { user: SessionUser; attempts: number } | null = null;
+let pending: { user: SessionUser; attempts: number; emailCodeSent: boolean } | null = null;
+
+/** Recovery codes already used in this browser session. Each code works once. */
+const usedRecoveryCodes = new Set<string>();
+
+/** Normalises a recovery code to "ABCD-EFGH". */
+export const formatRecoveryCode = (value: string): string => {
+  const clean = value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 8);
+  return clean.length > 4 ? `${clean.slice(0, 4)}-${clean.slice(4)}` : clean;
+};
+
+const randomRecoveryCode = (): string => {
+  const values = new Uint32Array(8);
+  crypto.getRandomValues(values);
+  return formatRecoveryCode(Array.from(values, (value) => RECOVERY_ALPHABET[value % RECOVERY_ALPHABET.length]).join(''));
+};
+
+/** Hides most of an email address, e.g. "k•••@coltektechnologies.io". */
+const maskEmail = (email: string): string => {
+  const [name = '', domain = ''] = email.split('@');
+  return `${name.charAt(0)}•••@${domain}`;
+};
 
 export const getPendingPlatformEmail = (): string | null =>
   pending?.user.email ?? null;
@@ -121,7 +146,7 @@ export const signInToPlatform = ({
     if (!account || password.length < mockConfig.minPasswordLength)
       throw new AuthError("invalid_credentials");
     if (!isPlatformRole(account.role)) throw new AuthError("tenant_account");
-    pending = { user: account, attempts: 0 };
+    pending = { user: account, attempts: 0, emailCodeSent: false };
     return {
       next: account.mfaEnabled ? "verify" : "setup",
       email: account.email,
@@ -129,23 +154,39 @@ export const signInToPlatform = ({
   });
 
 /** Second step of platform sign in, for both first-time setup and returning users. */
-export const verifyPlatformCode = (code: string): Promise<SignedIn> =>
+export const verifyPlatformCode = (code: string, method: MfaMethod = "app"): Promise<SignedIn> =>
   runMutation(() => {
     if (!pending) throw new AuthError("session_expired");
     if (pending.attempts >= MAX_CODE_ATTEMPTS)
       throw new AuthError("rate_limited");
-    const clean = code.replace(/\s/g, "");
-    if (!CODE_PATTERN.test(clean) || clean === mockConfig.rejectedCode) {
+    if (method === "email" && !pending.emailCodeSent) throw new AuthError("code_not_sent");
+    const clean = method === "recovery" ? formatRecoveryCode(code) : code.replace(/\s/g, "");
+    if (method === "recovery" && usedRecoveryCodes.has(clean)) throw new AuthError("recovery_code_used");
+    const valid = method === "recovery" ? RECOVERY_PATTERN.test(clean) : CODE_PATTERN.test(clean);
+    if (!valid || clean === mockConfig.rejectedCode) {
       pending.attempts += 1;
       throw new AuthError(
         pending.attempts >= MAX_CODE_ATTEMPTS ? "rate_limited" : "invalid_code",
       );
     }
+    if (method === "recovery") usedRecoveryCodes.add(clean);
     const user: SessionUser = { ...pending.user, mfaEnabled: true };
     pending = null;
     authSessionStore.setUser(user);
     return { role: user.role };
   });
+
+/** Sends a one-time code to the pending account's work email. */
+export const sendPlatformEmailCode = (): Promise<{ sentTo: string }> =>
+  runMutation(() => {
+    if (!pending) throw new AuthError("session_expired");
+    pending.emailCodeSent = true;
+    return { sentTo: maskEmail(pending.user.email) };
+  });
+
+/** Single-use recovery codes, shown once after authenticator setup. */
+export const createRecoveryCodes = (): Promise<string[]> =>
+  runMutation(() => Array.from({ length: RECOVERY_CODE_COUNT }, randomRecoveryCode));
 
 export const remainingCodeAttempts = (): number =>
   MAX_CODE_ATTEMPTS - (pending?.attempts ?? 0);

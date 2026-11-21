@@ -29,6 +29,7 @@ export { PageHeader, type Breadcrumb, type PageHeaderProps } from './PageHeader'
 export { Pagination, type PaginationProps } from './Pagination';
 export { Panel, type PanelProps } from './Panel';
 export { PasswordInput, type PasswordInputProps } from './PasswordInput';
+export { PasswordStrengthMeter, type PasswordStrengthMeterProps } from './PasswordStrengthMeter';
 export { PersonRow, type PersonRowProps } from './PersonRow';
 export { QueryView, type QueryViewProps } from './QueryView';
 export { SegmentedControl, type SegmentedControlProps, type SegmentOption } from './SegmentedControl';

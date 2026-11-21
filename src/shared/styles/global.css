@@ -186,6 +186,7 @@
 
   /* Layout sizes */
   --spacing-sidebar: 252px;
+  --spacing-sidebar-collapsed: 76px; /* icon-only sidebar */
   --spacing-topbar: 64px;
   --spacing-bottom-nav: 64px;
   --spacing-content-inset: 40px;

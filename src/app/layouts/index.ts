@@ -1,4 +1,5 @@
 // Layout primitives shared by app routes.
+export { AccountShell } from './AccountShell';
 export { AppShell } from './AppShell';
 export { PageLoader } from './PageLoader';
 export { RootLayout } from './RootLayout';

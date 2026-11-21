@@ -4,6 +4,12 @@ export { MOCK_CONFIG, type MockPreviewState } from './config';
 export { createEmitter, dataChanges, type Emitter, type Listener } from './db/emitter';
 export { createId, createTable, type Identified, type Table } from './db/table';
 export { DEFAULT_TENANT_KEY, MOCK_INVITATIONS, MOCK_SUSPENDED_EMAILS, type MockInvitation } from './platform/auth';
+export {
+  accountProfilesTable,
+  MOCK_ACADEMIC_CONTEXTS,
+  MOCK_SESSION_DEVICE,
+  profileChangeRequestsTable,
+} from './platform/accounts';
 export { institutionsTable } from './platform/institutions';
 export { getPreviewState, mockMutation, mockQuery, MockRequestError, type MockQueryOptions } from './request';
 export { describeAccount, findAccountByEmail, MOCK_ACCOUNTS, MOCK_SESSION_USER, sessionStore } from './session';

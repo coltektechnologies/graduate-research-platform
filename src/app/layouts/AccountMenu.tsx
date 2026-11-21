@@ -13,14 +13,14 @@ const TEXT = SHELL_TEXT.accountMenu;
 export function AccountMenu() {
   const navigate = useNavigate();
   const { theme, toggleTheme } = useTheme();
-  const { user, signOut } = useSession();
+  const { user } = useSession();
   if (!user) return null;
 
   return (
     <Dropdown
       header={
         <div className="flex flex-col">
-          <span className="text-body font-medium text-fg">{user.name}</span>
+          <span className="type-body-medium text-fg">{user.name}</span>
           <span className="truncate text-caption text-fg-muted">{user.email}</span>
         </div>
       }
@@ -51,10 +51,7 @@ export function AccountMenu() {
               label: TEXT.signOut,
               icon: 'signOut',
               tone: 'danger',
-              onSelect: () => {
-                signOut();
-                void navigate(PATHS.auth.signIn);
-              },
+              onSelect: () => void navigate(PATHS.account.signOut),
             },
           ],
         },

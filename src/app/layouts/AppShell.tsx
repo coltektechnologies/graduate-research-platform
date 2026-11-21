@@ -7,12 +7,13 @@ import { cn } from '@/shared/utils/cn';
 import { BottomNav } from './BottomNav';
 import { Sidebar } from './Sidebar';
 import { Topbar } from './Topbar';
+import { useSidebarCollapsed } from './useSidebarCollapsed';
 
 /**
  * Signed-in application frame: sidebar and main content.
  * Pages render inside <Outlet /> and only provide their own content.
  *
- *   ≥1024px  sidebar fixed
+ *   ≥1024px  sidebar fixed; can collapse to icons (remembered per browser)
  *   <1024px  sidebar becomes a drawer opened from the top bar
  *   <768px   main destinations move to a bottom navigation bar
  */
@@ -21,6 +22,7 @@ export function AppShell() {
   const location = useLocation();
   const [drawerRequested, setDrawerOpen] = useState(false);
   const isDesktop = useBreakpoint('laptop');
+  const sidebar = useSidebarCollapsed();
   // The drawer only exists below the desktop checkpoint.
   const drawerOpen = drawerRequested && !isDesktop;
 
@@ -41,7 +43,7 @@ export function AppShell() {
     <div className="min-h-dvh bg-app">
       {/* Desktop sidebar */}
       <div className="fixed inset-y-0 left-0 z-40 hidden lg:block">
-        <Sidebar />
+        <Sidebar collapsed={sidebar.collapsed} onToggleCollapse={sidebar.toggle} />
       </div>
 
       {/* Tablet and mobile drawer */}
@@ -67,7 +69,12 @@ export function AppShell() {
         </div>
       </div>
 
-      <div className="flex min-h-dvh flex-col lg:pl-sidebar">
+      <div
+        className={cn(
+          'flex min-h-dvh flex-col transition-[padding] duration-200 ease-standard',
+          sidebar.collapsed ? 'lg:pl-sidebar-collapsed' : 'lg:pl-sidebar',
+        )}
+      >
         <Topbar onOpenNavigation={() => setDrawerOpen(true)} />
         <main
           id="main"
