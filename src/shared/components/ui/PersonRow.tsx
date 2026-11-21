@@ -14,7 +14,7 @@ export interface PersonRowProps {
   className?: string;
 }
 
-/** Figma "Person Row": avatar + name + department/specialism line. */
+/** Avatar with a name and a supporting line. */
 export function PersonRow({ name, meta = [], avatarUrl, trailing, onClick, className }: PersonRowProps) {
   return (
     <Card
@@ -26,7 +26,7 @@ export function PersonRow({ name, meta = [], avatarUrl, trailing, onClick, class
     >
       <Avatar name={name} src={avatarUrl} size="md" />
       <div className="flex min-w-0 flex-1 flex-col">
-        <p className="truncate text-body font-medium text-fg">{name}</p>
+        <p className="truncate type-body-medium text-fg">{name}</p>
         {meta.length > 0 && <p className="truncate text-caption text-fg-muted">{joinMeta(...meta)}</p>}
       </div>
       {trailing && <div className="shrink-0">{trailing}</div>}

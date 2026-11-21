@@ -15,7 +15,7 @@ export interface FileRowProps {
   className?: string;
 }
 
-/** Figma "File Row": file tile + name + "PDF · 5.8 MB · 10 Oct 2026". */
+/** File tile with its name and type, size and date. */
 export function FileRow({ name, type, sizeBytes, updatedAt, trailing, onClick, className }: FileRowProps) {
   const meta = joinMeta(
     type,
@@ -35,7 +35,7 @@ export function FileRow({ name, type, sizeBytes, updatedAt, trailing, onClick, c
         <Icon name="file" size="md" />
       </span>
       <div className="flex min-w-0 flex-1 flex-col">
-        <p className="truncate text-body font-medium text-fg">{name}</p>
+        <p className="truncate type-body-medium text-fg">{name}</p>
         {meta && <p className="truncate text-caption text-fg-muted">{meta}</p>}
       </div>
       {trailing && <div className="shrink-0">{trailing}</div>}

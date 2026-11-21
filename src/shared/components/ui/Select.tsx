@@ -22,7 +22,7 @@ export interface SelectProps<V extends string = string>
   ref?: Ref<HTMLSelectElement>;
 }
 
-/** Native select styled as a Figma "Input" — accessible and mobile-friendly by default. */
+/** Native select styled like Input. Accessible and mobile-friendly by default. */
 export function Select<V extends string = string>({
   id,
   options,

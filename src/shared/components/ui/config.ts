@@ -1,0 +1,21 @@
+/** Default wording used by shared components. Pass props to override per screen. */
+export const UI_TEXT = {
+  loading: 'Loading…',
+  cancel: 'Cancel',
+  confirm: 'Confirm',
+  retry: 'Try again',
+  close: 'Close',
+  show: 'Show',
+  hide: 'Hide',
+  showPassword: 'Show password',
+  hidePassword: 'Hide password',
+  errorTitle: 'Something went wrong',
+  errorDescription: 'This information could not be loaded. Check your connection and try again.',
+  emptyTitle: 'Nothing here yet',
+  emptyDescription: 'Records will appear here once they exist.',
+  filteredTitle: 'No matching records',
+  filteredDescription: 'No records match the current filters. This is different from having no records at all.',
+  clearFilters: 'Clear filters',
+  open: 'Open',
+  view: 'View',
+} as const;

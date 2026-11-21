@@ -31,7 +31,7 @@ function Section({ title, description, children }: { title: string; description?
   return (
     <section className="flex flex-col gap-4">
       <div className="flex flex-col gap-1">
-        <h2 className="text-section font-semibold text-fg">{title}</h2>
+        <h2 className="type-section text-fg">{title}</h2>
         {description && <p className="text-caption text-fg-muted">{description}</p>}
       </div>
       {children}
@@ -40,11 +40,15 @@ function Section({ title, description, children }: { title: string; description?
 }
 
 const TYPE_SCALE = [
-  { label: 'Display', className: 'text-display font-bold underline-accent', sample: 'Graduate research, clearly managed.' },
-  { label: 'Page title', className: 'text-page-title font-semibold', sample: 'Graduate School overview' },
-  { label: 'Section', className: 'text-section font-semibold', sample: 'Needs attention' },
-  { label: 'Body', className: 'text-body', sample: 'Every active case has a current stage, action owner, next action and timing context.' },
-  { label: 'Caption', className: 'text-caption text-fg-muted', sample: 'Updated 9 Nov 2026 · 10:42' },
+  { label: 'Display', spec: '36 / 44 · 600', className: 'type-display underline-accent', sample: 'Graduate research, clearly managed.' },
+  { label: 'Page title', spec: '28 / 36 · 600', className: 'type-page-title', sample: 'Graduate School overview' },
+  { label: 'Section heading', spec: '18 / 26 · 600', className: 'type-section', sample: 'Needs attention' },
+  { label: 'Card heading', spec: '15 / 22 · 600', className: 'type-card-heading', sample: 'Thesis submission' },
+  { label: 'Body', spec: '14 / 22 · 400', className: 'type-body', sample: 'Every active case has a current stage, action owner, next action and timing context.' },
+  { label: 'Body medium', spec: '14 / 22 · 500', className: 'type-body-medium', sample: 'Dr. Ama Mensah' },
+  { label: 'Label', spec: '12 / 18 · 500', className: 'type-label', sample: 'Institutional email' },
+  { label: 'Caption', spec: '11 / 16 · 400', className: 'type-caption text-fg-muted', sample: 'Updated 9 Nov 2026 · 10:42' },
+  { label: 'Button', spec: '13 / 18 · 500', className: 'type-button', sample: 'Submit for review' },
 ] as const;
 
 const SPACING = [4, 8, 12, 16, 20, 24, 32, 40, 48, 64] as const;
@@ -58,7 +62,7 @@ const CASE_COLUMNS: TableColumn<SampleCase>[] = [
   { key: 'updated', header: 'Updated', align: 'right', cell: (row) => formatDate(row.updated) },
 ];
 
-/** Living reference of the Figma "Components / Core Review" frame. Development only. */
+/** Living reference of the shared components. Development only. */
 export default function DesignSystemPage() {
   const [page, setPage] = useState(2);
   const [dialogOpen, setDialogOpen] = useState(false);
@@ -80,8 +84,11 @@ export default function DesignSystemPage() {
         <Section title="Typography">
           <Card padding="lg" className="flex flex-col divide-y divide-border">
             {TYPE_SCALE.map((item) => (
-              <div key={item.label} className="grid gap-2 py-4 first:pt-0 last:pb-0 sm:grid-cols-[120px_1fr] sm:items-baseline">
-                <span className="text-caption text-fg-subtle">{item.label}</span>
+              <div key={item.label} className="grid gap-2 py-4 first:pt-0 last:pb-0 sm:grid-cols-[160px_1fr] sm:items-baseline">
+                <span className="flex flex-col">
+                  <span className="type-label text-fg">{item.label}</span>
+                  <span className="type-caption text-fg-subtle">{item.spec}</span>
+                </span>
                 <span className={`${item.className} text-fg`}>{item.sample}</span>
               </div>
             ))}
@@ -106,7 +113,7 @@ export default function DesignSystemPage() {
             {SPACING.map((size) => (
               <div key={size} className="flex flex-col items-center gap-2">
                 <span className="block h-10 rounded-xs bg-primary" style={{ width: size }} />
-                <span className="text-micro text-fg-subtle">{size}</span>
+                <span className="type-caption text-fg-subtle">{size}</span>
               </div>
             ))}
           </div>
@@ -127,7 +134,7 @@ export default function DesignSystemPage() {
             <Button size="sm" leftIcon="plus">
               Small
             </Button>
-            <Button size="lg" rightIcon="arrowRight">
+            <Button size="lg">
               Large
             </Button>
             <Button loading>Saving</Button>

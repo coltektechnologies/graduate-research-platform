@@ -14,7 +14,7 @@ export interface PaginationProps {
 }
 
 const pageButton =
-  'inline-flex size-control-sm items-center justify-center rounded-sm text-caption font-medium transition-colors duration-150';
+  'inline-flex size-control-sm items-center justify-center rounded-sm type-label transition-colors duration-150';
 
 /** Page navigation. Desktop: numbered pages. Mobile: compact "Page x of y". */
 export function Pagination({ page, pageCount, onPageChange, siblings = 1, summary, className }: PaginationProps) {

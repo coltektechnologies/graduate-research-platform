@@ -1,2 +1,3 @@
-// shared/types/platform — domain-specific modules live here; re-export them from this file.
-export {};
+// Platform types shared by mocks, features and the app shell.
+export * from "./institution";
+export * from "./session";

@@ -19,14 +19,14 @@ export interface PageHeaderProps {
   className?: string;
 }
 
-/** Figma "Page Header": 28px semibold title + caption subtitle. */
+/** Page title with optional breadcrumbs, eyebrow, subtitle and actions. */
 export function PageHeader({ title, description, eyebrow, breadcrumbs, actions, className }: PageHeaderProps) {
   return (
     <header className={cn('flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between', className)}>
       <div className="flex min-w-0 flex-col gap-1">
         {breadcrumbs && breadcrumbs.length > 0 && (
           <nav aria-label="Breadcrumb" className="mb-1">
-            <ol className="flex flex-wrap items-center gap-1 text-caption text-fg-muted">
+            <ol className="flex flex-wrap items-center gap-1 type-label text-fg-muted">
               {breadcrumbs.map((crumb, index) => (
                 <li key={`${crumb.label}-${index}`} className="inline-flex items-center gap-1">
                   {index > 0 && <Icon name="chevronRight" size="xs" className="text-fg-subtle" />}
@@ -44,9 +44,9 @@ export function PageHeader({ title, description, eyebrow, breadcrumbs, actions, 
             </ol>
           </nav>
         )}
-        {eyebrow && <p className="text-caption font-medium text-primary">{eyebrow}</p>}
-        <h1 className="text-page-title-sm font-semibold text-fg sm:text-page-title">{title}</h1>
-        {description && <p className="text-caption text-fg-muted">{description}</p>}
+        {eyebrow && <p className="type-label text-primary">{eyebrow}</p>}
+        <h1 className="type-page-title text-fg">{title}</h1>
+        {description && <p className="type-body text-fg-muted">{description}</p>}
       </div>
       {actions && <div className="flex flex-wrap items-center gap-2 sm:shrink-0">{actions}</div>}
     </header>

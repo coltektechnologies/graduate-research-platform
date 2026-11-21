@@ -13,17 +13,17 @@ export interface AvatarProps {
   className?: string;
 }
 
-/** Person placeholder (Figma: neutral head, teal shoulders) used when no name or image exists. */
+/** Person placeholder used when there is no name or image. */
 function PersonGlyph() {
   return (
     <svg viewBox="0 0 40 40" className="size-full" aria-hidden="true">
-      <circle cx="20" cy="15" r="6.5" fill="var(--rts-color-neutral)" />
-      <path d="M8 34c0-6.6 5.4-11 12-11s12 4.4 12 11v6H8z" fill="var(--rts-brand-teal)" />
+      <circle cx="20" cy="15" r="6.5" fill="var(--color-neutral)" />
+      <path d="M8 34c0-6.6 5.4-11 12-11s12 4.4 12 11v6H8z" fill="var(--color-brand-teal)" />
     </svg>
   );
 }
 
-/** Figma "Avatar": initials (soft blue) or person placeholder; image when available. */
+/** Image, initials or a person placeholder. */
 export function Avatar({ name, src, size = 'md', ring = false, className }: AvatarProps) {
   const [failed, setFailed] = useState(false);
   const showImage = Boolean(src) && !failed;

@@ -15,7 +15,7 @@ export interface IdentityBlockProps {
   className?: string;
 }
 
-/** Figma "Identity Block": sidebar account summary on the navy surface. */
+/** Signed-in account summary shown at the bottom of the sidebar. */
 export function IdentityBlock({
   name,
   roleLabel,
@@ -35,8 +35,8 @@ export function IdentityBlock({
       <div className="flex items-start gap-2.5">
         <Avatar name={name} src={avatarUrl} size="md" />
         <div className="flex min-w-0 flex-col">
-          <p className="text-caption leading-snug font-semibold">{name}</p>
-          <p className="truncate text-micro text-sidebar-fg-muted">{joinMeta(roleLabel, context)}</p>
+          <p className="type-label">{name}</p>
+          <p className="truncate type-caption text-sidebar-fg-muted">{joinMeta(roleLabel, context)}</p>
         </div>
       </div>
       {(profileHref || settingsHref) && (

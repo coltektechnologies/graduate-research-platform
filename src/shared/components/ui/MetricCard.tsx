@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { Icon, type IconName } from '@/shared/components/icons';
+import { useCountUp } from '@/shared/hooks/useCountUp';
 import { cn } from '@/shared/utils/cn';
 import { formatNumber } from '@/shared/utils/format';
 import { Card } from './Card';
@@ -15,14 +16,21 @@ export interface MetricCardProps {
   /** Whether "up" is good (default) or bad, e.g. overdue cases. */
   positiveDirection?: Exclude<TrendDirection, 'flat'>;
   icon?: IconName;
+  /** Badge shown beside the value, e.g. "12 active". */
+  badge?: ReactNode;
   loading?: boolean;
   onClick?: () => void;
   className?: string;
 }
 
+/** Counts up to a number when it first appears. */
+function CountUp({ value }: { value: number }) {
+  return <>{formatNumber(useCountUp(value))}</>;
+}
+
 const TREND_ICON: Record<TrendDirection, IconName> = { up: 'trendUp', down: 'trendDown', flat: 'minus' };
 
-/** Figma "Metric Card": caption label, 28px value, delta line. */
+/** Label, large value and an optional supporting line. */
 export function MetricCard({
   label,
   value,
@@ -30,6 +38,7 @@ export function MetricCard({
   trend,
   positiveDirection = 'up',
   icon,
+  badge,
   loading = false,
   onClick,
   className,
@@ -45,7 +54,7 @@ export function MetricCard({
       className={cn('flex min-w-0 flex-col gap-1 text-left', className)}
     >
       <div className="flex items-start justify-between gap-3">
-        <p className="text-caption text-fg-muted">{label}</p>
+        <p className="type-label text-fg-muted">{label}</p>
         {icon && (
           <span className="-mt-1 inline-flex size-8 items-center justify-center rounded-sm bg-primary-soft text-primary">
             <Icon name={icon} size="sm" />
@@ -55,12 +64,15 @@ export function MetricCard({
       {loading ? (
         <span className="my-1.5 h-7 w-20 animate-pulse rounded-xs bg-surface-muted" />
       ) : (
-        <p className="text-page-title font-bold tabular-nums text-fg">
-          {typeof value === 'number' ? formatNumber(value) : value}
-        </p>
+        <div className="flex flex-wrap items-center gap-3">
+          <p className="type-page-title tabular-nums text-fg">
+            {typeof value === 'number' ? <CountUp value={value} /> : value}
+          </p>
+          {badge}
+        </div>
       )}
       {delta && (
-        <p className={cn('inline-flex items-center gap-1 text-caption', trend ? trendTone : 'text-fg-muted')}>
+        <p className={cn('inline-flex items-center gap-1 type-caption', trend ? trendTone : 'text-fg-muted')}>
           {trend && <Icon name={TREND_ICON[trend]} size="xs" />}
           {delta}
         </p>

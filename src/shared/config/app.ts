@@ -1,15 +1,17 @@
 /**
  * Application-wide, non-visual configuration.
- * product naming, storage keys or environment values here never inline.
+ * Product naming, storage keys and environment values live here, never inline.
  */
 export const APP_CONFIG = {
   name: 'Gale Research and Thesis Tracker',
   shortName: 'GRTT',
-  /** Workspace product mark shown in the app shell ("Gale"). */
+  /** Product mark shown in the app shell and sign-in screens. */
   workspace: {
     mark: 'G',
     name: 'Gale',
   },
+  /** Company that operates the platform. */
+  operator: 'COLTEK',
   tagline: 'Graduate research, clearly managed.',
   description:
     'One place for graduate research and thesis lifecycles from proposal and supervision through examination, defense and the institutional repository.',
@@ -24,7 +26,7 @@ export const APP_CONFIG = {
   },
 } as const;
 
-/** Layout checkpoints from the Responsive Coverage manifest (px). Mirror of CSS breakpoints. */
+/** Layout checkpoints in px. Mirror of the CSS breakpoints. */
 export const BREAKPOINTS = {
   mobile: 390,
   tablet: 768,
