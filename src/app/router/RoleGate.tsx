@@ -3,7 +3,7 @@ import { ROLE_HOME } from "@/app/layouts/navigation";
 import { useSession } from "@/shared/hooks/useSession";
 import type { RoleKey } from "@/shared/types/platform";
 
-const HOME_BY_ROLE = ROLE_HOME as Record<RoleKey, string>;
+const HOME_BY_ROLE = ROLE_HOME;
 
 export interface RoleGateProps {
   roles: readonly RoleKey[];

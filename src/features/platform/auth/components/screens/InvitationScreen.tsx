@@ -81,7 +81,7 @@ export function InvitationScreen({
     <AuthLayout
       panel={institutionPanel(details?.institutionName)}
       contextLabel={secureSignInLabel(
-        details?.institutionShortName as string | null | undefined,
+        details?.institutionShortName,
       )}
     >
       <AuthCard

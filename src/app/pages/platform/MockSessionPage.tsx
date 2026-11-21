@@ -8,8 +8,8 @@ import { staggerStyle } from "@/shared/utils/stagger";
 import { MOCK_ACCOUNTS } from "@/mocks";
 import { MOCK_SESSION_TEXT as TEXT } from "./content/mockSession";
 
-const ACCOUNTS = MOCK_ACCOUNTS as SessionUser[];
-const HOME_BY_ROLE = ROLE_HOME as Record<SessionUser["role"], string>;
+const ACCOUNTS = MOCK_ACCOUNTS;
+const HOME_BY_ROLE = ROLE_HOME;
 
 interface AccountGroup {
   id: string;

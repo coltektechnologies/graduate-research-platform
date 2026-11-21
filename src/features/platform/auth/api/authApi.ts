@@ -40,9 +40,7 @@ interface MockConfig {
   rejectedCode: string;
 }
 
-const lookupAccountByEmail = findAccountByEmail as (
-  email: string,
-) => SessionUser | undefined;
+const lookupAccountByEmail = findAccountByEmail;
 const institutions = institutionsTable as {
   list: () => readonly MockInstitution[];
   get: (id: string) => MockInstitution;
@@ -50,8 +48,8 @@ const institutions = institutionsTable as {
 const mockConfig = MOCK_CONFIG as MockConfig;
 const mockInvitations = MOCK_INVITATIONS as readonly MockInvitation[];
 const suspendedEmails = MOCK_SUSPENDED_EMAILS as readonly string[];
-const runQuery = mockQuery as <T>(fn: () => T) => Promise<T>;
-const runMutation = mockMutation as <T>(fn: () => T) => Promise<T>;
+const runQuery = mockQuery;
+const runMutation = mockMutation;
 const authSessionStore = sessionStore as {
   setUser: (user: SessionUser) => void;
 };
