@@ -5,6 +5,7 @@ export {
   formatDateTime,
   formatFileSize,
   formatNumber,
+  formatRelativeDay,
   formatShortDate,
   formatTime,
   getInitials,

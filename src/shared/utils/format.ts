@@ -52,3 +52,12 @@ export const formatFileSize = (bytes: number): string => {
 /** Join non-empty values with a middle dot. */
 export const joinMeta = (...parts: (string | number | null | undefined | false)[]): string =>
   parts.filter((part) => part !== null && part !== undefined && part !== false && part !== '').join(' · ');
+
+/** "10:42" for today, the yesterday label, or "7 Nov" for older dates. */
+export const formatRelativeDay = (value: Date | string | number, now: Date, yesterdayLabel: string): string => {
+  const date = new Date(value).getTime();
+  const startOfToday = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate());
+  if (date >= startOfToday) return formatTime(value);
+  if (date >= startOfToday - 86_400_000) return yesterdayLabel;
+  return formatShortDate(value);
+};

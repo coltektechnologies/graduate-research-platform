@@ -30,7 +30,7 @@ export function Card({
         muted ? 'bg-surface-muted' : 'bg-surface',
         CARD_PADDING[padding],
         interactive &&
-          'cursor-pointer transition-[box-shadow,border-color] duration-200 ease-standard hover:border-border-strong hover:shadow-md',
+          'cursor-pointer transition-[box-shadow,border-color,transform] duration-200 ease-standard hover:border-border-strong hover:shadow-md',
         selected && 'border-primary shadow-[0_0_0_2px_var(--color-primary)]',
         className,
       )}

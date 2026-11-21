@@ -10,6 +10,19 @@ export {
   MOCK_SESSION_DEVICE,
   profileChangeRequestsTable,
 } from './platform/accounts';
+export { auditTable, recordAudit, settingsStore } from './platform/audit';
+export { incidentsTable, servicesTable } from './platform/health';
 export { institutionsTable } from './platform/institutions';
-export { getPreviewState, mockMutation, mockQuery, MockRequestError, type MockQueryOptions } from './request';
+export { staffTable } from './platform/staff';
+export { accessRequestsTable, ticketsTable } from './platform/support';
+export {
+  getPreviewState,
+  isConflictError,
+  MockConflictError,
+  mockMutation,
+  mockQuery,
+  MockRequestError,
+  type MockMutationOptions,
+  type MockQueryOptions,
+} from './request';
 export { describeAccount, findAccountByEmail, MOCK_ACCOUNTS, MOCK_SESSION_USER, sessionStore } from './session';

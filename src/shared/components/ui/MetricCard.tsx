@@ -1,4 +1,5 @@
-import type { ReactNode } from 'react';
+import type { CSSProperties, ReactNode } from 'react';
+import { Link } from 'react-router-dom';
 import { Icon, type IconName } from '@/shared/components/icons';
 import { useCountUp } from '@/shared/hooks/useCountUp';
 import { cn } from '@/shared/utils/cn';
@@ -20,7 +21,10 @@ export interface MetricCardProps {
   badge?: ReactNode;
   loading?: boolean;
   onClick?: () => void;
+  /** Makes the card a link. */
+  href?: string;
   className?: string;
+  style?: CSSProperties;
 }
 
 /** Counts up to a number when it first appears. */
@@ -41,17 +45,21 @@ export function MetricCard({
   badge,
   loading = false,
   onClick,
+  href,
   className,
+  style,
 }: MetricCardProps) {
   const trendTone =
     !trend || trend === 'flat' ? 'text-fg-muted' : trend === positiveDirection ? 'text-success' : 'text-danger';
 
   return (
     <Card
-      as={onClick ? 'button' : 'div'}
+      as={href ? Link : onClick ? 'button' : 'div'}
+      {...(href ? { to: href } : {})}
       onClick={onClick}
-      interactive={Boolean(onClick)}
-      className={cn('flex min-w-0 flex-col gap-1 text-left', className)}
+      interactive={Boolean(onClick ?? href)}
+      style={style}
+      className={cn('flex min-w-0 flex-col gap-1 text-left', (onClick ?? href) && 'hover:-translate-y-px', className)}
     >
       <div className="flex items-start justify-between gap-3">
         <p className="type-label text-fg-muted">{label}</p>

@@ -6,7 +6,8 @@ export const MOCK_CONFIG = {
   mutationLatencyMs: 650,
   /**
    * Add ?preview=loading | error | empty to any URL to force that view state
-   * on every read on the page.
+   * on every read on the page. Use ?preview=conflict to make saves report that
+   * someone else changed the record.
    */
   previewParam: 'preview',
   /** Any password with at least this many characters signs in. */
@@ -19,4 +20,4 @@ export const MOCK_CONFIG = {
   },
 } as const;
 
-export type MockPreviewState = 'loading' | 'error' | 'empty';
+export type MockPreviewState = 'loading' | 'error' | 'empty' | 'conflict';
