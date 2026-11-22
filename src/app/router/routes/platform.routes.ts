@@ -40,7 +40,20 @@ export const platformPublicRoutes: RouteObject[] = [
 
 /** Signed-in platform pages, shown inside the app shell. */
 export const platformRoutes: RouteObject[] = [
-  ...toModuleRoutes(navItemsForDomain('platform')),
+  {
+    path: PATHS.platform.administration,
+    lazy: lazyPage(() => import('@/app/pages/platform/AdministrationPage')),
+    handle: { title: 'Administration', domain: 'platform' } satisfies RouteMeta,
+  },
+  {
+    path: PATHS.platform.graduation,
+    lazy: lazyPage(() => import('@/app/pages/platform/GraduationQueuePage')),
+    handle: { title: 'Graduation queue', domain: 'platform' } satisfies RouteMeta,
+  },
+  ...toModuleRoutes(navItemsForDomain('platform'), [
+    PATHS.platform.administration,
+    PATHS.platform.graduation,
+  ]),
   {
     path: PATHS.platform.profile,
     lazy: lazyPage(() => import('@/app/pages/ModulePlaceholderPage')),
