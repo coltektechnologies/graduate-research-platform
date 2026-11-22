@@ -1,0 +1,7 @@
+import { useParams } from 'react-router-dom';
+import { RepositoryRecordProcessing } from '@/features/examination/repository';
+
+export default function RepositoryRecordProcessingPage() {
+  const { caseId } = useParams();
+  return <RepositoryRecordProcessing caseId={caseId ?? ''} />;
+}

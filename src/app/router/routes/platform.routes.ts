@@ -53,6 +53,25 @@ const workspacePages: RouteObject[] = [
 
 /** Signed-in platform pages, shown inside the app shell. */
 export const platformRoutes: RouteObject[] = [
+  {
+    path: PATHS.platform.administration,
+    lazy: lazyPage(() => import('@/app/pages/platform/AdministrationPage')),
+    handle: { title: 'Administration', domain: 'platform' } satisfies RouteMeta,
+  },
+  {
+    path: PATHS.platform.graduation,
+    lazy: lazyPage(() => import('@/app/pages/platform/GraduationQueuePage')),
+    handle: { title: 'Graduation queue', domain: 'platform' } satisfies RouteMeta,
+  },
+  ...toModuleRoutes(navItemsForDomain('platform'), [
+    PATHS.platform.administration,
+    PATHS.platform.graduation,
+  ]),
+  {
+    path: PATHS.platform.profile,
+    lazy: lazyPage(() => import('@/app/pages/ModulePlaceholderPage')),
+    handle: { title: 'Profile', description: 'Your personal details and academic record.', domain: 'platform' } satisfies RouteMeta,
+  },
   ...workspacePages,
   ...toModuleRoutes(
     navItemsForDomain('platform'),
