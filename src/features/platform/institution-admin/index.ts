@@ -1,3 +1,34 @@
 // Public API for the institution-admin feature. Export only what other modules may consume.
 export { GraduationQueue } from './components/GraduationQueue';
 export { AdministrationOverview } from './components/AdministrationOverview';
+// Institution Admin feature: memberships, academic setup, workflow policy, support and audit.
+export { AcademicSetupScreen } from './components/academic/AcademicSetupScreen';
+export { AcademicYearsScreen } from './components/academic/AcademicYearsScreen';
+export { DepartmentsScreen } from './components/academic/DepartmentsScreen';
+export { ProgrammeScreen } from './components/academic/ProgrammeScreen';
+export { ProgrammesScreen } from './components/academic/ProgrammesScreen';
+export { SchoolsScreen } from './components/academic/SchoolsScreen';
+export { AccessHubScreen } from './components/support/AccessHubScreen';
+export { AccessRequestScreen } from './components/support/AccessRequestScreen';
+export { SupportInboxScreen } from './components/support/SupportInboxScreen';
+export { SupportSessionScreen } from './components/support/SupportSessionScreen';
+export { TicketScreen } from './components/support/TicketScreen';
+export { AuditEventScreen } from './components/audit/AuditEventScreen';
+export { AuditScreen } from './components/audit/AuditScreen';
+export { DashboardScreen } from './components/dashboard/DashboardScreen';
+export { DeactivateScreen } from './components/users/DeactivateScreen';
+export { InviteUserScreen } from './components/users/InviteUserScreen';
+export { MembershipScreen } from './components/users/MembershipScreen';
+export { MembershipSuspensionScreen } from './components/users/MembershipSuspensionScreen';
+export { ProfileChangeScreen } from './components/users/ProfileChangeScreen';
+export { ProfileChangesScreen } from './components/users/ProfileChangesScreen';
+export { RolesScreen } from './components/users/RolesScreen';
+export { UsersScreen } from './components/users/UsersScreen';
+export { BrandingScreen } from './components/workflows/BrandingScreen';
+export { CorrectionRoutingScreen } from './components/workflows/CorrectionRoutingScreen';
+export { DeadlinesScreen } from './components/workflows/DeadlinesScreen';
+export { DefenseOutcomesScreen } from './components/workflows/DefenseOutcomesScreen';
+export { RepositoryDefaultsScreen } from './components/workflows/RepositoryDefaultsScreen';
+export { TerminologyScreen } from './components/workflows/TerminologyScreen';
+export { WorkflowsScreen } from './components/workflows/WorkflowsScreen';
+export type { InstitutionAdminLinks } from './types';

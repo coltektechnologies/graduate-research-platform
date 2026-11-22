@@ -1,2 +1,12 @@
-// Public API for the auth feature. Export only what other modules may consume.
-export {};
+// Authentication feature: sign in, recovery, invitations and platform MFA.
+export { AuthBrand, AuthCard, AuthLayout, type AuthCardProps, type AuthLayoutProps, type AuthPanelContent } from './components/AuthLayout';
+export { AccessUnavailableScreen, type AccessUnavailableScreenProps } from './components/screens/AccessUnavailableScreen';
+export { CreatePasswordScreen, type CreatePasswordScreenProps } from './components/screens/CreatePasswordScreen';
+export { ExpiredInvitationScreen, type ExpiredInvitationScreenProps } from './components/screens/ExpiredInvitationScreen';
+export { ForgotPasswordScreen, type ForgotPasswordScreenProps } from './components/screens/ForgotPasswordScreen';
+export { InstitutionSignInScreen, type InstitutionSignInScreenProps } from './components/screens/InstitutionSignInScreen';
+export { InvitationScreen, type InvitationScreenProps } from './components/screens/InvitationScreen';
+export { PlatformMfaSetupScreen, PlatformMfaVerifyScreen, type PlatformMfaScreenProps } from './components/screens/PlatformMfaScreens';
+export { PlatformSignInScreen, type PlatformSignInScreenProps } from './components/screens/PlatformSignInScreen';
+export { ResetLinkSentScreen, type ResetLinkSentScreenProps } from './components/screens/ResetLinkSentScreen';
+export type { PlatformNextStep, TenantBranding } from './types';

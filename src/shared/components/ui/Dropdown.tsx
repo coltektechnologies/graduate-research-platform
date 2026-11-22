@@ -130,7 +130,7 @@ export function Dropdown({ trigger, sections, header, align = 'end', side = 'bot
               className={cn(sectionIndex > 0 && 'mt-1.5 border-t border-border pt-1.5')}
             >
               {section.label && (
-                <p className="px-2.5 pt-1 pb-1.5 text-micro font-semibold tracking-wide text-fg-subtle uppercase">
+                <p className="px-2.5 pt-1 pb-1.5 type-caption text-fg-subtle uppercase">
                   {section.label}
                 </p>
               )}
@@ -147,7 +147,7 @@ export function Dropdown({ trigger, sections, header, align = 'end', side = 'bot
                     close();
                   }}
                   className={cn(
-                    'flex w-full items-center gap-2.5 rounded-xs px-2.5 py-2 text-left text-body outline-none',
+                    'flex w-full items-center gap-2.5 rounded-xs px-2.5 py-2 text-left type-body outline-none',
                     'transition-colors duration-100 focus:bg-surface-muted hover:bg-surface-muted',
                     item.tone === 'danger' ? 'text-danger' : 'text-fg',
                     item.disabled && 'cursor-not-allowed opacity-50',

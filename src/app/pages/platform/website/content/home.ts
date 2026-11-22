@@ -10,7 +10,7 @@ export const HOME_HERO: PageHeroContent = {
 
 export const HOME_ACTIONS = {
   primary: { label: 'Request institutional demo', to: PATHS.website.contact },
-  secondary: { label: 'Sign in', to: PATHS.platform.dashboard },
+  secondary: { label: 'Sign in', to: PATHS.auth.signIn },
 };
 
 export const HOME_JOURNEY: { title: string; recordLabel: string; stages: JourneyStage[] } = {

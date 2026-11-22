@@ -1,2 +1,30 @@
-// Public API for the platform-admin feature. Export only what other modules may consume.
-export {};
+// Platform Admin feature: tenant lifecycle, support governance, staff, health, audit and settings.
+export { AuditEventScreen } from './components/audit/AuditEventScreen';
+export { AuditScreen } from './components/audit/AuditScreen';
+export { DashboardScreen } from './components/dashboard/DashboardScreen';
+export { HealthScreen } from './components/health/HealthScreen';
+export { IncidentScreen } from './components/health/IncidentScreen';
+export { ClosureScreen } from './components/institutions/ClosureScreen';
+export { ConvertPilotScreen } from './components/institutions/ConvertPilotScreen';
+export { CreateInstitutionScreen } from './components/institutions/CreateInstitutionScreen';
+export { InitialAdminScreen } from './components/institutions/InitialAdminScreen';
+export { InstitutionDetailScreen } from './components/institutions/InstitutionDetailScreen';
+export { InstitutionsScreen } from './components/institutions/InstitutionsScreen';
+export { LifecycleHistoryScreen } from './components/institutions/LifecycleHistoryScreen';
+export { OnboardingScreen } from './components/institutions/OnboardingScreen';
+export { PilotDecisionScreen } from './components/institutions/PilotDecisionScreen';
+export { PilotDetailScreen } from './components/institutions/PilotDetailScreen';
+export { PilotPortfolioScreen } from './components/institutions/PilotPortfolioScreen';
+export { SuspensionScreen } from './components/institutions/SuspensionScreen';
+export { SecurityDefaultsScreen } from './components/settings/SecurityDefaultsScreen';
+export { SettingsScreen } from './components/settings/SettingsScreen';
+export { InviteStaffScreen } from './components/staff/InviteStaffScreen';
+export { StaffDetailScreen } from './components/staff/StaffDetailScreen';
+export { StaffMfaScreen } from './components/staff/StaffMfaScreen';
+export { StaffRoleScreen } from './components/staff/StaffRoleScreen';
+export { StaffScreen } from './components/staff/StaffScreen';
+export { StaffSuspensionScreen } from './components/staff/StaffSuspensionScreen';
+export { AccessGovernanceScreen } from './components/support/AccessGovernanceScreen';
+export { SupportOverviewScreen } from './components/support/SupportOverviewScreen';
+export { TicketDetailScreen } from './components/support/TicketDetailScreen';
+export type { PlatformAdminLinks } from './types';

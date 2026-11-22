@@ -21,7 +21,7 @@ export interface TabsProps<V extends string = string> {
   panelClassName?: string;
 }
 
-/** Figma "Tab": underline style, active = primary text + 2px primary indicator. */
+/** Underline tabs. The active tab uses primary text and a 2px indicator. */
 export function Tabs<V extends string = string>({
   items,
   value,
@@ -85,7 +85,7 @@ export function Tabs<V extends string = string>({
               onClick={() => select(item.value)}
               onKeyDown={onKeyDown}
               className={cn(
-                'relative -mb-px inline-flex shrink-0 items-center gap-2 border-b-2 pt-1 pb-2.5 text-body font-medium whitespace-nowrap',
+                'relative -mb-px inline-flex shrink-0 items-center gap-2 border-b-2 pt-1 pb-2.5 type-body-medium whitespace-nowrap',
                 'transition-colors duration-150 disabled:cursor-not-allowed disabled:opacity-50',
                 selected ? 'border-primary text-primary' : 'border-transparent text-fg hover:text-primary',
               )}
@@ -94,7 +94,7 @@ export function Tabs<V extends string = string>({
               {item.count !== undefined && (
                 <span
                   className={cn(
-                    'rounded-pill px-1.5 text-micro leading-5',
+                    'rounded-pill px-1.5 type-caption',
                     selected ? 'bg-primary-soft text-primary' : 'bg-surface-muted text-fg-muted',
                   )}
                 >
