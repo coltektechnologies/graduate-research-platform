@@ -32,6 +32,7 @@ export const PATHS = {
     platform: `${APP}/platform/staff`,
     institutions: `${APP}/platform/institutions`,
     health: `${APP}/platform/health`,
+    graduation: `${APP}/admin/graduation`,
   },
   lifecycle: {
     researchCases: `${APP}/cases`,
@@ -68,6 +69,7 @@ export const PATHS = {
     defenseReschedule: `${APP}/defenses/:sessionId/:studentId/reschedule`,
     defenseRedefense: `${APP}/defenses/:sessionId/:studentId/re-defense`,
     repository: `${APP}/repository`,
+    repositoryProcess: `${APP}/repository/:caseId/process`,
   },
   notFound: '*',
 } as const;

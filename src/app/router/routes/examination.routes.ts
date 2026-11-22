@@ -23,6 +23,8 @@ const defenseOutcomePage = lazyPage(() => import('@/app/pages/examination/Defens
 const defenseReschedulePage = lazyPage(() => import('@/app/pages/examination/DefenseReschedulePage'));
 const defenseRedefensePage = lazyPage(() => import('@/app/pages/examination/DefenseRedefensePage'));
 const defenseSessionActionsPage = lazyPage(() => import('@/app/pages/examination/DefenseSessionActionsPage'));
+const repositoryProcessingPage = lazyPage(() => import('@/app/pages/examination/RepositoryProcessingPage'));
+const repositoryRecordProcessingPage = lazyPage(() => import('@/app/pages/examination/RepositoryRecordProcessingPage'));
 
 export const examinationRoutes: RouteObject[] = [
   {
@@ -115,9 +117,20 @@ export const examinationRoutes: RouteObject[] = [
     lazy: defenseRedefensePage,
     handle: { title: 'Create re-defense attempt', domain: 'examination' } satisfies RouteMeta,
   },
+  {
+    path: PATHS.examination.repository,
+    lazy: repositoryProcessingPage,
+    handle: { title: 'Repository processing', domain: 'examination' } satisfies RouteMeta,
+  },
+  {
+    path: PATHS.examination.repositoryProcess,
+    lazy: repositoryRecordProcessingPage,
+    handle: { title: 'Process repository record', domain: 'examination' } satisfies RouteMeta,
+  },
   ...toModuleRoutes(navItemsForDomain('examination'), [
     ...BUILT,
     PATHS.examination.externalAssignments,
     PATHS.examination.defenses,
+    PATHS.examination.repository,
   ]),
 ];
