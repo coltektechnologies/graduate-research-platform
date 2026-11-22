@@ -5,6 +5,13 @@ import { lazyPage } from '../lazyPage';
 import { PATHS } from '../paths';
 import type { RouteMeta } from '../types';
 import { toModuleRoutes } from './moduleRoutes';
+import { accountRoutes } from './platform/account.routes';
+import { authRoutes } from './platform/auth.routes';
+import { platformPage } from './platform/helpers';
+import { institutionAdminRoutes } from './platform/institutionAdmin.routes';
+import { operationsRoutes } from './platform/operations.routes';
+import { platformAdminRoutes } from './platform/platformAdmin.routes';
+import { platformSupportRoutes } from './platform/platformSupport.routes';
 
 const websitePage = (path: string | undefined, title: string, loader: () => Promise<Record<string, unknown>>): RouteObject => ({
   ...(path ? { path } : { index: true }),
@@ -31,19 +38,31 @@ export const websiteRoutes: RouteObject[] = [
 /** Public pages without the app shell. */
 export const platformPublicRoutes: RouteObject[] = [
   ...websiteRoutes,
-  {
-    path: PATHS.platform.designSystem,
-    lazy: lazyPage(() => import('@/app/pages/platform/DesignSystemPage')),
-    handle: { title: 'Design system', domain: 'platform' } satisfies RouteMeta,
-  },
+  ...authRoutes,
+  platformPage(PATHS.platform.designSystem, 'Design system', () => import('@/app/pages/platform/DesignSystemPage')),
+  platformPage(PATHS.platform.mockSession, 'Sample accounts', () => import('@/app/pages/platform/MockSessionPage')),
+];
+
+/** Shared workspace pages used by every institution role. */
+const workspacePages: RouteObject[] = [
+  platformPage(PATHS.help.home, 'Help & support', () => import('@/app/pages/platform/help/HelpHomePage')),
+  platformPage(PATHS.help.newRequest, 'New request', () => import('@/app/pages/platform/help/NewRequestPage')),
+  platformPage(PATHS.help.requests, 'My requests', () => import('@/app/pages/platform/help/RequestsPage')),
+  platformPage(PATHS.help.requestDetail, 'Request', () => import('@/app/pages/platform/help/RequestPage')),
 ];
 
 /** Signed-in platform pages, shown inside the app shell. */
 export const platformRoutes: RouteObject[] = [
-  ...toModuleRoutes(navItemsForDomain('platform')),
-  {
-    path: PATHS.platform.profile,
-    lazy: lazyPage(() => import('@/app/pages/ModulePlaceholderPage')),
-    handle: { title: 'Profile', description: 'Your personal details and academic record.', domain: 'platform' } satisfies RouteMeta,
-  },
+  ...workspacePages,
+  ...toModuleRoutes(
+    navItemsForDomain('platform'),
+    workspacePages.map((page) => page.path ?? ''),
+  ),
+  platformAdminRoutes,
+  institutionAdminRoutes,
+  platformSupportRoutes,
+  operationsRoutes,
 ];
+
+/** Account pages, shown in the account frame instead of the app shell. */
+export const platformAccountRoutes: RouteObject[] = accountRoutes;

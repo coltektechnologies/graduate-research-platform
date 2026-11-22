@@ -2,6 +2,7 @@ import { useId, useState, type FormEvent } from 'react';
 import { Button, Field, Input, Select, controlClasses, type SelectOption } from '@/shared/components/ui';
 import { useToast } from '@/shared/hooks/useToast';
 import { cn } from '@/shared/utils/cn';
+import { isEmail } from '@/shared/utils/email';
 
 export interface ContactFormContent {
   roles: SelectOption[];
@@ -12,8 +13,6 @@ export interface ContactFormContent {
 }
 
 const EMPTY = { name: '', institution: '', email: '', role: '', message: '' };
-const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-
 type Values = typeof EMPTY;
 type Errors = Partial<Record<keyof Values, string>>;
 
@@ -21,7 +20,7 @@ const validate = (values: Values): Errors => {
   const errors: Errors = {};
   if (!values.name.trim()) errors.name = 'Enter your name.';
   if (!values.institution.trim()) errors.institution = 'Enter your institution.';
-  if (!EMAIL_PATTERN.test(values.email)) errors.email = 'Enter a valid work email.';
+  if (!isEmail(values.email)) errors.email = 'Enter a valid email address.';
   if (!values.role) errors.role = 'Choose your role.';
   return errors;
 };
@@ -60,7 +59,7 @@ export function ContactForm({ content }: { content: ContactFormContent }) {
       <div className="grid gap-4 sm:grid-cols-2">
         <Input label="Name" required value={values.name} error={errors.name} onChange={(e) => update('name')(e.target.value)} placeholder="Your full name" />
         <Input label="Institution" required value={values.institution} error={errors.institution} onChange={(e) => update('institution')(e.target.value)} placeholder="University or college" />
-        <Input label="Work email" type="email" required value={values.email} error={errors.email} onChange={(e) => update('email')(e.target.value)} placeholder="name@university.edu" />
+        <Input label="Email" type="email" required value={values.email} error={errors.email} onChange={(e) => update('email')(e.target.value)} placeholder="name@university.edu" />
         <Select label="Role" required placeholder="Select your role" options={content.roles} value={values.role} error={errors.role} onChange={(e) => update('role')(e.target.value)} />
       </div>
       <Field id={messageId} label="What would you like to discuss?">

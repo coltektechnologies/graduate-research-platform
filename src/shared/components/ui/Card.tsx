@@ -7,12 +7,12 @@ export interface CardProps extends HTMLAttributes<HTMLElement> {
   padding?: CardPadding;
   /** Adds hover elevation for clickable cards. */
   interactive?: boolean;
-  /** Visually highlights the card (Figma: selected / focused card outline). */
+  /** Outlines the card as selected. */
   selected?: boolean;
   muted?: boolean;
 }
 
-/** Figma "Card": surface, 12px radius, hairline border, soft shadow. */
+/** Surface container with a hairline border and soft shadow. */
 export function Card({
   as: Component = 'div',
   padding = 'md',
@@ -30,8 +30,8 @@ export function Card({
         muted ? 'bg-surface-muted' : 'bg-surface',
         CARD_PADDING[padding],
         interactive &&
-          'cursor-pointer transition-[box-shadow,border-color] duration-200 ease-standard hover:border-border-strong hover:shadow-md',
-        selected && 'border-primary shadow-[0_0_0_2px_var(--rts-color-primary)]',
+          'cursor-pointer transition-[box-shadow,border-color,transform] duration-200 ease-standard hover:border-border-strong hover:shadow-md',
+        selected && 'border-primary shadow-[0_0_0_2px_var(--color-primary)]',
         className,
       )}
       {...rest}
@@ -51,7 +51,7 @@ export function CardHeader({ title, description, actions, className, ...rest }: 
   return (
     <div className={cn('mb-4 flex items-start justify-between gap-4', className)} {...rest}>
       <div className="flex min-w-0 flex-col gap-1">
-        <h3 className="text-section font-semibold text-fg">{title}</h3>
+        <h3 className="type-card-heading text-fg">{title}</h3>
         {description && <p className="text-caption text-fg-muted">{description}</p>}
       </div>
       {actions && <div className="flex shrink-0 items-center gap-2">{actions}</div>}

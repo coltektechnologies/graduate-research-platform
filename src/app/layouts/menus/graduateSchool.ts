@@ -1,0 +1,21 @@
+import { PATHS } from '@/app/router/paths';
+import { flat, SHARED_ITEMS, toItems, type NavCatalogue, type NavSection } from './core';
+
+/**
+ * Graduate School menu (Figma 08, 10, 11). Owner: Developer C.
+ * The order in GRADUATE_SCHOOL_MENU is the order in the sidebar.
+ */
+const ITEMS = {
+  dashboard: { icon: 'dashboard', title: 'Dashboard', to: PATHS.graduateSchool.dashboard, end: true, domain: 'examination', primary: true, description: 'Examination pipeline at a glance.' },
+  students: { icon: 'students', title: 'Students', to: PATHS.graduateSchool.students, domain: 'lifecycle', primary: true, description: 'Graduate students across the institution.' },
+  researchCases: { icon: 'researchCases', title: 'Research cases', to: PATHS.graduateSchool.researchCases, domain: 'lifecycle', primary: true, description: 'Every active research case and its stage.' },
+  supervisors: { icon: 'supervisors', title: 'Supervisors', to: PATHS.graduateSchool.supervisors, domain: 'lifecycle', description: 'Supervisory teams and workload.' },
+  defenses: { icon: 'defenses', title: 'Defenses', to: PATHS.graduateSchool.defenses, domain: 'examination', description: 'Scheduled viva voce sessions and outcomes.' },
+  repository: { icon: 'repository', title: 'Repository', to: PATHS.graduateSchool.repository, domain: 'examination', description: 'Final deposits and case closure.' },
+  administration: { icon: 'administration', title: 'Administration', to: PATHS.graduateSchool.administration, domain: 'examination', description: 'Intake, vetting, examiner approvals and closure.' },
+  ...SHARED_ITEMS,
+} as const satisfies NavCatalogue;
+
+export const GRADUATE_SCHOOL_MENU: NavSection[] = flat(
+  toItems(ITEMS, ['dashboard', 'students', 'researchCases', 'supervisors', 'defenses', 'repository', 'administration', 'support']),
+);

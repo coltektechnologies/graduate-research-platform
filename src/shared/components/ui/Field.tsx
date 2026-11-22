@@ -18,7 +18,7 @@ export function Field({ id, label, hint, error, required, className, children }:
   return (
     <div className={cn('flex w-full flex-col gap-1.5', className)}>
       {label && (
-        <label htmlFor={id} className="text-caption font-medium text-fg">
+        <label htmlFor={id} className="type-label text-fg">
           {label}
           {required && (
             <span className="ml-0.5 text-danger" aria-hidden="true">
@@ -29,7 +29,7 @@ export function Field({ id, label, hint, error, required, className, children }:
       )}
       {children}
       {message && (
-        <p id={`${id}-message`} className={cn('text-caption', error ? 'text-danger' : 'text-fg-muted')}>
+        <p id={`${id}-message`} className={cn('type-caption', error ? 'text-danger' : 'text-fg-muted')}>
           {message}
         </p>
       )}

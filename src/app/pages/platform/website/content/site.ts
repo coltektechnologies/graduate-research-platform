@@ -20,7 +20,7 @@ export const NAV_LINKS: WebsiteLink[] = [
   { label: 'About', to: PATHS.website.about },
 ];
 
-export const SIGN_IN: WebsiteLink = { label: 'Sign in', to: PATHS.platform.dashboard };
+export const SIGN_IN: WebsiteLink = { label: 'Sign in', to: PATHS.auth.signIn };
 export const REQUEST_DEMO: WebsiteLink = { label: 'Request demo', to: PATHS.website.contact };
 
 export const FOOTER = {

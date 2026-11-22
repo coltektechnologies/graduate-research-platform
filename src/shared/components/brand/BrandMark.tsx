@@ -14,10 +14,10 @@ export function BrandMark({ size = 'md', withName = false, className }: BrandMar
   return (
     <span className={cn('inline-flex items-center gap-2.5', className)}>
       <svg viewBox="0 0 32 32" className={cn('shrink-0', BRAND_MARK_SIZES[size])} aria-hidden="true">
-        <rect width="32" height="32" rx="8" fill="var(--rts-brand-navy)" />
-        <path d="M8 12.5 16 8.5l8 4-8 4-8-4Z" fill="var(--rts-brand-blue)" />
-        <path d="M11 15v4.2c0 1.5 2.2 2.8 5 2.8s5-1.3 5-2.8V15l-5 2.5-5-2.5Z" fill="var(--rts-brand-teal)" />
-        <path d="M24 12.5v5" stroke="var(--rts-brand-teal)" strokeWidth="1.6" strokeLinecap="round" />
+        <rect width="32" height="32" rx="8" fill="var(--color-brand-navy)" />
+        <path d="M8 12.5 16 8.5l8 4-8 4-8-4Z" fill="var(--color-brand-blue)" />
+        <path d="M11 15v4.2c0 1.5 2.2 2.8 5 2.8s5-1.3 5-2.8V15l-5 2.5-5-2.5Z" fill="var(--color-brand-teal)" />
+        <path d="M24 12.5v5" stroke="var(--color-brand-teal)" strokeWidth="1.6" strokeLinecap="round" />
       </svg>
       {withName && (
         <span className="flex flex-col leading-tight">

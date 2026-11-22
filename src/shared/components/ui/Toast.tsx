@@ -41,7 +41,7 @@ function ToastCard({ toast, onDismiss }: ToastCardProps) {
     >
       <Icon name={style.icon} size="md" className={cn('mt-0.5', style.color)} />
       <div className="flex min-w-0 flex-col gap-0.5">
-        <p className="text-body font-semibold text-fg">{title}</p>
+        <p className="type-card-heading text-fg">{title}</p>
         {description && <p className="text-caption text-fg-muted">{description}</p>}
       </div>
       <button

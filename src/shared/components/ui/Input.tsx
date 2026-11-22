@@ -15,7 +15,7 @@ export interface InputProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 
   ref?: Ref<HTMLInputElement>;
 }
 
-/** Figma "Input": default · focus · error · disabled. */
+/** Text input with label, hint and error states. */
 export function Input({
   id,
   label,

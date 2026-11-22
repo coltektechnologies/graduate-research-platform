@@ -9,7 +9,7 @@ export interface TableColumn<T> {
   align?: 'left' | 'center' | 'right';
   width?: string;
   /**
-   * Mobile card behaviour (Figma: "Tables collapse to cards / fewer columns").
+   * Mobile card behaviour.
    * `title` = card heading, `meta` = shown as label/value, `hidden` = desktop only.
    */
   mobile?: 'title' | 'meta' | 'hidden';
@@ -54,7 +54,7 @@ export function Table<T>({
     <div className={cn('overflow-hidden rounded-md border border-border bg-surface shadow-sm', className)}>
       {/* Desktop / tablet */}
       <div className="hidden overflow-x-auto md:block">
-        <table className="w-full border-collapse text-body">
+        <table className="w-full border-collapse type-body">
           {caption && <caption className="sr-only">{caption}</caption>}
           <thead className="bg-surface-muted">
             <tr>
@@ -64,7 +64,7 @@ export function Table<T>({
                   scope="col"
                   style={column.width ? { width: column.width } : undefined}
                   className={cn(
-                    'h-11 px-4 text-caption font-semibold whitespace-nowrap text-fg-muted',
+                    'h-11 px-4 type-label whitespace-nowrap text-fg-muted',
                     ALIGN[column.align ?? 'left'],
                   )}
                 >
@@ -126,10 +126,10 @@ export function Table<T>({
                 className={cn('flex flex-col gap-2 p-4', onRowClick && 'active:bg-surface-muted')}
               >
                 {titleColumn && (
-                  <div className="text-body font-medium text-fg">{renderCell(titleColumn, row, index)}</div>
+                  <div className="type-body-medium text-fg">{renderCell(titleColumn, row, index)}</div>
                 )}
                 {metaColumns.length > 0 && (
-                  <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5 text-caption">
+                  <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5 type-caption">
                     {metaColumns.map((column) => (
                       <div key={column.key} className="contents">
                         <dt className="text-fg-muted">{column.header}</dt>
@@ -150,7 +150,7 @@ export function Table<T>({
           ))}
       </ul>
 
-      {isEmpty && <div className="px-4 py-12 text-center text-body text-fg-muted">{empty}</div>}
+      {isEmpty && <div className="px-4 py-12 text-center type-body text-fg-muted">{empty}</div>}
     </div>
   );
 }
