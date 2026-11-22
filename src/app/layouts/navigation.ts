@@ -1,38 +1,33 @@
 import { PATHS } from '@/app/router/paths';
-import type { RouteMeta } from '@/app/router/types';
-import type { NavIconName } from '@/shared/components/icons';
 import type { RoleKey } from '@/shared/types/platform';
+import {
+  ACADEMIC_MENU,
+  EXAMINER_MENU,
+  flat,
+  GRADUATE_SCHOOL_MENU,
+  SHARED_ITEMS,
+  STUDENT_MENU,
+  toItems,
+  type NavCatalogue,
+  type NavItem,
+  type NavSection,
+} from './menus';
 
-export interface NavItem extends Required<Pick<RouteMeta, 'title' | 'domain'>> {
-  id: string;
-  icon: NavIconName;
-  to: string;
-  description: string;
-  /** Shown in the mobile bottom navigation. */
-  primary?: boolean;
-  /** Only active on an exact path match. */
-  end?: boolean;
-  /** Other paths that also mark this item as active. */
-  alsoActiveOn?: string[];
-}
+export type { NavItem, NavSection } from './menus';
 
-export interface NavSection {
-  id: string;
-  /** Section heading. Leave empty for a single flat list. */
-  label?: string;
-  items: NavItem[];
-}
-
-type NavCatalogue = Record<string, Omit<NavItem, 'id'>>;
+/*
+ * Collects every role's menu. Workspace menus live in ./menus, one file per
+ * workspace, so each developer edits only their own file.
+ */
 
 /** Shared workspace items used by research, supervision and examination roles. */
 export const NAV_ITEMS = {
   dashboard: { icon: 'dashboard', title: 'Dashboard', to: PATHS.platform.dashboard, domain: 'platform', primary: true, description: 'Your current stage, next actions and timing context at a glance.' },
   researchCases: { icon: 'researchCases', title: 'Research cases', to: PATHS.lifecycle.researchCases, domain: 'lifecycle', primary: true, description: 'Every active case with its stage, action owner and next step.' },
   reviews: { icon: 'reviews', title: 'Reviews', to: PATHS.examination.reviews, domain: 'examination', primary: true, description: 'Supervisor and examiner reviews awaiting a decision.' },
-  notifications: { icon: 'notifications', title: 'Notifications', to: PATHS.platform.notifications, domain: 'platform', primary: true, description: 'Updates on submissions, reviews and deadlines.' },
+  notifications: SHARED_ITEMS.notifications,
   repository: { icon: 'repository', title: 'Repository', to: PATHS.examination.repository, domain: 'examination', description: 'Final, approved theses deposited to the institutional repository.' },
-  support: { icon: 'support', title: 'Support', to: PATHS.platform.support, domain: 'platform', description: 'Raise and track support requests.' },
+  support: SHARED_ITEMS.support,
   students: { icon: 'students', title: 'Students', to: PATHS.lifecycle.students, domain: 'lifecycle', description: 'Graduate students, programmes and research progress.' },
   externalAssignments: { icon: 'externalAssignments', title: 'External Assignments', to: PATHS.examination.externalAssignments, domain: 'examination', description: 'Theses assigned to external examiners.' },
   supervisors: { icon: 'supervisors', title: 'Supervisors', to: PATHS.lifecycle.supervisors, domain: 'lifecycle', description: 'Supervisory teams and their current workload.' },
@@ -78,9 +73,6 @@ const OPERATIONS_ITEMS = {
   ovHelp: { icon: 'helpSupport', title: 'Help & support', to: PATHS.operations.help, domain: 'platform', description: 'Help for the operations workspace.' },
 } as const satisfies NavCatalogue;
 
-const toItems = <C extends NavCatalogue>(catalogue: C, ids: readonly (keyof C & string)[]): NavItem[] =>
-  ids.map((id) => ({ id, ...catalogue[id] }) as NavItem);
-
 /** Sidebar for research, supervision and examination roles. */
 export const NAV_SECTIONS: NavSection[] = [
   { id: 'workspace', label: 'Workspace', items: toItems(NAV_ITEMS, ['dashboard', 'researchCases', 'reviews', 'notifications', 'repository', 'support']) },
@@ -88,12 +80,15 @@ export const NAV_SECTIONS: NavSection[] = [
   { id: 'help', label: 'Help', items: toItems(NAV_ITEMS, ['helpSupport']) },
 ];
 
-const flat = (items: NavItem[]): NavSection[] => [{ id: 'main', items }];
-
 const ROLE_SECTIONS: Partial<Record<RoleKey, NavSection[]>> = {
   PLATFORM_ADMIN: flat(toItems(PLATFORM_ADMIN_ITEMS, ['paDashboard', 'paInstitutions', 'paSupport', 'paStaff', 'paHealth', 'paAudit', 'paSettings'])),
   INSTITUTION_ADMIN: flat(toItems(INSTITUTION_ADMIN_ITEMS, ['iaDashboard', 'iaUsers', 'iaAcademicSetup', 'iaWorkflows', 'iaSupport', 'iaAudit'])),
   PLATFORM_SUPPORT: flat(toItems(PLATFORM_SUPPORT_ITEMS, ['psDashboard', 'psSupport', 'psHealth', 'psAudit'])),
+  STUDENT: STUDENT_MENU,
+  SUPERVISOR: ACADEMIC_MENU,
+  HOD: ACADEMIC_MENU,
+  EXAMINER: EXAMINER_MENU,
+  GRADUATE_SCHOOL_OFFICER: GRADUATE_SCHOOL_MENU,
   OPERATIONS_VIEWER: flat(toItems(OPERATIONS_ITEMS, ['ovDashboard', 'ovInstitutions', 'ovHealth', 'ovAudit', 'ovHelp'])),
 };
 
@@ -103,11 +98,11 @@ export const ROLE_HOME: Record<RoleKey, string> = {
   PLATFORM_SUPPORT: PATHS.platformSupport.dashboard,
   OPERATIONS_VIEWER: PATHS.operations.dashboard,
   INSTITUTION_ADMIN: PATHS.institutionAdmin.dashboard,
-  STUDENT: PATHS.platform.dashboard,
-  SUPERVISOR: PATHS.platform.dashboard,
-  HOD: PATHS.platform.dashboard,
-  GRADUATE_SCHOOL_OFFICER: PATHS.platform.dashboard,
-  EXAMINER: PATHS.platform.dashboard,
+  STUDENT: PATHS.student.dashboard,
+  SUPERVISOR: PATHS.academic.dashboard,
+  HOD: PATHS.academic.dashboard,
+  GRADUATE_SCHOOL_OFFICER: PATHS.graduateSchool.dashboard,
+  EXAMINER: PATHS.examiner.dashboard,
 };
 
 /** Path prefixes each role may open. Roles without an entry use the shared workspace. */
@@ -116,6 +111,21 @@ export const ROLE_AREAS: Partial<Record<RoleKey, string>> = {
   PLATFORM_SUPPORT: PATHS.platformSupport.dashboard,
   OPERATIONS_VIEWER: PATHS.operations.dashboard,
   INSTITUTION_ADMIN: PATHS.institutionAdmin.dashboard,
+  STUDENT: PATHS.student.dashboard,
+  SUPERVISOR: PATHS.academic.dashboard,
+  HOD: PATHS.academic.dashboard,
+  EXAMINER: PATHS.examiner.dashboard,
+  GRADUATE_SCHOOL_OFFICER: PATHS.graduateSchool.dashboard,
+};
+
+/** True when a path sits inside an area, e.g. "/app/student/cases" inside "/app/student". */
+const isInArea = (path: string, area: string) => path === area || path.startsWith(`${area}/`);
+
+/** Menu items that belong to the role's own area. Shared items such as Notifications are left out. */
+export const areaItemsForRole = (role: RoleKey): NavItem[] => {
+  const area = ROLE_AREAS[role];
+  const items = sectionsForRole(role).flatMap((section) => section.items);
+  return area ? items.filter((item) => isInArea(item.to, area)) : items;
 };
 
 export const sectionsForRole = (role: RoleKey): NavSection[] => ROLE_SECTIONS[role] ?? NAV_SECTIONS;

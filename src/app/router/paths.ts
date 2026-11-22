@@ -3,7 +3,12 @@
  * The public website lives at the root; the signed-in app lives under /app.
  * Paths with `:param` parts are filled in with buildPath().
  */
-const APP = '/app';
+import { ACADEMIC_PATHS } from './paths/academic';
+import { APP } from './paths/base';
+import { EXAMINER_PATHS } from './paths/examiner';
+import { GRADUATE_SCHOOL_PATHS } from './paths/graduateSchool';
+import { STUDENT_PATHS } from './paths/student';
+
 const PLATFORM_ADMIN = `${APP}/platform`;
 const INSTITUTION_ADMIN = `${APP}/admin`;
 const PLATFORM_SUPPORT = `${APP}/platform-support`;
@@ -43,6 +48,8 @@ export const PATHS = {
   },
   platform: {
     home: '/',
+    /** Signed-in entry point; redirects to the role's dashboard. */
+    app: APP,
     designSystem: '/design-system',
     mockSession: '/dev/session',
     dashboard: `${APP}/dashboard`,
@@ -154,6 +161,11 @@ export const PATHS = {
     students: `${APP}/students`,
     supervisors: `${APP}/supervisors`,
   },
+  /* Workspace addresses live in ./paths, one file per workspace. */
+  student: STUDENT_PATHS,
+  academic: ACADEMIC_PATHS,
+  examiner: EXAMINER_PATHS,
+  graduateSchool: GRADUATE_SCHOOL_PATHS,
   examination: {
     reviews: `${APP}/reviews`,
     externalAssignments: `${APP}/external-assignments`,

@@ -7,6 +7,7 @@ import { RouteErrorPage } from '@/app/pages/RouteErrorPage';
 import { lazyPage } from './lazyPage';
 import { PATHS } from './paths';
 import { examinationRoutes, lifecycleRoutes, platformAccountRoutes, platformPublicRoutes, platformRoutes } from './routes';
+import { RoleHomeRedirect } from './RoleHomeRedirect';
 
 /**
  * Central route tree:
@@ -30,7 +31,12 @@ export const routes: RouteObject[] = [
       },
       {
         element: <AppShell />,
-        children: [...platformRoutes, ...lifecycleRoutes, ...examinationRoutes],
+        children: [
+          { path: PATHS.platform.app, element: <RoleHomeRedirect /> },
+          ...platformRoutes,
+          ...lifecycleRoutes,
+          ...examinationRoutes,
+        ],
       },
       {
         path: PATHS.notFound,

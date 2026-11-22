@@ -22,3 +22,23 @@ export const toModuleRoutes = (items: NavItem[], skip: string[] = []): RouteObje
         domain: item.domain,
       } satisfies RouteMeta,
     }));
+
+/** A screen that has an address but no page yet: [path, title]. */
+export type ReservedPage = readonly [path: string, title: string];
+
+/**
+ * "Not yet built" routes for screens that are not in the menu, such as
+ * detail pages. Paths listed in `skip` already have a real page.
+ */
+export const toReservedRoutes = (
+  entries: readonly ReservedPage[],
+  domain: RouteMeta['domain'],
+  skip: string[] = [],
+): RouteObject[] =>
+  entries
+    .filter(([path]) => !skip.includes(path))
+    .map(([path, title]) => ({
+      path,
+      lazy: placeholderPage,
+      handle: { title, domain } satisfies RouteMeta,
+    }));
