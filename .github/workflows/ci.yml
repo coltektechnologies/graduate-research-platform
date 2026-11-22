@@ -1,4 +1,5 @@
 name: CI
+
 on:
   pull_request:
     branches: [dev, staging, main]
@@ -17,7 +18,7 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v6
         with:
-          node-version: 24
+          node-version: 22
           cache: npm
           cache-dependency-path: package-lock.json
 
