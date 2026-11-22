@@ -7,7 +7,7 @@
    Never write a hex colour inside a component.
    ========================================================= */
 
-@import 'tailwindcss';
+@import "tailwindcss";
 
 /* Dark mode is turned on with <html data-theme="dark"> */
 @custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
@@ -76,8 +76,12 @@
   --color-fg-body: var(--palette-slate-950); /* long-form body text */
   --color-fg-muted: var(--palette-slate-600); /* secondary text */
   --color-fg-subtle: var(--palette-slate-500); /* hints, placeholders */
-  --color-fg-inverse: var(--palette-white); /* text on the opposite theme colour */
-  --color-on-dark: var(--palette-white); /* text on navy areas, same in both themes */
+  --color-fg-inverse: var(
+    --palette-white
+  ); /* text on the opposite theme colour */
+  --color-on-dark: var(
+    --palette-white
+  ); /* text on navy areas, same in both themes */
 
   /* Borders */
   --color-border: var(--palette-slate-200);
@@ -96,7 +100,7 @@
   --color-info-soft: var(--palette-blue-100);
   --color-success: var(--palette-green-700);
   --color-success-soft: var(--palette-green-100);
-  --color-warning: var(--palette-amber-700);
+  --color-warning: var(--palette-amber-100);
   --color-warning-soft: var(--palette-amber-100);
   --color-danger: var(--palette-red-700);
   --color-danger-soft: var(--palette-red-100);
@@ -118,7 +122,9 @@
 
   /* Signed-out screens. Same in light and dark mode. */
   --color-auth-panel: var(--palette-navy-900); /* brand panel, left */
-  --color-auth-panel-card: var(--palette-navy-800); /* highlights box in the brand panel */
+  --color-auth-panel-card: var(
+    --palette-navy-800
+  ); /* highlights box in the brand panel */
   --color-auth-canvas: var(--palette-ink-950); /* form side, right */
 
   /* Website */
@@ -126,8 +132,10 @@
   --color-footer: #0b2740;
 
   /* Fonts */
-  --font-sans: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif; /* app */
-  --font-website: 'OV Soge', 'Inter', 'Segoe UI', 'Poppins', Arial, sans-serif; /* website */
+  --font-sans:
+    "Inter", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; /* app */
+  --font-website:
+    "OV Soge", "Inter", "Segoe UI", "Poppins", Arial, sans-serif; /* website */
 
   /* Font weights. The design uses 400, 500 and 600 only, so bold renders as semibold. */
   --font-weight-regular: 400;
@@ -156,7 +164,7 @@
   --text-fine: 0.6875rem; /* 11 / 16, the design "Caption" style */
   --text-fine--line-height: 1rem;
 
-  /* Older size names, kept so existing screens follow the scale above. */
+  /* screens follow the scale above. */
   --text-display-lg: var(--text-display);
   --text-display-lg--line-height: var(--text-display--line-height);
   --text-display-sm: var(--text-display);
@@ -228,13 +236,18 @@
 
 /* Website hero background */
 :root {
-  --hero-gradient: linear-gradient(100.01deg, #f6fbfe 0%, #ebf7fb 62%, #dbf2f6 100%);
+  --hero-gradient: linear-gradient(
+    100.01deg,
+    #f6fbfe 0%,
+    #ebf7fb 62%,
+    #dbf2f6 100%
+  );
 }
 
 /* ---------------------------------------------------------
    Dark theme (same names, darker values)
    --------------------------------------------------------- */
-[data-theme='dark'] {
+[data-theme="dark"] {
   color-scheme: dark;
 
   --color-brand-navy: var(--palette-navy-950);
@@ -290,111 +303,219 @@
   --shadow-md: 0 6px 16px -4px rgb(0 0 0 / 0.45);
   --shadow-lg: 0 20px 48px -12px rgb(0 0 0 / 0.6);
 
-  --hero-gradient: linear-gradient(100.01deg, #0b2740 0%, #0a2a45 62%, #0c3550 100%);
+  --hero-gradient: linear-gradient(
+    100.01deg,
+    #0b2740 0%,
+    #0a2a45 62%,
+    #0c3550 100%
+  );
 }
 
 /* ---------------------------------------------------------
    Animations
    --------------------------------------------------------- */
 @keyframes fade-in {
-  from { opacity: 0; }
-  to { opacity: 1; }
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
 }
 
 @keyframes pop-in {
-  from { opacity: 0; transform: translateY(4px) scale(0.98); }
-  to { opacity: 1; transform: translateY(0) scale(1); }
+  from {
+    opacity: 0;
+    transform: translateY(4px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
 }
 
 @keyframes drop-in {
-  from { opacity: 0; transform: translateY(var(--drop-offset, -6px)) scale(0.98); }
-  to { opacity: 1; transform: translateY(0) scale(1); }
+  from {
+    opacity: 0;
+    transform: translateY(var(--drop-offset, -6px)) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
 }
 
 @keyframes drop-out {
-  from { opacity: 1; transform: translateY(0) scale(1); }
-  to { opacity: 0; transform: translateY(var(--drop-offset, -6px)) scale(0.98); }
+  from {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(var(--drop-offset, -6px)) scale(0.98);
+  }
 }
 
 @keyframes sheet-up {
-  from { transform: translateY(100%); }
-  to { transform: translateY(0); }
+  from {
+    transform: translateY(100%);
+  }
+  to {
+    transform: translateY(0);
+  }
 }
 
 @keyframes sheet-down {
-  from { transform: translateY(0); }
-  to { transform: translateY(100%); }
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(100%);
+  }
 }
 
 @keyframes slide-in {
-  from { opacity: 0; transform: translateY(12px); }
-  to { opacity: 1; transform: translateY(0); }
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 @keyframes pulse-dot {
-  0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, currentColor 45%, transparent); }
-  50% { box-shadow: 0 0 0 5px transparent; }
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 color-mix(in srgb, currentColor 45%, transparent);
+  }
+  50% {
+    box-shadow: 0 0 0 5px transparent;
+  }
 }
 
 @keyframes pulse-ring {
-  from { transform: scale(1); opacity: 0.6; }
-  to { transform: scale(1.8); opacity: 0; }
+  from {
+    transform: scale(1);
+    opacity: 0.6;
+  }
+  to {
+    transform: scale(1.8);
+    opacity: 0;
+  }
 }
 
 @keyframes float {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-6px); }
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
 }
 
 @keyframes flow {
-  to { stroke-dashoffset: -16; }
+  to {
+    stroke-dashoffset: -16;
+  }
 }
 
 @keyframes progress {
-  from { transform: scaleX(1); }
-  to { transform: scaleX(0); }
+  from {
+    transform: scaleX(1);
+  }
+  to {
+    transform: scaleX(0);
+  }
 }
 
 @keyframes rise {
-  from { opacity: 0; transform: translateY(8px); }
-  to { opacity: 1; transform: translateY(0); }
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 @keyframes pop-out {
-  from { opacity: 1; transform: translateY(0) scale(1); }
-  to { opacity: 0; transform: translateY(4px) scale(0.98); }
+  from {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(4px) scale(0.98);
+  }
 }
 
 @keyframes fade-out {
-  from { opacity: 1; }
-  to { opacity: 0; }
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
 }
 
 @keyframes grow-y {
-  from { transform: scaleY(0); }
-  to { transform: scaleY(1); }
+  from {
+    transform: scaleY(0);
+  }
+  to {
+    transform: scaleY(1);
+  }
 }
 
 @keyframes grow-x {
-  from { transform: scaleX(0); }
-  to { transform: scaleX(1); }
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
 }
 
 @keyframes shimmer {
-  0% { opacity: 1; }
-  50% { opacity: 0.45; }
-  100% { opacity: 1; }
+  0% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.45;
+  }
+  100% {
+    opacity: 1;
+  }
 }
 
 @keyframes shake {
-  0%, 100% { transform: translateX(0); }
-  20%, 60% { transform: translateX(-4px); }
-  40%, 80% { transform: translateX(4px); }
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  20%,
+  60% {
+    transform: translateX(-4px);
+  }
+  40%,
+  80% {
+    transform: translateX(4px);
+  }
 }
 
 @keyframes check {
-  from { opacity: 0; transform: scale(0.6); }
-  to { opacity: 1; transform: scale(1); }
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
 }
 
 /* ---------------------------------------------------------
@@ -494,9 +615,11 @@
 @utility reveal {
   opacity: 0;
   transform: translateY(16px);
-  transition: opacity 500ms var(--ease-standard), transform 500ms var(--ease-standard);
+  transition:
+    opacity 500ms var(--ease-standard),
+    transform 500ms var(--ease-standard);
 
-  &[data-visible='true'] {
+  &[data-visible="true"] {
     opacity: 1;
     transform: none;
   }
@@ -525,7 +648,9 @@
     font-size: var(--text-body);
     line-height: var(--text-body--line-height);
     letter-spacing: 0;
-    transition: background-color 200ms, color 200ms;
+    transition:
+      background-color 200ms,
+      color 200ms;
   }
 
   #root {

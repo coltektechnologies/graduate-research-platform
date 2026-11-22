@@ -1,9 +1,9 @@
-import { PATHS } from '@/app/router/paths';
-import type { RouteMeta } from '@/app/router/types';
-import type { NavIconName } from '@/shared/components/icons';
+import { PATHS } from "@/app/router/paths";
+import type { RouteMeta } from "@/app/router/types";
+import type { NavIconName } from "@/shared/components/icons";
 
 /** One sidebar link. */
-export interface NavItem extends Required<Pick<RouteMeta, 'title' | 'domain'>> {
+export interface NavItem extends Required<Pick<RouteMeta, "title" | "domain">> {
   id: string;
   icon: NavIconName;
   to: string;
@@ -25,17 +25,32 @@ export interface NavSection {
 }
 
 /** Menu items keyed by id. */
-export type NavCatalogue = Record<string, Omit<NavItem, 'id'>>;
+export type NavCatalogue = Record<string, Omit<NavItem, "id">>;
 
 /** Picks items from a catalogue in the given order. */
-export const toItems = <C extends NavCatalogue>(catalogue: C, ids: readonly (keyof C & string)[]): NavItem[] =>
-  ids.map((id) => ({ id, ...catalogue[id] }) as NavItem);
+export const toItems = <C extends NavCatalogue>(
+  catalogue: C,
+  ids: readonly (keyof C & string)[],
+): NavItem[] => ids.map((id) => ({ id, ...catalogue[id] }) as NavItem);
 
 /** One section without a heading. */
-export const flat = (items: NavItem[]): NavSection[] => [{ id: 'main', items }];
+export const flat = (items: NavItem[]): NavSection[] => [{ id: "main", items }];
 
-/** Items every workspace shares. Built once by Developer A. */
+/** Items every workspace shares. */
 export const SHARED_ITEMS = {
-  notifications: { icon: 'notifications', title: 'Notifications', to: PATHS.platform.notifications, domain: 'platform', primary: true, description: 'Updates on submissions, reviews and deadlines.' },
-  support: { icon: 'support', title: 'Support', to: PATHS.platform.support, domain: 'platform', description: 'Raise and track support requests.' },
+  notifications: {
+    icon: "notifications",
+    title: "Notifications",
+    to: PATHS.platform.notifications,
+    domain: "platform",
+    primary: true,
+    description: "Updates on submissions, reviews and deadlines.",
+  },
+  support: {
+    icon: "support",
+    title: "Support",
+    to: PATHS.platform.support,
+    domain: "platform",
+    description: "Raise and track support requests.",
+  },
 } as const satisfies NavCatalogue;
