@@ -9,8 +9,48 @@ import { toModuleRoutes } from './moduleRoutes';
 const studentListPage = lazyPage(() => import('@/app/pages/lifecycle/StudentsPage'));
 const studentProfilePage = lazyPage(() => import('@/app/pages/lifecycle/StudentProfilePage'));
 const addEnrolmentPage = lazyPage(() => import('@/app/pages/lifecycle/AddEnrolmentPage'));
+const researchCasesPage = lazyPage(() => import('@/app/pages/lifecycle/ResearchCasesPage'));
+const researchCaseDetailPage = lazyPage(() => import('@/app/pages/lifecycle/ResearchCaseDetailPage'));
+const activateResearchCasePage = lazyPage(() => import('@/app/pages/lifecycle/ActivateResearchCasePage'));
+const correctionCyclePage = lazyPage(() => import('@/app/pages/lifecycle/CorrectionCyclePage'));
+const correctionClearancePage = lazyPage(() => import('@/app/pages/lifecycle/CorrectionClearancePage'));
+const finalApprovalPage = lazyPage(() => import('@/app/pages/lifecycle/FinalApprovalPage'));
 
 const studentRoutes: RouteObject[] = [
+  {
+    path: PATHS.lifecycle.researchCases,
+    lazy: researchCasesPage,
+    handle: {
+      title: 'Research cases',
+      description: 'End-to-end graduate research cases organized by stage, action owner and attention.',
+      domain: 'lifecycle',
+    } satisfies RouteMeta,
+  },
+  {
+    path: PATHS.lifecycle.activateResearchCase,
+    lazy: activateResearchCasePage,
+    handle: { title: 'Activate research case', domain: 'lifecycle' } satisfies RouteMeta,
+  },
+  {
+    path: PATHS.lifecycle.researchCase,
+    lazy: researchCaseDetailPage,
+    handle: { title: 'Research case', domain: 'lifecycle' } satisfies RouteMeta,
+  },
+  {
+    path: PATHS.lifecycle.correctionCycle,
+    lazy: correctionCyclePage,
+    handle: { title: 'Correction cycle operations', domain: 'lifecycle' } satisfies RouteMeta,
+  },
+  {
+    path: PATHS.lifecycle.correctionClearance,
+    lazy: correctionClearancePage,
+    handle: { title: 'Post-defense correction clearance', domain: 'lifecycle' } satisfies RouteMeta,
+  },
+  {
+    path: PATHS.lifecycle.finalApproval,
+    lazy: finalApprovalPage,
+    handle: { title: 'Academic final approval', domain: 'lifecycle' } satisfies RouteMeta,
+  },
   {
     path: PATHS.lifecycle.students,
     lazy: studentListPage,
@@ -39,5 +79,5 @@ const studentRoutes: RouteObject[] = [
 
 export const lifecycleRoutes: RouteObject[] = [
   ...studentRoutes,
-  ...toModuleRoutes(navItemsForDomain('lifecycle'), [PATHS.lifecycle.students]),
+  ...toModuleRoutes(navItemsForDomain('lifecycle'), [PATHS.lifecycle.students, PATHS.lifecycle.researchCases]),
 ];

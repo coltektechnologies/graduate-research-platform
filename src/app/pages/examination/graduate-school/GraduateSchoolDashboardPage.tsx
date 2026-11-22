@@ -5,7 +5,7 @@ export default function GraduateSchoolDashboardPage() {
   return (
     <GraduateSchoolDashboard
       destinations={{
-        reviews: PATHS.examination.reviews,
+        reviews: PATHS.examination.submissionValidation,
         externalAssignments: PATHS.examination.externalAssignments,
         defenses: PATHS.examination.defenses,
         repository: PATHS.examination.repository,

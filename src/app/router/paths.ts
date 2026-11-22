@@ -35,6 +35,11 @@ export const PATHS = {
   },
   lifecycle: {
     researchCases: `${APP}/cases`,
+    researchCase: `${APP}/cases/:caseId`,
+    activateResearchCase: `${APP}/cases/activate`,
+    correctionCycle: `${APP}/cases/:caseId/corrections/:cycleId`,
+    correctionClearance: `${APP}/cases/:caseId/corrections/clearance`,
+    finalApproval: `${APP}/cases/:caseId/approval`,
     students: `${APP}/students`,
     studentProfile: `${APP}/students/:studentId`,
     newEnrolment: `${APP}/students/enrolments/new`,
@@ -43,7 +48,11 @@ export const PATHS = {
   },
   examination: {
     reviews: `${APP}/reviews`,
+    submissionValidation: `${APP}/reviews/validation`,
+    submissionValidationDetail: `${APP}/reviews/validation/:caseId`,
     externalAssignments: `${APP}/external-assignments`,
+    externalAssignmentDetail: `${APP}/external-assignments/:caseId`,
+    externalReport: `${APP}/external-assignments/:caseId/report`,
     defenses: `${APP}/defenses`,
     repository: `${APP}/repository`,
   },
