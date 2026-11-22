@@ -50,7 +50,7 @@ export const COMMON_TEXT = {
     reason: 'Reason: protected Platform Admin operation',
     continueNote: 'Your current session can continue after successful verification.',
     password: 'Password',
-    passwordHint: 'Enter the password for your COLTEK work account.',
+    passwordHint: 'Enter the password for your COLTEK platform account.',
     passwordRequired: 'Enter your password.',
     passwordInvalid: 'That password was not accepted.',
     confirm: 'Re-authenticate',

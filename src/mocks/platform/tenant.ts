@@ -68,7 +68,7 @@ const MEMBERS: Membership[] = [
   member({ id: 'mem_frederick', name: 'Frederick Owusu-Bonsu', email: 'frederick@uenr.edu.gh', roleIds: ['r_student'], unit: 'School of Sciences', scope: 'MPhil Computer Science', state: 'active', memberSince: '2025-09-01T09:00:00Z' }),
   member({ id: 'mem_mavis', name: 'Mavis Fori', email: 'mavis.fori@uenr.edu.gh', roleIds: ['r_gs_staff'], unit: 'Graduate School', scope: 'Graduate School', state: 'active', memberSince: '2025-02-03T09:00:00Z' }),
   member({ id: 'mem_adwoa', name: 'Adwoa Boateng', email: 'adwoa.boateng@uenr.edu.gh', roleIds: ['r_inst_admin'], unit: 'Graduate School', scope: 'Institution-wide', state: 'active', memberSince: '2026-10-28T09:00:00Z' }),
-  member({ id: 'mem_yaw', name: 'Dr. Yaw Darko', email: 'yaw.darko@knust.edu.gh', roleIds: ['r_examiner'], unit: 'External', scope: 'Assigned cases only', state: 'active', memberSince: '2026-03-10T09:00:00Z' }),
+  member({ id: 'mem_yaw', name: 'Dr. Yaw Darko', email: 'yaw.darko@gmail.com', roleIds: ['r_examiner'], unit: 'External', scope: 'Assigned cases only', state: 'active', memberSince: '2026-03-10T09:00:00Z' }),
 ];
 
 /** Members of the sample institution. */

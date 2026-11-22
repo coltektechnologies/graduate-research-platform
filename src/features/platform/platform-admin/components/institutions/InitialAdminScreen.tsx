@@ -13,9 +13,9 @@ import { COMMON_TEXT } from '@/features/platform/platform-admin/content/common';
 import { ADMIN_TEXT } from '@/features/platform/platform-admin/content/institutions';
 import { useInstitution } from '@/features/platform/platform-admin/hooks';
 import type { InstitutionView, LinksProps, ReplaceAdminInput } from '@/features/platform/platform-admin/types';
+import { isEmail } from '@/shared/utils/email';
 
 const TEXT = ADMIN_TEXT;
-const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const EMPTY: ReplaceAdminInput = { name: '', email: '', title: '', reason: '' };
 const STATE_TONES = { invited: 'warning', active: 'success', expired: 'danger' } as const;
 
@@ -46,7 +46,7 @@ function AdminForm({ institution, links }: { institution: InstitutionView } & Li
     event.preventDefault();
     const next = {
       name: values.name.trim() ? undefined : TEXT.errors.name,
-      email: !EMAIL.test(values.email.trim())
+      email: !isEmail(values.email.trim())
         ? TEXT.errors.email
         : values.email.trim().toLowerCase() === admin.email
           ? TEXT.errors.same

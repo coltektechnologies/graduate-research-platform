@@ -1,4 +1,5 @@
 export { cn } from './cn';
+export { emailDomain, isAllowedEmail, isEmail, normalizeEmail, parseEmailDomains } from './email';
 export {
   formatDate,
   formatDateRange,

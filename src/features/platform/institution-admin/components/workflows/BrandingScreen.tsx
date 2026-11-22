@@ -5,11 +5,11 @@ import type { TenantPolicy } from '@/shared/types/platform';
 import { BRANDING_TEXT } from '@/features/platform/institution-admin/content/workflows';
 import type { LinksProps } from '@/features/platform/institution-admin/types';
 import { PolicyEditor } from './PolicyEditor';
+import { isEmail } from '@/shared/utils/email';
 
 const TEXT = BRANDING_TEXT;
 type Branding = TenantPolicy['branding'];
 type BrandingField = Exclude<keyof Branding, 'logoInitials' | 'logoUrl'>;
-const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const LOGO_TYPES = 'image/png,image/svg+xml';
 
 const IDENTITY_FIELDS: BrandingField[] = ['displayName', 'shortName'];
@@ -19,7 +19,7 @@ const ALL_FIELDS = [...IDENTITY_FIELDS, ...CONTACT_FIELDS];
 
 const fieldError = (field: BrandingField, value: string) => {
   if (value.trim() === '') return TEXT.required;
-  if (EMAIL_FIELDS.includes(field) && !EMAIL_PATTERN.test(value.trim())) return TEXT.invalidEmail;
+  if (EMAIL_FIELDS.includes(field) && !isEmail(value.trim())) return TEXT.invalidEmail;
   return undefined;
 };
 

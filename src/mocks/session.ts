@@ -97,7 +97,7 @@ const SAMPLE_ACCOUNTS: SessionUser[] = [
   {
     id: 'usr_examiner',
     name: 'Dr. Yaw Darko',
-    email: 'yaw.darko@knust.edu.gh',
+    email: 'yaw.darko@gmail.com',
     role: 'EXAMINER',
     context: 'UENR',
     institutionId: 'inst_uenr',

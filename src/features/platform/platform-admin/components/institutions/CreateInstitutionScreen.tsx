@@ -10,11 +10,11 @@ import { platformNow } from '@/features/platform/platform-admin/api/security';
 import { COMMON_TEXT } from '@/features/platform/platform-admin/content/common';
 import { CREATE_TEXT } from '@/features/platform/platform-admin/content/institutions';
 import type { CreateInstitutionInput, LinksProps } from '@/features/platform/platform-admin/types';
+import { isEmail } from '@/shared/utils/email';
 
 const TEXT = CREATE_TEXT;
 const DAY_MS = 86_400_000;
 const TENANT_KEY = /^[a-z0-9]{2,12}$/;
-const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const DEFAULT_PILOT_DAYS = 30;
 
 const initialValues = (): CreateInstitutionInput => {
@@ -45,7 +45,7 @@ const validate = (values: CreateInstitutionInput): Errors => {
   if (!TENANT_KEY.test(values.tenantKey)) errors.tenantKey = TEXT.errors.tenantKey;
   else if (isTenantKeyTaken(values.tenantKey)) errors.tenantKey = TEXT.errors.tenantKeyTaken;
   if (!values.adminName.trim()) errors.adminName = TEXT.errors.required;
-  if (!EMAIL.test(values.adminEmail.trim())) errors.adminEmail = TEXT.errors.email;
+  if (!isEmail(values.adminEmail.trim())) errors.adminEmail = TEXT.errors.email;
   if (values.lifecycle === 'pilot' && values.pilotEnd <= values.pilotStart) errors.pilotEnd = TEXT.errors.dates;
   return errors;
 };

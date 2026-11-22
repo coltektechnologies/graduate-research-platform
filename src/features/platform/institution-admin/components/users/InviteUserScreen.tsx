@@ -9,10 +9,9 @@ import { IA_COMMON } from '@/features/platform/institution-admin/content/common'
 import { INVITE_TEXT, USERS_TEXT } from '@/features/platform/institution-admin/content/users';
 import { useDepartments, useSchools } from '@/features/platform/institution-admin/hooks';
 import type { InviteMemberInput, LinksProps } from '@/features/platform/institution-admin/types';
+import { isEmail } from '@/shared/utils/email';
 
 const TEXT = INVITE_TEXT;
-const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-
 /** Invite a person into the institution with one starting role. */
 export function InviteUserScreen({ links }: LinksProps) {
   const user = useCurrentUser();
@@ -39,7 +38,7 @@ export function InviteUserScreen({ links }: LinksProps) {
     event.preventDefault();
     const email = values.email.trim().toLowerCase();
     const next = {
-      email: !EMAIL.test(email) ? TEXT.errors.email : isMemberEmailTaken(email) ? TEXT.errors.taken : undefined,
+      email: !isEmail(email) ? TEXT.errors.email : isMemberEmailTaken(email) ? TEXT.errors.taken : undefined,
       name: values.name.trim() ? undefined : TEXT.errors.name,
     };
     setErrors(next);

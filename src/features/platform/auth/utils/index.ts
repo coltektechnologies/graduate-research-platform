@@ -1,6 +1,5 @@
-const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-
-export const isEmail = (value: string): boolean => EMAIL_PATTERN.test(value.trim());
+/** Any registered address works: personal providers or an organisation's own domain. */
+export { isEmail } from '@/shared/utils/email';
 
 /** Formats a six-digit code as "123 456" while typing. */
 export const formatCode = (value: string): string => {

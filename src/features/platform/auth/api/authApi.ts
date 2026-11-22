@@ -176,7 +176,7 @@ export const verifyPlatformCode = (code: string, method: MfaMethod = "app"): Pro
     return { role: user.role };
   });
 
-/** Sends a one-time code to the pending account's work email. */
+/** Sends a one-time code to the pending account's registered email. */
 export const sendPlatformEmailCode = (): Promise<{ sentTo: string }> =>
   runMutation(() => {
     if (!pending) throw new AuthError("session_expired");

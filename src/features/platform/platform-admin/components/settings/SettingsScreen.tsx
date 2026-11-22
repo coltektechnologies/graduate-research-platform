@@ -14,9 +14,9 @@ import { useSettings } from '@/features/platform/platform-admin/hooks';
 import { COMMON_TEXT } from '@/features/platform/platform-admin/content/common';
 import type { LinksProps } from '@/features/platform/platform-admin/types';
 import { useSensitiveAction } from '../common/useSensitiveAction';
+import { isEmail } from '@/shared/utils/email';
 
 const TEXT = SETTINGS_TEXT;
-const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 type DialogKind = 'contacts' | 'system' | null;
 type CardKey = keyof typeof TEXT.cards;
 
@@ -58,8 +58,8 @@ function SettingsDialog({ kind, settings, onClose }: { kind: DialogKind; setting
     const next =
       kind === 'contacts'
         ? {
-            supportEmail: EMAIL.test(contacts.supportEmail) ? undefined : TEXT.invalidEmail,
-            securityEmail: EMAIL.test(contacts.securityEmail) ? undefined : TEXT.invalidEmail,
+            supportEmail: isEmail(contacts.supportEmail) ? undefined : TEXT.invalidEmail,
+            securityEmail: isEmail(contacts.securityEmail) ? undefined : TEXT.invalidEmail,
           }
         : { pilotReminderDays: positive(system.pilotReminderDays), invitationExpiryHours: positive(system.invitationExpiryHours) };
     setErrors(next);

@@ -25,9 +25,9 @@ export const MFA_LABELS: Record<MfaState, string> = { enabled: 'MFA enabled', no
 
 export const STAFF_TEXT = {
   title: 'Platform staff',
-  description: 'COLTEK-controlled work accounts and least-privilege platform roles.',
+  description: 'COLTEK-controlled platform accounts and least-privilege platform roles.',
   invite: 'Invite staff',
-  search: 'Search name or work email',
+  search: 'Search name or email',
   roleFilter: 'Role',
   stateFilter: 'Status',
   mfaFilter: 'MFA',
@@ -43,11 +43,13 @@ export const STAFF_TEXT = {
 
 export const INVITE_TEXT = {
   title: 'Invite platform staff',
-  description: 'Create a COLTEK work account using the minimum platform role required.',
+  description: 'Create a COLTEK platform account using the minimum platform role required.',
   badge: 'No public registration',
   name: 'Full name',
-  email: 'Work email',
-  emailHint: 'Only coltektechnologies.io addresses can hold platform roles.',
+  email: 'Email',
+  emailPlaceholder: 'name@example.com',
+  emailHint: 'The address this person will sign in with. Any provider works, such as Gmail or a company address.',
+  emailHintDomains: (domains: string) => `The address this person will sign in with. Allowed domains: ${domains}.`,
   role: 'Platform role',
   expiry: 'Invitation expiry',
   expiryOptions: [24, 48, 168],
@@ -61,20 +63,20 @@ export const INVITE_TEXT = {
   note: 'The invited person sets a password and enrols in multi-factor authentication before any platform access activates.',
   submit: 'Send invitation',
   confirmTitle: 'Invite this platform operator?',
-  confirmDescription: 'An invitation is sent to the work email. The role activates only after password setup and MFA enrolment.',
+  confirmDescription: 'An invitation is sent to this email address. The role activates only after password setup and MFA enrolment.',
   confirmAction: 'Send invitation',
   sent: (name: string) => `Invitation sent to ${name}`,
   errors: {
     name: 'Enter the full name.',
-    email: 'Use a coltektechnologies.io work email.',
+    email: 'Enter a valid email address.',
+    domain: (domains: string) => `Use an address on one of these domains: ${domains}.`,
     taken: 'A platform account already uses this email.',
   },
-  emailDomain: 'coltektechnologies.io',
 } as const;
 
 export const STAFF_DETAIL_TEXT = {
-  subtitle: (role: string) => `COLTEK work account · ${role}`,
-  workEmail: 'Work email',
+  subtitle: (role: string) => `COLTEK platform account · ${role}`,
+  workEmail: 'Email',
   role: 'Platform role',
   state: 'Account state',
   mfa: 'MFA',
@@ -113,7 +115,7 @@ export const ROLE_CHANGE_TEXT = {
 
 export const STAFF_SUSPENSION_TEXT = {
   title: 'Platform account suspension',
-  description: 'Security action for a COLTEK work account; historical platform activity remains attributable.',
+  description: 'Security action for a COLTEK platform account; historical platform activity remains attributable.',
   badge: 'Suspended',
   summary: (date: string, reason: string) => `Suspended ${date} · reason: ${reason}`,
   effect: 'Active sessions ended at suspension. Prior support activity and audit attribution remain preserved.',

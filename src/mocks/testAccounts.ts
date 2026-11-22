@@ -1,7 +1,6 @@
 import { ROLE_CONFIG } from '@/shared/config/roles';
 import type { RoleKey } from '@/shared/types/platform';
-
-const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+import { isEmail } from '@/shared/utils/email';
 
 /**
  * Reads VITE_TEST_ACCOUNTS ("ROLE=email,ROLE=email") so testers can sign in
@@ -13,7 +12,7 @@ export const parseTestAccounts = (value: string | undefined): Partial<Record<Rol
     const [rawRole = '', rawEmail = ''] = pair.split('=');
     const role = rawRole.trim().toUpperCase();
     const email = rawEmail.trim().toLowerCase();
-    if (Object.hasOwn(ROLE_CONFIG, role) && EMAIL_PATTERN.test(email)) result[role as RoleKey] = email;
+    if (Object.hasOwn(ROLE_CONFIG, role) && isEmail(email)) result[role as RoleKey] = email;
   }
   return result;
 };

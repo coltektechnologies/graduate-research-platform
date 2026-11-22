@@ -45,7 +45,7 @@ export const USERS_TEXT = {
 
 export const MEMBERSHIP_TEXT = {
   subtitle: (institution: string) => `Institution membership · ${institution}`,
-  email: 'Official email',
+  email: 'Sign-in email',
   since: 'Member since',
   unit: 'Department / office',
   state: 'Membership state',

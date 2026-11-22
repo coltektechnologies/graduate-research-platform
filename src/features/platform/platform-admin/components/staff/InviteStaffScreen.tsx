@@ -9,6 +9,11 @@ import { inviteStaff, isStaffEmailTaken, type InviteStaffInput } from '@/feature
 import { COMMON_TEXT } from '@/features/platform/platform-admin/content/common';
 import { INVITE_TEXT, PLATFORM_ROLE_DESCRIPTIONS, PLATFORM_ROLE_LABELS, STAFF_TEXT } from '@/features/platform/platform-admin/content/staff';
 import type { LinksProps } from '@/features/platform/platform-admin/types';
+import { APP_CONFIG } from '@/shared/config/app';
+import { isAllowedEmail, isEmail } from '@/shared/utils/email';
+
+/** Optional domain limit from the environment. Empty allows any provider. */
+const STAFF_DOMAINS = APP_CONFIG.email.platformStaffDomains;
 
 const TEXT = INVITE_TEXT;
 const ROLES = Object.keys(PLATFORM_ROLE_LABELS) as PlatformRole[];
@@ -32,7 +37,13 @@ export function InviteStaffScreen({ links }: LinksProps) {
     const email = values.email.trim().toLowerCase();
     const next = {
       name: values.name.trim() ? undefined : TEXT.errors.name,
-      email: !email.endsWith(`@${TEXT.emailDomain}`) ? TEXT.errors.email : isStaffEmailTaken(email) ? TEXT.errors.taken : undefined,
+      email: !isEmail(email)
+        ? TEXT.errors.email
+        : !isAllowedEmail(email, STAFF_DOMAINS)
+          ? TEXT.errors.domain(STAFF_DOMAINS.join(', '))
+          : isStaffEmailTaken(email)
+            ? TEXT.errors.taken
+            : undefined,
     };
     setErrors(next);
     if (next.name || next.email) return;
@@ -59,8 +70,8 @@ export function InviteStaffScreen({ links }: LinksProps) {
           <Input
             type="email"
             label={TEXT.email}
-            hint={TEXT.emailHint}
-            placeholder={`name@${TEXT.emailDomain}`}
+            hint={STAFF_DOMAINS.length > 0 ? TEXT.emailHintDomains(STAFF_DOMAINS.join(', ')) : TEXT.emailHint}
+            placeholder={TEXT.emailPlaceholder}
             value={values.email}
             error={errors.email}
             onChange={(e) => setValues({ ...values, email: e.target.value })}

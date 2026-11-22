@@ -181,7 +181,7 @@ export const ADMIN_TEXT = {
   replaceActiveText: 'The current administrator keeps access until the new administrator activates. The change is recorded in lifecycle history.',
   fields: {
     name: 'New administrator name',
-    email: 'Work email',
+    email: 'Email',
     role: 'Institution role',
     roleValue: 'Institution Admin',
     title: 'Title or office (optional)',
@@ -194,7 +194,7 @@ export const ADMIN_TEXT = {
   confirmDescription: 'A new invitation is sent and the previous one stops working. The change is recorded in lifecycle history.',
   replaced: 'Administrator replaced',
   replacedDetail: (email: string) => `Invitation sent to ${email}.`,
-  errors: { name: 'Enter the new administrator name.', email: 'Enter a valid work email.', reason: 'A reason is required.', same: 'This is already the current administrator.' },
+  errors: { name: 'Enter the new administrator name.', email: 'Enter a valid email address.', reason: 'A reason is required.', same: 'This is already the current administrator.' },
   states: { invited: 'Invitation pending', active: 'Admin active', expired: 'Invitation expired' },
 } as const;
 
