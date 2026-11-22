@@ -1,0 +1,263 @@
+import { useState, type FormEvent } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
+import { PATHS, buildPath } from '@/app/router/paths';
+import { Button, Card, Input, PageHeader, Select, StatusBadge, buttonClasses } from '@/shared/components/ui';
+import { useToast } from '@/shared/hooks/useToast';
+
+const supervisors = [
+  {
+    id: 'ama-mensah',
+    name: 'Dr. Ama Mensah',
+    department: 'ML & Systems',
+    institution: 'Internal academic',
+    email: 'ama.mensah@uenr.edu.gh',
+    status: 'Active',
+    activeAssignments: 8,
+    pendingReviews: 3,
+  },
+  {
+    id: 'kwesi-boateng',
+    name: 'Dr. Kwesi Boateng',
+    department: 'Distributed Systems',
+    institution: 'Internal academic',
+    email: 'kwesi.boateng@uenr.edu.gh',
+    status: 'Available',
+    activeAssignments: 6,
+    pendingReviews: 2,
+  },
+  {
+    id: 'kofi-asare',
+    name: 'Dr. Kofi Asare',
+    department: 'Computer Science',
+    institution: 'Internal academic',
+    email: 'kofi.asare@uenr.edu.gh',
+    status: 'Available',
+    activeAssignments: 4,
+    pendingReviews: 1,
+  },
+] as const;
+
+export function GraduateSchoolSupervisors() {
+  const [query, setQuery] = useState('');
+  const filtered = supervisors.filter((item) =>
+    `${item.name} ${item.department}`.toLowerCase().includes(query.trim().toLowerCase()),
+  );
+
+  return (
+    <div className="flex animate-rise flex-col gap-6">
+      <PageHeader title="Supervisors" description="Internal academic profiles and current supervisory workload." />
+      <Input
+        aria-label="Search supervisors"
+        placeholder="Search name or department"
+        leftIcon="search"
+        value={query}
+        onChange={(event) => setQuery(event.target.value)}
+      />
+      <ul className="flex flex-col gap-4">
+        {filtered.map((item) => (
+          <li key={item.id}>
+            <Card padding="md" className="grid gap-3 md:grid-cols-[minmax(12rem,1fr)_minmax(10rem,1fr)_7.5rem] md:items-center">
+              <div>
+                <h2 className="text-body font-semibold text-fg">{item.name}</h2>
+                <p className="mt-1 text-caption text-fg-muted">{item.department}</p>
+              </div>
+              <p className="text-caption text-fg-muted">{item.activeAssignments} active assignments</p>
+              <Link
+                to={buildPath(PATHS.lifecycle.supervisorProfile, { supervisorId: item.id })}
+                className={buttonClasses({ variant: 'secondary', size: 'sm', className: 'w-full' })}
+              >
+                Open
+              </Link>
+            </Card>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+export function GraduateSchoolSupervisorProfile({ supervisorId }: { supervisorId: string }) {
+  const supervisor = supervisors.find((item) => item.id === supervisorId);
+  if (!supervisor) {
+    return (
+      <Card padding="lg" className="flex flex-col items-start gap-4">
+        <p className="text-body text-fg-muted">Supervisor profile not found.</p>
+        <Link to={PATHS.lifecycle.supervisors} className={buttonClasses({ variant: 'secondary' })}>Back to supervisors</Link>
+      </Card>
+    );
+  }
+
+  return (
+    <div className="flex animate-rise flex-col gap-6">
+      <PageHeader
+        title={supervisor.name}
+        description={`${supervisor.institution} · ${supervisor.department}`}
+        breadcrumbs={[{ label: 'Supervisors', to: PATHS.lifecycle.supervisors }, { label: supervisor.name }]}
+        actions={<StatusBadge tone={supervisor.status === 'Active' ? 'success' : 'neutral'}>{supervisor.status}</StatusBadge>}
+      />
+      <Card padding="lg">
+        <dl className="grid gap-x-8 gap-y-5 sm:grid-cols-2">
+          <DetailItem label="Email" value={supervisor.email} />
+          <DetailItem label="Specialisation" value={supervisor.department} />
+          <DetailItem label="Status" value={supervisor.status} />
+          <DetailItem label="Accepting new assignments" value="Yes" />
+        </dl>
+      </Card>
+      <div className="grid gap-4 sm:grid-cols-2">
+        <Metric label="Active assignments" value={String(supervisor.activeAssignments)} />
+        <Metric label="Pending reviews" value={String(supervisor.pendingReviews)} />
+        <Metric label="Median review turnaround" value="5.4 days" />
+        <Metric label="Historical assignments" value="27" />
+      </div>
+      <Card padding="lg">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h2 className="text-body font-semibold text-fg">Current assignments</h2>
+          <Link to={PATHS.lifecycle.researchCases} className="text-caption font-medium text-primary">View all assignments</Link>
+        </div>
+        <div className="mt-5 flex flex-col gap-2 text-body text-fg">
+          <p>Ama Osei · Primary supervisor · Internal review</p>
+          <p>Daniel Mensah · Primary supervisor · Corrections</p>
+        </div>
+      </Card>
+    </div>
+  );
+}
+
+export function GraduateSchoolAssignSupervisors({ caseId }: { caseId: string }) {
+  const navigate = useNavigate();
+  const toast = useToast();
+  const [primary, setPrimary] = useState('');
+  const [coSupervisor, setCoSupervisor] = useState('');
+
+  const confirm = () => {
+    if (!primary || !coSupervisor || primary === coSupervisor) {
+      toast.warning('Assign internal supervisors', 'Select two different eligible supervisors.');
+      return;
+    }
+    toast.success('Internal supervisors assigned');
+    void navigate(buildPath(PATHS.lifecycle.researchCase, { caseId }));
+  };
+
+  return (
+    <div className="flex animate-rise flex-col gap-6">
+      <PageHeader
+        title="Assign internal supervisors"
+        description="Ama Osei · MPhil Computer Science"
+        breadcrumbs={[
+          { label: 'Research cases', to: PATHS.lifecycle.researchCases },
+          { label: caseId, to: buildPath(PATHS.lifecycle.researchCase, { caseId }) },
+          { label: 'Assign supervisors' },
+        ]}
+        actions={<StatusBadge tone="warning">2 required</StatusBadge>}
+      />
+      <Card padding="lg" className="border-info/20 bg-info-soft">
+        <h2 className="text-body font-semibold text-info">Programme requirement</h2>
+        <p className="mt-3 text-body text-fg">MPhil Computer Science requires 2 active internal supervisor assignments: Primary + Co-supervisor.</p>
+      </Card>
+      <Card padding="lg">
+        <h2 className="mb-5 text-body font-semibold text-fg">Search eligible academics</h2>
+        <Input aria-label="Search academics" placeholder="Search departments, specialisation or name" leftIcon="search" />
+        <div className="mt-5 flex flex-col gap-3">
+          {supervisors.slice(0, 2).map((item) => (
+            <div key={item.id} className="grid gap-3 border-t border-border pt-3 sm:grid-cols-[minmax(0,1fr)_auto_auto] sm:items-center">
+              <p className="text-body text-fg">{item.name} · {item.department} · {item.activeAssignments} active assignments</p>
+              <Button size="sm" variant={primary === item.id ? 'primary' : 'secondary'} onClick={() => setPrimary(item.id)}>Select primary</Button>
+              <Button size="sm" variant={coSupervisor === item.id ? 'primary' : 'secondary'} onClick={() => setCoSupervisor(item.id)}>Select co-supervisor</Button>
+            </div>
+          ))}
+        </div>
+      </Card>
+      <Card padding="lg">
+        <h2 className="mb-5 text-body font-semibold text-fg">Selected supervision team</h2>
+        <dl className="grid gap-4 sm:grid-cols-2">
+          <DetailItem label="Primary supervisor" value={supervisors.find((item) => item.id === primary)?.name ?? 'Not selected'} />
+          <DetailItem label="Co-supervisor" value={supervisors.find((item) => item.id === coSupervisor)?.name ?? 'Not selected'} />
+        </dl>
+        <p className="mt-5 text-caption text-fg-muted">Duplicate, inactive, unavailable or ineligible assignments are blocked before confirmation.</p>
+      </Card>
+      <div className="flex justify-end">
+        <Button onClick={confirm}>Confirm assignment</Button>
+      </div>
+    </div>
+  );
+}
+
+export function GraduateSchoolReassignSupervisor({ caseId, supervisorId }: { caseId: string; supervisorId: string }) {
+  const navigate = useNavigate();
+  const toast = useToast();
+  const [replacement, setReplacement] = useState('kofi-asare');
+  const [reason, setReason] = useState('Current co-supervisor on approved study leave through March 2027.');
+
+  const confirm = (event: FormEvent) => {
+    event.preventDefault();
+    if (!replacement || !reason.trim()) {
+      toast.warning('Reassign supervisor', 'Select a replacement and provide a reason.');
+      return;
+    }
+    toast.success('Supervisor reassigned');
+    void navigate(buildPath(PATHS.lifecycle.researchCase, { caseId }));
+  };
+
+  const current = supervisors.find((item) => item.id === supervisorId) ?? supervisors[1];
+
+  return (
+    <form onSubmit={confirm} className="flex animate-rise flex-col gap-6">
+      <PageHeader
+        title="Reassign supervisor"
+        description="Replace one active supervisor while preserving the previous assignment and review history."
+        breadcrumbs={[
+          { label: 'Research cases', to: PATHS.lifecycle.researchCases },
+          { label: caseId, to: buildPath(PATHS.lifecycle.researchCase, { caseId }) },
+          { label: 'Supervisor reassignment' },
+        ]}
+        actions={<StatusBadge tone="warning">Reason required</StatusBadge>}
+      />
+      <Card padding="lg">
+        <h2 className="mb-4 text-body font-semibold text-fg">Current assignment</h2>
+        <div className="flex flex-wrap items-baseline justify-between gap-3">
+          <p className="text-body font-semibold text-fg">{current.name}</p>
+          <p className="text-caption text-fg-muted">Co-supervisor · assigned 14 Sep 2026 · 2 completed reviews preserved</p>
+        </div>
+      </Card>
+      <Card padding="lg">
+        <h2 className="mb-4 text-body font-semibold text-fg">Replacement academic</h2>
+        <Select
+          label="Academic"
+          value={replacement}
+          onChange={(event) => setReplacement(event.target.value)}
+          options={[
+            { value: 'kofi-asare', label: 'Dr. Kofi Asare · Computer Science · Available' },
+            { value: 'ama-mensah', label: 'Dr. Ama Mensah · ML & Systems · Available' },
+          ]}
+        />
+        <p className="mt-3 text-caption text-fg-muted">Current workload: 4 active assignments</p>
+      </Card>
+      <Card padding="lg">
+        <h2 className="mb-4 text-body font-semibold text-fg">Reason for reassignment</h2>
+        <Input value={reason} onChange={(event) => setReason(event.target.value)} aria-label="Reason for reassignment" />
+        <p className="mt-3 text-caption text-fg-muted">Prior assignment remains visible in case history; completed reviews stay attributed to the original academic.</p>
+      </Card>
+      <div className="flex justify-end">
+        <Button type="submit">Confirm reassignment</Button>
+      </div>
+    </form>
+  );
+}
+
+function DetailItem({ label, value }: { label: string; value: string }) {
+  return (
+    <div className="grid gap-1">
+      <dt className="text-caption text-fg-muted">{label}</dt>
+      <dd className="text-body font-medium text-fg">{value}</dd>
+    </div>
+  );
+}
+
+function Metric({ label, value }: { label: string; value: string }) {
+  return (
+    <Card padding="lg">
+      <p className="text-caption text-fg-muted">{label}</p>
+      <p className="mt-4 text-section font-semibold text-fg">{value}</p>
+    </Card>
+  );
+}

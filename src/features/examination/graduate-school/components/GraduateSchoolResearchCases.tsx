@@ -111,6 +111,7 @@ export function GraduateSchoolResearchCaseDetail({ caseId }: { caseId: string })
   const clearancePath = buildPath(PATHS.lifecycle.correctionClearance, { caseId });
   const approvalPath = buildPath(PATHS.lifecycle.finalApproval, { caseId });
   const reportPath = buildPath(PATHS.examination.externalReport, { caseId });
+  const assignSupervisorsPath = buildPath(PATHS.lifecycle.assignSupervisors, { caseId });
 
   return (
     <div className="flex animate-rise flex-col gap-6">
@@ -131,6 +132,9 @@ export function GraduateSchoolResearchCaseDetail({ caseId }: { caseId: string })
           </Link>
           <Link to={dispatchPath} className={buttonClasses({ variant: 'secondary', size: 'sm' })}>
             {TEXT.dispatch.title}
+          </Link>
+          <Link to={assignSupervisorsPath} className={buttonClasses({ variant: 'secondary', size: 'sm' })}>
+            Assign supervisors
           </Link>
           <Link to={reportPath} className={buttonClasses({ variant: 'secondary', size: 'sm' })}>
             {TEXT.cases.processReport}

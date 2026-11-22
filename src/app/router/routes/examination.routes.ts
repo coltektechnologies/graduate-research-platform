@@ -12,6 +12,10 @@ const validationDetailPage = lazyPage(() => import('@/app/pages/examination/grad
 const externalDispatchPage = lazyPage(() => import('@/app/pages/examination/graduate-school/ExternalDispatchPage'));
 const externalDispatchDetailPage = lazyPage(() => import('@/app/pages/examination/graduate-school/ExternalDispatchDetailPage'));
 const externalReportPage = lazyPage(() => import('@/app/pages/examination/graduate-school/ExternalReportPage'));
+const externalIdentityPage = lazyPage(() => import('@/app/pages/examination/graduate-school/ExternalIdentityPage'));
+const assignExternalExaminerPage = lazyPage(() => import('@/app/pages/examination/graduate-school/AssignExternalExaminerPage'));
+const externalInvitationsPage = lazyPage(() => import('@/app/pages/examination/graduate-school/ExternalInvitationsPage'));
+const externalInvitationRecoveryPage = lazyPage(() => import('@/app/pages/examination/graduate-school/ExternalInvitationRecoveryPage'));
 
 export const examinationRoutes: RouteObject[] = [
   {
@@ -49,5 +53,28 @@ export const examinationRoutes: RouteObject[] = [
     lazy: externalDispatchDetailPage,
     handle: { title: 'External dispatch', domain: 'examination' } satisfies RouteMeta,
   },
-  ...toModuleRoutes(navItemsForDomain('examination'), [...BUILT, PATHS.examination.externalAssignments]),
+  {
+    path: PATHS.examination.externalIdentity,
+    lazy: externalIdentityPage,
+    handle: { title: 'Resolve external identity', domain: 'examination' } satisfies RouteMeta,
+  },
+  {
+    path: PATHS.examination.assignExternalExaminer,
+    lazy: assignExternalExaminerPage,
+    handle: { title: 'Assign external examiner', domain: 'examination' } satisfies RouteMeta,
+  },
+  {
+    path: PATHS.examination.externalInvitations,
+    lazy: externalInvitationsPage,
+    handle: { title: 'External invitations', domain: 'examination' } satisfies RouteMeta,
+  },
+  {
+    path: PATHS.examination.externalInvitationRecovery,
+    lazy: externalInvitationRecoveryPage,
+    handle: { title: 'Recover external assignment', domain: 'examination' } satisfies RouteMeta,
+  },
+  ...toModuleRoutes(navItemsForDomain('examination'), [
+    ...BUILT,
+    PATHS.examination.externalAssignments,
+  ]),
 ];

@@ -37,6 +37,14 @@ export function GraduateSchoolExternalDispatch() {
   return (
     <div className="flex animate-rise flex-col gap-6">
       <PageHeader title={TEXT.dispatch.title} description={TEXT.dispatch.description} />
+      <div className="flex justify-end">
+        <Link
+          to={PATHS.examination.externalInvitations}
+          className={buttonClasses({ variant: 'secondary', size: 'sm' })}
+        >
+          View invitation tracking
+        </Link>
+      </div>
       <ul className="flex flex-col gap-4">
         {dispatches.map((item) => (
           <li key={item.caseId}>
@@ -154,8 +162,15 @@ export function GraduateSchoolExternalDispatchDetail({ caseId }: { caseId: strin
           >
             {TEXT.cases.processReport}
           </Link>
+        ) : record.status === 'Ready' ? (
+          <Link
+            to={buildPath(PATHS.examination.assignExternalExaminer, { caseId: record.caseId })}
+            className={buttonClasses({ variant: 'primary', size: 'sm', className: 'shrink-0' })}
+          >
+            Assign external examiner
+          </Link>
         ) : (
-          <Button onClick={handleDispatch} disabled={record.status !== 'Ready'} className="shrink-0">
+          <Button onClick={handleDispatch} disabled className="shrink-0">
             {TEXT.dispatch.confirm}
           </Button>
         )}

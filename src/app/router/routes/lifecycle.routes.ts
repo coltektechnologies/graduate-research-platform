@@ -15,6 +15,10 @@ const activateResearchCasePage = lazyPage(() => import('@/app/pages/lifecycle/Ac
 const correctionCyclePage = lazyPage(() => import('@/app/pages/lifecycle/CorrectionCyclePage'));
 const correctionClearancePage = lazyPage(() => import('@/app/pages/lifecycle/CorrectionClearancePage'));
 const finalApprovalPage = lazyPage(() => import('@/app/pages/lifecycle/FinalApprovalPage'));
+const supervisorProfilePage = lazyPage(() => import('@/app/pages/lifecycle/SupervisorProfilePage'));
+const assignSupervisorsPage = lazyPage(() => import('@/app/pages/lifecycle/AssignSupervisorsPage'));
+const reassignSupervisorPage = lazyPage(() => import('@/app/pages/lifecycle/ReassignSupervisorPage'));
+const supervisorsPage = lazyPage(() => import('@/app/pages/lifecycle/SupervisorsPage'));
 
 const studentRoutes: RouteObject[] = [
   {
@@ -30,6 +34,16 @@ const studentRoutes: RouteObject[] = [
     path: PATHS.lifecycle.activateResearchCase,
     lazy: activateResearchCasePage,
     handle: { title: 'Activate research case', domain: 'lifecycle' } satisfies RouteMeta,
+  },
+  {
+    path: PATHS.lifecycle.assignSupervisors,
+    lazy: assignSupervisorsPage,
+    handle: { title: 'Assign internal supervisors', domain: 'lifecycle' } satisfies RouteMeta,
+  },
+  {
+    path: PATHS.lifecycle.reassignSupervisor,
+    lazy: reassignSupervisorPage,
+    handle: { title: 'Reassign supervisor', domain: 'lifecycle' } satisfies RouteMeta,
   },
   {
     path: PATHS.lifecycle.researchCase,
@@ -75,9 +89,23 @@ const studentRoutes: RouteObject[] = [
     lazy: addEnrolmentPage,
     handle: { title: 'Add enrolment', domain: 'lifecycle' } satisfies RouteMeta,
   },
+  {
+    path: PATHS.lifecycle.supervisorProfile,
+    lazy: supervisorProfilePage,
+    handle: { title: 'Supervisor profile', domain: 'lifecycle' } satisfies RouteMeta,
+  },
+  {
+    path: PATHS.lifecycle.supervisors,
+    lazy: supervisorsPage,
+    handle: { title: 'Supervisors', description: 'Internal academic profiles and workload.', domain: 'lifecycle' } satisfies RouteMeta,
+  },
 ];
 
 export const lifecycleRoutes: RouteObject[] = [
   ...studentRoutes,
-  ...toModuleRoutes(navItemsForDomain('lifecycle'), [PATHS.lifecycle.students, PATHS.lifecycle.researchCases]),
+  ...toModuleRoutes(navItemsForDomain('lifecycle'), [
+    PATHS.lifecycle.students,
+    PATHS.lifecycle.researchCases,
+    PATHS.lifecycle.supervisors,
+  ]),
 ];

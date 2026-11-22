@@ -22,6 +22,18 @@ export {
   GraduateSchoolSubmissionValidation,
   GraduateSchoolSubmissionValidationDetail,
 } from './components/GraduateSchoolSubmissionValidation';
+export {
+  GraduateSchoolAssignSupervisors,
+  GraduateSchoolReassignSupervisor,
+  GraduateSchoolSupervisorProfile,
+  GraduateSchoolSupervisors,
+} from './components/GraduateSchoolSupervision';
+export {
+  GraduateSchoolAssignExternalExaminer,
+  GraduateSchoolExternalIdentity,
+  GraduateSchoolExternalInvitationRecovery,
+  GraduateSchoolExternalInvitations,
+} from './components/GraduateSchoolExternalExaminer';
 export type {
   EnrolmentStatus,
   GraduateSchoolStudent,
