@@ -41,4 +41,3 @@ export type {
   StudentAttention,
   StudentEnrolment,
 } from './types/students';
-export { GraduateSchoolDashboard } from './components/GraduateSchoolDashboard';
