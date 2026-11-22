@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Button, buttonClasses, EmptyState, Input, PageHeader, Panel, QueryView, StatusBadge, Textarea } from '@/shared/components/ui';
+import { Button, buttonClasses, ConflictDialog, EmptyState, Input, PageHeader, Panel, QueryView, SkeletonDetail, StatusBadge, Textarea } from '@/shared/components/ui';
+import { useConflict } from '@/shared/hooks/useConflict';
 import { useMutation } from '@/shared/hooks/useMutation';
 import { useCurrentUser } from '@/shared/hooks/useSession';
 import { useToast } from '@/shared/hooks/useToast';
@@ -12,9 +13,6 @@ import { COMMON_TEXT } from '@/features/platform/platform-admin/content/common';
 import { DECISION_TEXT, PILOT_TEXT } from '@/features/platform/platform-admin/content/institutions';
 import { useInstitution } from '@/features/platform/platform-admin/hooks';
 import type { InstitutionView, LinksProps } from '@/features/platform/platform-admin/types';
-import { ConflictDialog } from '../common/ConflictDialog';
-import { DetailSkeleton } from '../common/DetailSkeleton';
-import { useConflict } from '../common/useConflict';
 
 const TEXT = DECISION_TEXT;
 const DAY_MS = 86_400_000;
@@ -78,7 +76,7 @@ function DecisionOptions({ institution, links }: { institution: InstitutionView 
           </Link>
         </div>
       </div>
-      <ConflictDialog conflict={conflict} onReview={clear} onRetry={() => void submit(institution.version)} retrying={extend.pending} />
+      <ConflictDialog text={COMMON_TEXT.conflict} conflict={conflict} onReview={clear} onRetry={() => void submit(institution.version)} retrying={extend.pending} />
     </>
   );
 }
@@ -88,7 +86,7 @@ export function PilotDecisionScreen({ institutionId, links }: PilotDecisionScree
   const institution = useInstitution(institutionId);
 
   return (
-    <QueryView query={institution} loading={<DetailSkeleton />}>
+    <QueryView query={institution} loading={<SkeletonDetail />}>
       {(item) => {
         const pilot = item.pilot;
         const expired = item.pilotTiming === 'expired';

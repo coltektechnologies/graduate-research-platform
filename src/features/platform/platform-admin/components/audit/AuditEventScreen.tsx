@@ -1,9 +1,8 @@
 import { AuditCategoryBadge, AuditEventView } from '@/shared/components/platform';
-import { PageHeader, QueryView } from '@/shared/components/ui';
+import { PageHeader, QueryView, SkeletonDetail } from '@/shared/components/ui';
 import { AUDIT_TEXT } from '@/features/platform/platform-admin/content/operations';
 import { useAuditEvent } from '@/features/platform/platform-admin/hooks';
 import type { LinksProps } from '@/features/platform/platform-admin/types';
-import { DetailSkeleton } from '../common/DetailSkeleton';
 
 const TEXT = AUDIT_TEXT;
 
@@ -16,7 +15,7 @@ export function AuditEventScreen({ eventId, links }: AuditEventScreenProps) {
   const event = useAuditEvent(eventId);
 
   return (
-    <QueryView query={event} loading={<DetailSkeleton />}>
+    <QueryView query={event} loading={<SkeletonDetail />}>
       {(item) => (
         <div className="flex flex-col gap-5">
           <PageHeader

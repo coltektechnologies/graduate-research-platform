@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Icon } from '@/shared/components/icons';
-import { Button, Card, CardHeader, ConfirmDialog, EmptyState, Input, PageHeader, QueryView, StatusBadge } from '@/shared/components/ui';
+import { Button, Card, CardHeader, ConfirmDialog, ConflictDialog, EmptyState, Input, PageHeader, QueryView, SkeletonDetail, StatusBadge } from '@/shared/components/ui';
+import { useConflict } from '@/shared/hooks/useConflict';
 import { useMutation } from '@/shared/hooks/useMutation';
 import { useCurrentUser } from '@/shared/hooks/useSession';
 import { useToast } from '@/shared/hooks/useToast';
@@ -13,9 +14,6 @@ import { COMMON_TEXT } from '@/features/platform/platform-admin/content/common';
 import { CONVERT_TEXT, PILOT_TEXT } from '@/features/platform/platform-admin/content/institutions';
 import { useInstitution } from '@/features/platform/platform-admin/hooks';
 import type { InstitutionView, LinksProps } from '@/features/platform/platform-admin/types';
-import { ConflictDialog } from '../common/ConflictDialog';
-import { DetailSkeleton } from '../common/DetailSkeleton';
-import { useConflict } from '../common/useConflict';
 import { useSensitiveAction } from '../common/useSensitiveAction';
 
 const TEXT = CONVERT_TEXT;
@@ -111,7 +109,7 @@ function ConvertForm({ institution, links }: { institution: InstitutionView } & 
         confirmLabel={TEXT.confirmAction}
       />
       {sensitive.dialog}
-      <ConflictDialog conflict={conflict} onReview={clear} onRetry={() => void submit(institution.version)} retrying={convert.pending} />
+      <ConflictDialog text={COMMON_TEXT.conflict} conflict={conflict} onReview={clear} onRetry={() => void submit(institution.version)} retrying={convert.pending} />
     </>
   );
 }
@@ -121,7 +119,7 @@ export function ConvertPilotScreen({ institutionId, links }: ConvertPilotScreenP
   const institution = useInstitution(institutionId);
 
   return (
-    <QueryView query={institution} loading={<DetailSkeleton />}>
+    <QueryView query={institution} loading={<SkeletonDetail />}>
       {(item) => (
         <div className="flex flex-col gap-5">
           <PageHeader

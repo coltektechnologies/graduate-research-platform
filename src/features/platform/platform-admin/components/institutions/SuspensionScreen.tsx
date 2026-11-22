@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { Button, Card, CardHeader, ConfirmDialog, EmptyState, PageHeader, Panel, QueryView, StatusBadge, Textarea, Timeline } from '@/shared/components/ui';
+import { Button, Card, CardHeader, ConfirmDialog, ConflictDialog, EmptyState, PageHeader, Panel, QueryView, SkeletonDetail, StatusBadge, Textarea, Timeline } from '@/shared/components/ui';
+import { useConflict } from '@/shared/hooks/useConflict';
 import { useMutation } from '@/shared/hooks/useMutation';
 import { useCurrentUser } from '@/shared/hooks/useSession';
 import { useToast } from '@/shared/hooks/useToast';
@@ -10,9 +11,6 @@ import { SUSPENSION_TEXT } from '@/features/platform/platform-admin/content/inst
 import { useInstitution } from '@/features/platform/platform-admin/hooks';
 import type { InstitutionView, LinksProps } from '@/features/platform/platform-admin/types';
 import { LifecycleBadge } from '../common/badges';
-import { ConflictDialog } from '../common/ConflictDialog';
-import { DetailSkeleton } from '../common/DetailSkeleton';
-import { useConflict } from '../common/useConflict';
 import { useSensitiveAction } from '../common/useSensitiveAction';
 
 const TEXT = SUSPENSION_TEXT;
@@ -106,7 +104,7 @@ function SuspensionControls({ institution }: { institution: InstitutionView }) {
         confirmVariant={suspended ? 'primary' : 'danger'}
       />
       {sensitive.dialog}
-      <ConflictDialog conflict={conflict} onReview={clear} onRetry={() => void apply(institution.version)} retrying={pending} />
+      <ConflictDialog text={COMMON_TEXT.conflict} conflict={conflict} onReview={clear} onRetry={() => void apply(institution.version)} retrying={pending} />
     </>
   );
 }
@@ -116,7 +114,7 @@ export function SuspensionScreen({ institutionId, links }: SuspensionScreenProps
   const institution = useInstitution(institutionId);
 
   return (
-    <QueryView query={institution} loading={<DetailSkeleton />}>
+    <QueryView query={institution} loading={<SkeletonDetail />}>
       {(item) => {
         const history = item.history
           .filter((event) => /suspend|reactivat/i.test(event.title))

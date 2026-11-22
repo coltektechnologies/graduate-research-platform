@@ -29,9 +29,19 @@ export interface PlatformStaff {
 }
 
 export type TicketCategory = 'technical' | 'academic' | 'official_record' | 'account';
-export type TicketStatus = 'open' | 'in_progress' | 'waiting' | 'escalated' | 'resolved';
+export type TicketStatus = 'new' | 'assigned' | 'in_progress' | 'awaiting_institution' | 'awaiting_access' | 'resolved' | 'closed';
 export type TicketOwner = 'institution' | 'platform';
-export type TicketPriority = 'normal' | 'high';
+export type TicketPriority = 'low' | 'normal' | 'high' | 'critical';
+export type TicketArea =
+  | 'account'
+  | 'permissions'
+  | 'academic_workflows'
+  | 'defense'
+  | 'repository'
+  | 'notifications'
+  | 'integrations'
+  | 'performance'
+  | 'other';
 
 export interface TicketMessage {
   id: string;
@@ -54,6 +64,7 @@ export interface SupportTicket {
   assignee: string | null;
   reportedBy: string;
   reportedByRole: string;
+  area: TicketArea;
   module: string;
   caseRef: string | null;
   createdAt: string;

@@ -1,5 +1,6 @@
 import { roleLabel } from '@/shared/config/roles';
 import type { SessionUser, SupportAccessRequest, SupportTicket } from '@/shared/types/platform';
+import { compareTickets, isTicketOpen, isUrgentTicket } from '@/shared/utils/platform';
 import { accessRequestsTable, createId, institutionsTable, MOCK_NOW, mockMutation, mockQuery, nowIso, recordAudit, staffTable, ticketsTable } from '@/mocks';
 
 export interface TicketView extends SupportTicket {
@@ -23,7 +24,6 @@ export interface SupportOverview {
 }
 
 const WEEK_MS = 7 * 86_400_000;
-const PRIORITY_ORDER = { escalated: 0, in_progress: 1, open: 2, waiting: 3, resolved: 4 } as const;
 
 const shortNameOf = (institutionId: string) => institutionsTable.find(institutionId)?.shortName ?? institutionId;
 
@@ -48,8 +48,8 @@ export const toAccessView = (request: SupportAccessRequest): AccessRequestView =
 const platformQueue = () =>
   ticketsTable
     .list()
-    .filter((ticket) => ticket.owner === 'platform' && ticket.status !== 'resolved')
-    .sort((a, b) => PRIORITY_ORDER[a.status] - PRIORITY_ORDER[b.status] || b.updatedAt.localeCompare(a.updatedAt))
+    .filter((ticket) => ticket.owner === 'platform' && isTicketOpen(ticket))
+    .sort(compareTickets)
     .map(toTicketView);
 
 export const getSupportOverview = (): Promise<SupportOverview> =>
@@ -59,7 +59,7 @@ export const getSupportOverview = (): Promise<SupportOverview> =>
       const requests = accessRequestsTable.list();
       return {
         openTickets: queue.length,
-        highPriority: queue.filter((ticket) => ticket.priority === 'high').length,
+        highPriority: queue.filter(isUrgentTicket).length,
         pendingAccess: requests.filter((request) => request.status === 'pending').length,
         expiredAccess: requests.filter((request) => request.status === 'expired' && request.endedAt && MOCK_NOW.getTime() - new Date(request.endedAt).getTime() < WEEK_MS).length,
         activeAccess: requests.filter((request) => request.status === 'active').map(toAccessView),
@@ -85,7 +85,7 @@ export const addInvestigationNote = (user: SessionUser, ticketId: string, text: 
   mockMutation(() =>
     ticketsTable.update(ticketId, (ticket) => ({
       investigation: [...ticket.investigation, { id: createId('inv'), at: nowIso(), text: `${text} (${user.name})` }],
-      status: ticket.status === 'open' ? 'in_progress' : ticket.status,
+      status: ticket.status === 'new' || ticket.status === 'assigned' ? 'in_progress' : ticket.status,
       updatedAt: nowIso(),
     })),
   );
@@ -94,7 +94,7 @@ export const assignTicket = (user: SessionUser, ticketId: string, assignee: stri
   mockMutation(() => {
     const updated = ticketsTable.update(ticketId, (ticket) => ({
       assignee,
-      status: ticket.status === 'open' ? 'in_progress' : ticket.status,
+      status: ticket.status === 'new' ? 'assigned' : ticket.status,
       updatedAt: nowIso(),
       investigation: [...ticket.investigation, { id: createId('inv'), at: nowIso(), text: `Assigned to ${assignee}` }],
     }));

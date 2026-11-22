@@ -44,7 +44,12 @@ export const platformPublicRoutes: RouteObject[] = [
 ];
 
 /** Shared workspace pages used by every institution role. */
-const workspacePages: RouteObject[] = [];
+const workspacePages: RouteObject[] = [
+  platformPage(PATHS.help.home, 'Help & support', () => import('@/app/pages/platform/help/HelpHomePage')),
+  platformPage(PATHS.help.newRequest, 'New request', () => import('@/app/pages/platform/help/NewRequestPage')),
+  platformPage(PATHS.help.requests, 'My requests', () => import('@/app/pages/platform/help/RequestsPage')),
+  platformPage(PATHS.help.requestDetail, 'Request', () => import('@/app/pages/platform/help/RequestPage')),
+];
 
 /** Signed-in platform pages, shown inside the app shell. */
 export const platformRoutes: RouteObject[] = [

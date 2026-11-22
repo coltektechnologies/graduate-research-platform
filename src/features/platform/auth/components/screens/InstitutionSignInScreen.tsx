@@ -1,33 +1,17 @@
-import { useState, type FormEvent } from "react";
-import { Link } from "react-router-dom";
-import { Button, Input, Panel, PasswordInput } from "@/shared/components/ui";
-import { useMutation } from "@/shared/hooks/useMutation";
-import type { RoleKey } from "@/shared/types/platform";
-import {
-  isAuthError,
-  signInToInstitution,
-} from "@/features/platform/auth/api/authApi";
-import { AUTH_TEXT } from "@/features/platform/auth/content/auth";
-import {
-  authErrorMessage,
-  useTenantBranding,
-} from "@/features/platform/auth/hooks";
-import { isEmail } from "@/features/platform/auth/utils";
-import { AuthCard, AuthLayout } from "../AuthLayout";
-import {
-  institutionPanel,
-  institutionTitle,
-  secureSignInLabel,
-} from "../panels";
+import { useState, type FormEvent } from 'react';
+import { Link } from 'react-router-dom';
+import { Icon } from '@/shared/components/icons';
+import { Button, Input, Panel, PasswordInput } from '@/shared/components/ui';
+import { useMutation } from '@/shared/hooks/useMutation';
+import type { RoleKey } from '@/shared/types/platform';
+import { isAuthError, signInToInstitution } from '@/features/platform/auth/api/authApi';
+import { AUTH_TEXT } from '@/features/platform/auth/content/auth';
+import { authErrorMessage, useTenantBranding } from '@/features/platform/auth/hooks';
+import { isEmail } from '@/features/platform/auth/utils';
+import { AuthCard, AuthLayout } from '../AuthLayout';
+import { institutionPanel, institutionTitle, secureSignInLabel } from '../panels';
 
 const TEXT = AUTH_TEXT.institutionSignIn;
-
-const getInstitutionTitle = institutionTitle as (
-  tenant: ReturnType<typeof useTenantBranding>,
-) => string | undefined;
-const getSecureSignInLabel = secureSignInLabel as (
-  shortName?: string,
-) => string | undefined;
 
 export interface InstitutionSignInScreenProps {
   tenantKey: string | null;
@@ -37,31 +21,19 @@ export interface InstitutionSignInScreenProps {
 }
 
 /** Institution sign in for students and staff. */
-export function InstitutionSignInScreen({
-  tenantKey,
-  links,
-  onSignedIn,
-  onSuspended,
-}: InstitutionSignInScreenProps) {
+export function InstitutionSignInScreen({ tenantKey, links, onSignedIn, onSuspended }: InstitutionSignInScreenProps) {
   const tenant = useTenantBranding(tenantKey);
   const signIn = useMutation(signInToInstitution);
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [fieldErrors, setFieldErrors] = useState<{
-    email?: string;
-    password?: string;
-  }>({});
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [fieldErrors, setFieldErrors] = useState<{ email?: string; password?: string }>({});
   const [formError, setFormError] = useState<string | null>(null);
   const [attempts, setAttempts] = useState(0);
 
   const onSubmit = async (event: FormEvent) => {
     event.preventDefault();
     const errors = {
-      email: !email
-        ? AUTH_TEXT.validation.emailRequired
-        : !isEmail(email)
-          ? AUTH_TEXT.validation.emailInvalid
-          : undefined,
+      email: !email ? AUTH_TEXT.validation.emailRequired : !isEmail(email) ? AUTH_TEXT.validation.emailInvalid : undefined,
       password: !password ? AUTH_TEXT.validation.passwordRequired : undefined,
     };
     setFieldErrors(errors);
@@ -71,7 +43,7 @@ export function InstitutionSignInScreen({
       const result = await signIn.mutate({ email, password });
       onSignedIn(result.role);
     } catch (error) {
-      if (isAuthError(error) && error.code === "account_suspended") {
+      if (isAuthError(error) && error.code === 'account_suspended') {
         onSuspended();
         return;
       }
@@ -82,8 +54,8 @@ export function InstitutionSignInScreen({
 
   return (
     <AuthLayout
-      panel={institutionPanel(getInstitutionTitle(tenant))}
-      contextLabel={getSecureSignInLabel(tenant.data?.shortName)}
+      panel={institutionPanel(institutionTitle(tenant))}
+      contextLabel={secureSignInLabel(tenant.data?.shortName)}
     >
       <AuthCard
         eyebrow={TEXT.eyebrow}
@@ -91,37 +63,24 @@ export function InstitutionSignInScreen({
         description={TEXT.description}
         shakeKey={attempts}
         after={
-          <div className="flex flex-col items-center gap-2 text-caption text-fg-muted">
-            <p>
-              {TEXT.trouble}{" "}
-              <Link
-                to={links.help}
-                className="inline-flex items-center gap-1 font-medium text-primary hover:underline"
-              >
+          <div className="flex animate-rise flex-col items-center gap-3 rounded-md border border-border bg-surface/60 px-5 py-4 text-center [animation-delay:150ms]">
+            <p className="inline-flex flex-wrap items-center justify-center gap-x-1.5 gap-y-1 type-body text-fg-muted">
+              <Icon name="support" size="sm" className="text-primary" />
+              {TEXT.trouble}
+              <Link to={links.help} className="type-body-medium text-primary underline-offset-4 hover:underline">
                 {TEXT.getHelp}
               </Link>
             </p>
-            <Link
-              to={links.platformSignIn}
-              className="hover:text-primary hover:underline"
-            >
+            <span aria-hidden="true" className="h-px w-12 bg-border" />
+            <Link to={links.platformSignIn} className="type-caption text-fg-muted transition-colors hover:text-primary hover:underline">
               {TEXT.platformLink}
             </Link>
           </div>
         }
       >
-        <form
-          noValidate
-          onSubmit={(event) => void onSubmit(event)}
-          className="flex flex-col gap-4"
-        >
+        <form noValidate onSubmit={(event) => void onSubmit(event)} className="flex flex-col gap-4">
           {formError && (
-            <Panel
-              tone="danger"
-              size="sm"
-              role="alert"
-              className="animate-rise"
-            >
+            <Panel tone="danger" size="sm" role="alert" className="animate-rise">
               {formError}
             </Panel>
           )}
@@ -145,10 +104,7 @@ export function InstitutionSignInScreen({
               error={fieldErrors.password}
               onChange={(event) => setPassword(event.target.value)}
             />
-            <Link
-              to={links.forgotPassword}
-              className="self-end text-caption font-medium text-primary hover:underline"
-            >
+            <Link to={links.forgotPassword} className="self-end type-label text-primary hover:underline">
               {TEXT.forgotPassword}
             </Link>
           </div>

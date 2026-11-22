@@ -5,17 +5,24 @@ import { Button, buttonClasses, Input, QueryView, Select, Skeleton, Textarea } f
 import { useMutation } from '@/shared/hooks/useMutation';
 import { useCurrentUser } from '@/shared/hooks/useSession';
 import { useToast } from '@/shared/hooks/useToast';
-import type { OfficialField } from '@/shared/types/platform';
+import { isPlatformRole } from '@/shared/config/roles';
+import type { OfficialField, RoleKey } from '@/shared/types/platform';
 import { staggerStyle } from '@/shared/utils/stagger';
 import { submitOfficialChange } from '@/features/platform/account/api/accountApi';
 import { ACCOUNT_TEXT, OFFICIAL_FIELD_LABELS } from '@/features/platform/account/content/account';
 import { useAccountOverview } from '@/features/platform/account/hooks';
 
 const TEXT = ACCOUNT_TEXT.changeRequest;
-const FIELD_OPTIONS = (Object.keys(OFFICIAL_FIELD_LABELS) as OfficialField[]).map((field) => ({
-  value: field,
-  label: OFFICIAL_FIELD_LABELS[field],
-}));
+/** Fields a person may ask to change, in display order. */
+const REQUESTABLE_FIELDS: OfficialField[] = ['officialName', 'institutionalEmail', 'department', 'programme'];
+
+/** Programme applies to students only; department applies to institution members only. */
+const fieldsFor = (role: RoleKey): OfficialField[] =>
+  REQUESTABLE_FIELDS.filter((field) => {
+    if (field === 'programme') return role === 'STUDENT';
+    if (field === 'department') return !isPlatformRole(role);
+    return true;
+  });
 
 export interface OfficialChangeScreenProps {
   links: { profile: string };
@@ -28,6 +35,7 @@ export function OfficialChangeScreen({ links, onSubmitted }: OfficialChangeScree
   const overview = useAccountOverview(user);
   const toast = useToast();
   const submit = useMutation(submitOfficialChange);
+  const fieldOptions = fieldsFor(user.role).map((value) => ({ value, label: OFFICIAL_FIELD_LABELS[value] }));
   const [field, setField] = useState<OfficialField>('officialName');
   const [requested, setRequested] = useState('');
   const [reason, setReason] = useState('');
@@ -39,13 +47,13 @@ export function OfficialChangeScreen({ links, onSubmitted }: OfficialChangeScree
         <span className="w-fit rounded-pill bg-on-dark/10 px-3 py-1 type-label text-on-dark">{TEXT.badge}</span>
         <div className="flex flex-col gap-2">
           <p className="type-section">{TEXT.panelTitle}</p>
-          <p className="text-body text-on-dark/75">{TEXT.panelText}</p>
+          <p className="type-body text-on-dark/75">{TEXT.panelText}</p>
         </div>
         <div className="flex flex-col gap-3 rounded-md border border-on-dark/10 bg-on-dark/5 p-4">
           <p className="type-card-heading">{TEXT.nextTitle}</p>
           <ol className="stagger flex flex-col gap-2">
             {TEXT.nextSteps.map((step, index) => (
-              <li key={step} style={staggerStyle(index)} className="flex items-start gap-3 text-caption text-on-dark/85">
+              <li key={step} style={staggerStyle(index)} className="flex items-start gap-3 type-caption text-on-dark/85">
                 <span className="inline-flex size-5 shrink-0 items-center justify-center rounded-full bg-brand-teal type-label text-on-dark">
                   {index + 1}
                 </span>
@@ -54,7 +62,7 @@ export function OfficialChangeScreen({ links, onSubmitted }: OfficialChangeScree
             ))}
           </ol>
         </div>
-        <p className="text-caption text-on-dark/60">{TEXT.helpText}</p>
+        <p className="type-caption text-on-dark/60">{TEXT.helpText}</p>
       </aside>
 
       <QueryView
@@ -93,10 +101,10 @@ export function OfficialChangeScreen({ links, onSubmitted }: OfficialChangeScree
               </header>
               <Select
                 label={TEXT.field}
-                options={FIELD_OPTIONS}
+                options={fieldOptions}
                 value={field}
                 onChange={(event) => {
-                  setField(event.target.value as OfficialField);
+                  setField(event.target.value);
                   setErrors({});
                 }}
               />
@@ -122,7 +130,7 @@ export function OfficialChangeScreen({ links, onSubmitted }: OfficialChangeScree
                 onChange={(event) => setReason(event.target.value)}
               />
               <div className="flex flex-col gap-3 border-t border-border pt-4 sm:flex-row sm:items-center sm:justify-between">
-                <p className="inline-flex items-start gap-2 text-caption text-info">
+                <p className="inline-flex items-start gap-2 type-caption text-info">
                   <Icon name="info" size="sm" className="mt-0.5" />
                   {TEXT.note}
                 </p>

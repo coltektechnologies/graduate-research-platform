@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Button, Card, ConfirmDialog, EmptyState, Input, PageHeader, Panel, QueryView, Select, StatusBadge } from '@/shared/components/ui';
+import { Button, Card, ConfirmDialog, ConflictDialog, EmptyState, Input, PageHeader, Panel, QueryView, Select, SkeletonDetail, StatusBadge } from '@/shared/components/ui';
+import { useConflict } from '@/shared/hooks/useConflict';
 import { useMutation } from '@/shared/hooks/useMutation';
 import { useCurrentUser } from '@/shared/hooks/useSession';
 import { useToast } from '@/shared/hooks/useToast';
@@ -11,9 +12,6 @@ import { COMMON_TEXT } from '@/features/platform/platform-admin/content/common';
 import { CLOSURE_TEXT } from '@/features/platform/platform-admin/content/institutions';
 import { useInstitution } from '@/features/platform/platform-admin/hooks';
 import type { ClosureInput, InstitutionView, LinksProps } from '@/features/platform/platform-admin/types';
-import { ConflictDialog } from '../common/ConflictDialog';
-import { DetailSkeleton } from '../common/DetailSkeleton';
-import { useConflict } from '../common/useConflict';
 import { useSensitiveAction } from '../common/useSensitiveAction';
 
 const TEXT = CLOSURE_TEXT;
@@ -108,7 +106,7 @@ function ClosureForm({ institution, links }: { institution: InstitutionView } & 
         confirmVariant="danger"
       />
       {sensitive.dialog}
-      <ConflictDialog conflict={conflict} onReview={clear} onRetry={() => void submit(institution.version)} retrying={close.pending} />
+      <ConflictDialog text={COMMON_TEXT.conflict} conflict={conflict} onReview={clear} onRetry={() => void submit(institution.version)} retrying={close.pending} />
     </>
   );
 }
@@ -118,7 +116,7 @@ export function ClosureScreen({ institutionId, links }: ClosureScreenProps) {
   const institution = useInstitution(institutionId);
 
   return (
-    <QueryView query={institution} loading={<DetailSkeleton />}>
+    <QueryView query={institution} loading={<SkeletonDetail />}>
       {(item) => (
         <div className="flex flex-col gap-5">
           <PageHeader

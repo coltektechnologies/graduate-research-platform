@@ -1,7 +1,7 @@
 import { roleLabel } from '@/shared/config/roles';
 import type { Institution, LifecycleEvent, SessionUser } from '@/shared/types/platform';
 import { formatDate, formatShortDate } from '@/shared/utils/format';
-import { daysBetween, isOpenPilot, pilotDaysRemaining, pilotTiming } from '@/shared/utils/platform';
+import { daysBetween, isOpenPilot, isTicketOpen, isUrgentTicket, pilotDaysRemaining, pilotTiming } from '@/shared/utils/platform';
 import {
   createId,
   daysFromNow,
@@ -71,7 +71,7 @@ export const getDashboard = (): Promise<DashboardSummary> =>
       const suspended = institutions.filter((item) => item.lifecycle === 'suspended');
       const security = staffTable.list().filter((staff) => staff.mfa === 'reset_pending');
       const degraded = servicesTable.list().filter((service) => service.state !== 'operational');
-      const tickets = ticketsTable.list().filter((ticket) => ticket.owner === 'platform' && ticket.status !== 'resolved');
+      const tickets = ticketsTable.list().filter((ticket) => ticket.owner === 'platform' && isTicketOpen(ticket));
 
       const attention: AttentionItem[] = [
         ...expired.map<AttentionItem>((item) => ({ id: `exp-${item.id}`, title: item.shortName, status: 'decision', tone: 'warning', area: 'pilot', target: { kind: 'pilot', institutionId: item.id } })),
@@ -91,7 +91,7 @@ export const getDashboard = (): Promise<DashboardSummary> =>
       return {
         institutions: { total: institutions.length, active: institutions.filter((item) => item.lifecycle === 'active').length },
         pilots: { active: pilots.length, endingSoon: endingSoon.length },
-        support: { open: tickets.length, escalated: tickets.filter((ticket) => ticket.status === 'escalated').length },
+        support: { open: tickets.length, urgent: tickets.filter(isUrgentTicket).length },
         health: { degraded: degraded.length },
         attention,
         attentionCounts: {
@@ -107,7 +107,7 @@ export const getDashboard = (): Promise<DashboardSummary> =>
       empty: () => ({
         institutions: { total: 0, active: 0 },
         pilots: { active: 0, endingSoon: 0 },
-        support: { open: 0, escalated: 0 },
+        support: { open: 0, urgent: 0 },
         health: { degraded: 0 },
         attention: [],
         attentionCounts: { endingSoon: 0, decisions: 0, suspended: 0, security: 0, health: 0 },

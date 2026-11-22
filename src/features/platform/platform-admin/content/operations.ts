@@ -29,12 +29,6 @@ export const INCIDENT_STATE_OPTIONS: readonly IncidentState[] = ['investigating'
 export const AUDIT_TEXT = {
   title: 'Platform audit',
   description: 'Cross-tenant platform administration and support governance history.',
-  search: 'Search actor, action or target',
-  category: 'Action',
-  institution: 'Tenant',
-  period: 'Date',
-  all: 'All',
-  periods: { all: 'Any time', today: 'Today', week: 'Last 7 days', month: 'Last 30 days' },
   note: 'Platform audit covers platform-level governance. Shared tenant events are summarized; immutable private thesis content is not shown.',
   emptyTitle: 'No audit events',
   emptyText: 'Platform governance actions will be recorded here.',

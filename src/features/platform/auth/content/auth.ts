@@ -168,7 +168,7 @@ export const AUTH_TEXT = {
     appTitle: 'Authenticator app',
     appSteps: ['Open your authenticator app.', 'Scan the code.', 'Enter the 6-digit code.', 'Keep your recovery codes stored offline.'],
     manualKeyLabel: 'Setup key',
-    manualKey: 'GF7Q 4KLM 2XTR 9PWA',
+    manualKey: 'GL7Q 4KLM 2XTR 9PWA',
     copyKey: 'Copy key',
     copied: 'Setup key copied',
     codeLabel: 'Verification code',

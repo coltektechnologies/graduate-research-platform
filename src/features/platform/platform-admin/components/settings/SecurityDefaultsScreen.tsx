@@ -1,5 +1,6 @@
 import { useState, type ReactNode } from 'react';
-import { Button, Card, CardHeader, ConfirmDialog, PageHeader, Panel, QueryView, Select, SkeletonCards, StatusBadge } from '@/shared/components/ui';
+import { Button, Card, CardHeader, ConfirmDialog, ConflictDialog, PageHeader, Panel, QueryView, Select, SkeletonCards, StatusBadge } from '@/shared/components/ui';
+import { useConflict } from '@/shared/hooks/useConflict';
 import { useMutation } from '@/shared/hooks/useMutation';
 import { useCurrentUser } from '@/shared/hooks/useSession';
 import { useToast } from '@/shared/hooks/useToast';
@@ -8,9 +9,8 @@ import { cn } from '@/shared/utils/cn';
 import { saveSettings } from '@/features/platform/platform-admin/api/operationsApi';
 import { DEFAULT_OPTIONS, DEFAULTS_TEXT, SETTINGS_TEXT } from '@/features/platform/platform-admin/content/operations';
 import { useSettings } from '@/features/platform/platform-admin/hooks';
+import { COMMON_TEXT } from '@/features/platform/platform-admin/content/common';
 import type { LinksProps } from '@/features/platform/platform-admin/types';
-import { ConflictDialog } from '../common/ConflictDialog';
-import { useConflict } from '../common/useConflict';
 import { useSensitiveAction } from '../common/useSensitiveAction';
 
 const TEXT = DEFAULTS_TEXT;
@@ -112,7 +112,7 @@ function DefaultsForm({ settings }: { settings: PlatformSettings }) {
                   { value: 'keep_sessions', label: V.keepSessions },
                 ]}
                 value={draft.security.suspensionBehaviour}
-                onChange={(e) => setSecurity({ suspensionBehaviour: e.target.value as PlatformSettings['security']['suspensionBehaviour'] })}
+                onChange={(e) => setSecurity({ suspensionBehaviour: e.target.value })}
               />
             </SettingRow>
           </dl>
@@ -144,7 +144,7 @@ function DefaultsForm({ settings }: { settings: PlatformSettings }) {
                   { value: 'extend_in_place', label: V.extendInPlace },
                 ]}
                 value={draft.supportElevation.extension}
-                onChange={(e) => setElevation({ extension: e.target.value as PlatformSettings['supportElevation']['extension'] })}
+                onChange={(e) => setElevation({ extension: e.target.value })}
               />
             </SettingRow>
             <SettingRow label={TEXT.fields.attribution} locked>
@@ -180,7 +180,7 @@ function DefaultsForm({ settings }: { settings: PlatformSettings }) {
         confirmLabel={TEXT.confirmAction}
       />
       {sensitive.dialog}
-      <ConflictDialog conflict={conflict} onReview={clear} onRetry={() => void submit(settings.version)} retrying={save.pending} />
+      <ConflictDialog text={COMMON_TEXT.conflict} conflict={conflict} onReview={clear} onRetry={() => void submit(settings.version)} retrying={save.pending} />
     </>
   );
 }

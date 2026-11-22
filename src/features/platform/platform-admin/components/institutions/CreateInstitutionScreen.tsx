@@ -110,7 +110,7 @@ export function CreateInstitutionScreen({ links }: LinksProps) {
               { value: 'active', label: TEXT.lifecycleOptions.active },
             ]}
             value={values.lifecycle}
-            onChange={(e) => set('lifecycle', e.target.value as CreateInstitutionInput['lifecycle'])}
+            onChange={(e) => set('lifecycle', e.target.value)}
           />
           {values.lifecycle === 'pilot' && (
             <>

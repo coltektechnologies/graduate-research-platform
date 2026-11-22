@@ -1,4 +1,4 @@
-import { dataChanges, isConflictError, MOCK_CONFIG, MOCK_NOW, mockMutation, settingsStore, type MockConflictError } from '@/mocks';
+import { dataChanges, MOCK_CONFIG, MOCK_NOW, mockMutation, settingsStore } from '@/mocks';
 
 /** When the signed-in admin last re-entered their password. */
 let lastReauthAt: number | null = null;
@@ -22,4 +22,3 @@ export const subscribeToPlatform = dataChanges.subscribe;
 /** The mock clock's "today", used for countdowns. */
 export const platformNow = (): Date => MOCK_NOW;
 
-export { isConflictError, type MockConflictError };

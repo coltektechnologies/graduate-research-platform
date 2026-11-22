@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Button, Card, ConfirmDialog, PageHeader, Panel, QueryView, Select, StatusBadge } from '@/shared/components/ui';
+import { Button, Card, ConfirmDialog, ConflictDialog, PageHeader, Panel, QueryView, Select, SkeletonDetail, StatusBadge } from '@/shared/components/ui';
+import { useConflict } from '@/shared/hooks/useConflict';
 import { useMutation } from '@/shared/hooks/useMutation';
 import { useCurrentUser } from '@/shared/hooks/useSession';
 import { useToast } from '@/shared/hooks/useToast';
@@ -9,10 +10,8 @@ import { formatDateTime, joinMeta } from '@/shared/utils/format';
 import { resetStaffMfa } from '@/features/platform/platform-admin/api/staffApi';
 import { MFA_LABELS, MFA_RESET_TEXT, PLATFORM_ROLE_LABELS, STAFF_DETAIL_TEXT, STAFF_TEXT } from '@/features/platform/platform-admin/content/staff';
 import { useStaffMember } from '@/features/platform/platform-admin/hooks';
+import { COMMON_TEXT } from '@/features/platform/platform-admin/content/common';
 import type { LinksProps } from '@/features/platform/platform-admin/types';
-import { ConflictDialog } from '../common/ConflictDialog';
-import { DetailSkeleton } from '../common/DetailSkeleton';
-import { useConflict } from '../common/useConflict';
 import { useSensitiveAction } from '../common/useSensitiveAction';
 
 const TEXT = MFA_RESET_TEXT;
@@ -101,7 +100,7 @@ function ResetForm({ member, links }: { member: PlatformStaff } & LinksProps) {
         confirmVariant="danger"
       />
       {sensitive.dialog}
-      <ConflictDialog conflict={conflict} onReview={clear} onRetry={() => void submit(member.version)} retrying={reset.pending} />
+      <ConflictDialog text={COMMON_TEXT.conflict} conflict={conflict} onReview={clear} onRetry={() => void submit(member.version)} retrying={reset.pending} />
     </>
   );
 }
@@ -112,7 +111,7 @@ export function StaffMfaScreen({ staffId, links }: StaffMfaScreenProps) {
   const staff = useStaffMember(staffId);
 
   return (
-    <QueryView query={staff} loading={<DetailSkeleton />}>
+    <QueryView query={staff} loading={<SkeletonDetail />}>
       {(member) => (
         <div className="flex flex-col gap-5">
           <PageHeader

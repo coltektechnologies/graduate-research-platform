@@ -1,11 +1,10 @@
-import { EmptyState, ListRow, PageHeader, Panel, QueryView, StatusBadge } from '@/shared/components/ui';
+import { EmptyState, ListRow, PageHeader, Panel, QueryView, SkeletonDetail, StatusBadge } from '@/shared/components/ui';
 import { formatDate, joinMeta } from '@/shared/utils/format';
 import { staggerStyle } from '@/shared/utils/stagger';
 import { COMMON_TEXT } from '@/features/platform/platform-admin/content/common';
 import { HISTORY_TEXT } from '@/features/platform/platform-admin/content/institutions';
 import { useInstitution } from '@/features/platform/platform-admin/hooks';
 import type { LinksProps } from '@/features/platform/platform-admin/types';
-import { DetailSkeleton } from '../common/DetailSkeleton';
 
 const TEXT = HISTORY_TEXT;
 
@@ -18,7 +17,7 @@ export function LifecycleHistoryScreen({ institutionId, links }: LifecycleHistor
   const institution = useInstitution(institutionId);
 
   return (
-    <QueryView query={institution} loading={<DetailSkeleton />}>
+    <QueryView query={institution} loading={<SkeletonDetail />}>
       {(item) => (
         <div className="flex flex-col gap-5">
           <PageHeader

@@ -1,6 +1,7 @@
 import { useState } from 'react';
-import { Button, Card, CardHeader, ConfirmDialog, PageHeader, Panel, QueryView, Textarea } from '@/shared/components/ui';
+import { Button, Card, CardHeader, ConfirmDialog, ConflictDialog, PageHeader, Panel, QueryView, SkeletonDetail, Textarea } from '@/shared/components/ui';
 import { APP_CONFIG } from '@/shared/config/app';
+import { useConflict } from '@/shared/hooks/useConflict';
 import { useMutation } from '@/shared/hooks/useMutation';
 import { useCurrentUser } from '@/shared/hooks/useSession';
 import { useToast } from '@/shared/hooks/useToast';
@@ -9,11 +10,9 @@ import { formatDate, joinMeta } from '@/shared/utils/format';
 import { reactivateStaff, suspendStaff } from '@/features/platform/platform-admin/api/staffApi';
 import { PLATFORM_ROLE_LABELS, STAFF_DETAIL_TEXT, STAFF_SUSPENSION_TEXT, STAFF_TEXT } from '@/features/platform/platform-admin/content/staff';
 import { useStaffMember } from '@/features/platform/platform-admin/hooks';
+import { COMMON_TEXT } from '@/features/platform/platform-admin/content/common';
 import type { LinksProps } from '@/features/platform/platform-admin/types';
 import { StaffStateBadge } from '../common/badges';
-import { ConflictDialog } from '../common/ConflictDialog';
-import { DetailSkeleton } from '../common/DetailSkeleton';
-import { useConflict } from '../common/useConflict';
 import { useSensitiveAction } from '../common/useSensitiveAction';
 
 const TEXT = STAFF_SUSPENSION_TEXT;
@@ -103,7 +102,7 @@ function SuspensionForm({ member }: { member: PlatformStaff }) {
         confirmVariant={suspended ? 'primary' : 'danger'}
       />
       {sensitive.dialog}
-      <ConflictDialog conflict={conflict} onReview={clear} onRetry={() => void apply(member.version)} retrying={pending} />
+      <ConflictDialog text={COMMON_TEXT.conflict} conflict={conflict} onReview={clear} onRetry={() => void apply(member.version)} retrying={pending} />
     </>
   );
 }
@@ -114,7 +113,7 @@ export function StaffSuspensionScreen({ staffId, links }: StaffSuspensionScreenP
   const staff = useStaffMember(staffId);
 
   return (
-    <QueryView query={staff} loading={<DetailSkeleton />}>
+    <QueryView query={staff} loading={<SkeletonDetail />}>
       {(member) => (
         <div className="flex flex-col gap-5">
           <PageHeader

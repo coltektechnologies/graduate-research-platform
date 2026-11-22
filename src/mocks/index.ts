@@ -16,6 +16,15 @@ export { institutionsTable } from './platform/institutions';
 export { staffTable } from './platform/staff';
 export { accessRequestsTable, ticketsTable } from './platform/support';
 export {
+  academicYearsTable,
+  departmentsTable,
+  membershipsTable,
+  policyStore,
+  programmesTable,
+  schoolsTable,
+  TENANT_ROLES,
+} from './platform/tenant';
+export {
   getPreviewState,
   isConflictError,
   MockConflictError,

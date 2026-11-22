@@ -1,5 +1,5 @@
 import type { BadgeTone } from '@/shared/components/ui';
-import type { AuditCategory, IncidentState, ServiceState } from '@/shared/types/platform';
+import type { AccessRequestStatus, AuditCategory, HealthSignal, InstitutionLifecycle, IncidentState, ServiceState, TicketArea, TicketCategory, TicketPriority, TicketStatus } from '@/shared/types/platform';
 
 export const SERVICE_STATE_LABELS: Record<ServiceState, string> = {
   operational: 'Operational',
@@ -14,6 +14,65 @@ export const INCIDENT_STATE_LABELS: Record<IncidentState, string> = {
   mitigating: 'Mitigation in progress',
   monitoring: 'Monitoring',
   resolved: 'Resolved',
+};
+
+export const TICKET_STATUS_LABELS: Record<TicketStatus, string> = {
+  new: 'New',
+  assigned: 'Assigned',
+  in_progress: 'In progress',
+  awaiting_institution: 'Awaiting institution',
+  awaiting_access: 'Awaiting support access',
+  resolved: 'Resolved',
+  closed: 'Closed',
+};
+
+export const TICKET_PRIORITY_LABELS: Record<TicketPriority, string> = {
+  low: 'Low',
+  normal: 'Normal',
+  high: 'High',
+  critical: 'Critical',
+};
+
+export const TICKET_AREA_LABELS: Record<TicketArea, string> = {
+  account: 'Account',
+  permissions: 'Permissions',
+  academic_workflows: 'Academic workflows',
+  defense: 'Defense',
+  repository: 'Repository',
+  notifications: 'Notifications',
+  integrations: 'Integrations',
+  performance: 'Performance',
+  other: 'Other',
+};
+
+export const TICKET_CATEGORY_LABELS: Record<TicketCategory, string> = {
+  technical: 'Technical Gale issue',
+  academic: 'Academic / process',
+  official_record: 'Official record',
+  account: 'Account / access',
+};
+
+export const ACCESS_STATUS_LABELS: Record<AccessRequestStatus, string> = {
+  pending: 'Pending tenant approval',
+  active: 'Active',
+  rejected: 'Rejected',
+  expired: 'Expired',
+  revoked: 'Revoked',
+  ended: 'Ended early',
+};
+
+export const LIFECYCLE_LABELS: Record<InstitutionLifecycle, string> = {
+  onboarding: 'Onboarding',
+  pilot: 'Pilot',
+  active: 'Active',
+  suspended: 'Suspended',
+  closed: 'Closed',
+};
+
+export const HEALTH_SIGNAL_LABELS: Record<HealthSignal, string> = {
+  healthy: 'Healthy',
+  attention: 'Needs attention',
+  degraded: 'Degraded',
 };
 
 export const AUDIT_CATEGORY_LABELS: Record<AuditCategory, string> = {
@@ -67,5 +126,24 @@ export const PLATFORM_VIEW_TEXT = {
       reason: 'Reason',
       result: 'Result',
     },
+  },
+  auditList: {
+    search: 'Search actor, action or target',
+    action: 'Action',
+    allActions: 'All actions',
+    actor: 'Actor',
+    allActors: 'All actors',
+    tenant: 'Tenant',
+    allTenants: 'All tenants',
+    date: 'Date',
+    dates: { all: 'Any time', today: 'Today', week: 'Last 7 days', month: 'Last 30 days', custom: 'Custom range' },
+    from: 'From',
+    to: 'To',
+    yesterday: 'Yesterday',
+  },
+  session: {
+    remaining: 'Time remaining',
+    ended: 'Session ended',
+    clock: (minutes: number, seconds: number) => `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`,
   },
 } as const;

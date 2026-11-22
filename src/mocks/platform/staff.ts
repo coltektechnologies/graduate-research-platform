@@ -32,9 +32,9 @@ const SEED: PlatformStaff[] = [
     lastActiveAt: '2026-11-10T08:52:00Z',
     suspension: null,
     activity: [
-      { id: 'act_ma_1', at: '2026-11-10T08:22:00Z', text: 'Updated ticket GF-SUP-0218' },
+      { id: 'act_ma_1', at: '2026-11-10T08:22:00Z', text: 'Updated ticket GL-SUP-0218' },
       { id: 'act_ma_2', at: '2026-11-10T08:13:00Z', text: 'Requested support access SAR-2026-0046' },
-      { id: 'act_ma_3', at: '2026-11-09T15:40:00Z', text: 'Closed technical ticket GF-SUP-0184' },
+      { id: 'act_ma_3', at: '2026-11-09T15:40:00Z', text: 'Closed technical ticket GL-SUP-0184' },
     ],
     version: 4,
   },
@@ -52,7 +52,7 @@ const SEED: PlatformStaff[] = [
     activity: [
       { id: 'act_km_1', at: '2026-11-10T10:16:00Z', text: 'Activated scoped session SAR-2026-0044' },
       { id: 'act_km_2', at: '2026-11-10T09:02:00Z', text: 'Requested support access SAR-2026-0048' },
-      { id: 'act_km_3', at: '2026-11-10T08:40:00Z', text: 'Took ownership of GF-SUP-0202' },
+      { id: 'act_km_3', at: '2026-11-10T08:40:00Z', text: 'Took ownership of GL-SUP-0202' },
     ],
     version: 3,
   },

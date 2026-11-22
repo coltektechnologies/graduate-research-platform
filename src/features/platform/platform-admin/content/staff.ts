@@ -21,7 +21,7 @@ export const ROLE_IMPACT: Record<PlatformRole, string> = {
 
 export const STAFF_STATE_LABELS: Record<StaffState, string> = { active: 'Active', invited: 'Invited', suspended: 'Suspended' };
 
-export const MFA_LABELS: Record<MfaState, string> = { enabled: 'MFA enabled', not_enrolled: 'MFA not enrolled', reset_pending: 'MFA reset pending' };
+export const MFA_LABELS: Record<MfaState, string> = { enabled: 'MFA enabled', not_enrolled: 'MFA not enrolled', reset_pending: 'MFA reset required' };
 
 export const STAFF_TEXT = {
   title: 'Platform staff',
@@ -31,6 +31,9 @@ export const STAFF_TEXT = {
   roleFilter: 'Role',
   stateFilter: 'Status',
   mfaFilter: 'MFA',
+  allRoles: 'All roles',
+  allStates: 'All statuses',
+  allMfa: 'All MFA states',
   all: 'All',
   note: 'Platform roles are separately permissioned. Platform Support and Operations Viewer do not inherit Platform Admin capabilities.',
   emptyTitle: 'No platform staff',
@@ -40,11 +43,21 @@ export const STAFF_TEXT = {
 
 export const INVITE_TEXT = {
   title: 'Invite platform staff',
-  description: 'Create a COLTEK work account with one least-privilege platform role.',
+  description: 'Create a COLTEK work account using the minimum platform role required.',
+  badge: 'No public registration',
   name: 'Full name',
-  email: 'COLTEK work email',
+  email: 'Work email',
   emailHint: 'Only coltektechnologies.io addresses can hold platform roles.',
   role: 'Platform role',
+  expiry: 'Invitation expiry',
+  expiryOptions: [24, 48, 168],
+  defaultExpiry: 48,
+  expiryLabel: (hours: number) => (hours % 24 === 0 && hours > 48 ? `${hours / 24} days` : `${hours} hours`),
+  mfa: 'MFA requirement',
+  mfaValue: 'Required',
+  welcome: 'Welcome note',
+  welcomePlaceholder: 'Optional note shown in the invitation',
+  leastPrivilege: 'Least privilege',
   note: 'The invited person sets a password and enrols in multi-factor authentication before any platform access activates.',
   submit: 'Send invitation',
   confirmTitle: 'Invite this platform operator?',

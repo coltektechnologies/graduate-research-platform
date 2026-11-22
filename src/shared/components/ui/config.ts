@@ -1,5 +1,11 @@
 /** Default wording used by shared components. Pass props to override per screen. */
 export const UI_TEXT = {
+  select: {
+    placeholder: 'Select an option',
+    search: 'Search options',
+    noMatches: 'No matching options',
+    close: 'Close',
+  },
   loading: 'Loading…',
   cancel: 'Cancel',
   confirm: 'Confirm',
@@ -20,4 +26,12 @@ export const UI_TEXT = {
   view: 'View',
   passwordStrength: 'Password strength',
   strength: ['Too weak', 'Weak', 'Fair', 'Good', 'Strong'],
+  conflict: {
+    title: 'Record changed',
+    description: 'Someone else saved a newer version while you were working. Your unsaved values are preserved; review the latest record before retrying.',
+    loaded: (version: number) => `Loaded version: ${version}`,
+    latest: (version: number) => `Latest version: ${version}`,
+    review: 'Review latest',
+    retry: 'Reapply & retry',
+  },
 } as const;

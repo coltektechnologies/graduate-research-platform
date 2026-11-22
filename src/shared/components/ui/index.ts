@@ -3,12 +3,14 @@
  * Every component uses the tokens in shared/styles/global.css.
  * Variant and size options live in ./variants.ts.
  */
+export { Accordion, type AccordionItem, type AccordionProps } from './Accordion';
 export { Avatar, type AvatarProps } from './Avatar';
 export { Button, type ButtonProps } from './Button';
 export { Card, CardHeader, type CardHeaderProps, type CardProps } from './Card';
 export { ChoiceCard, type ChoiceCardProps } from './ChoiceCard';
 export { UI_TEXT } from './config';
 export { ConfirmDialog, type ConfirmDialogProps } from './ConfirmDialog';
+export { ConflictDialog, type ConflictDialogProps, type ConflictDialogText } from './ConflictDialog';
 export { DescriptionList, type DescriptionItem, type DescriptionListProps } from './DescriptionList';
 export { Dialog, type DialogProps } from './Dialog';
 export {
@@ -33,9 +35,9 @@ export { PasswordStrengthMeter, type PasswordStrengthMeterProps } from './Passwo
 export { PersonRow, type PersonRowProps } from './PersonRow';
 export { QueryView, type QueryViewProps } from './QueryView';
 export { SegmentedControl, type SegmentedControlProps, type SegmentOption } from './SegmentedControl';
-export { Select, type SelectOption, type SelectProps } from './Select';
+export { Select, type SelectChangeEvent, type SelectOption, type SelectProps } from './Select';
 export { SidebarNavItem, type SidebarNavItemProps } from './SidebarNavItem';
-export { Skeleton, SkeletonCards, SkeletonList, type SkeletonListProps, type SkeletonProps } from './Skeleton';
+export { Skeleton, SkeletonCards, SkeletonDetail, SkeletonList, type SkeletonListProps, type SkeletonProps } from './Skeleton';
 export {
   EmptyState,
   ErrorState,

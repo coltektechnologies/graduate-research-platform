@@ -1,6 +1,10 @@
 import { useState } from 'react';
-import { isConflictError } from '@/features/platform/platform-admin/api/security';
-import type { ConflictState } from './ConflictDialog';
+import { isVersionConflict } from '@/shared/utils/conflict';
+
+export interface ConflictState {
+  loaded: number;
+  latest: number;
+}
 
 /** Tracks a save that failed because the record changed elsewhere. */
 export function useConflict() {
@@ -8,7 +12,7 @@ export function useConflict() {
 
   /** Returns true when the error was a conflict and the dialog should show. */
   const capture = (error: unknown): boolean => {
-    if (!isConflictError(error)) return false;
+    if (!isVersionConflict(error)) return false;
     setConflict({ loaded: error.loadedVersion, latest: error.latestVersion });
     return true;
   };

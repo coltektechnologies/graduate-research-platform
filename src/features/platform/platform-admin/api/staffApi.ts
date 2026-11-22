@@ -6,6 +6,8 @@ export interface InviteStaffInput {
   name: string;
   email: string;
   role: PlatformRole;
+  expiryHours: number;
+  welcomeNote: string;
 }
 
 export const listStaff = (): Promise<PlatformStaff[]> =>
@@ -53,10 +55,13 @@ export const inviteStaff = (user: SessionUser, input: InviteStaffInput): Promise
       createdBy: user.name,
       lastActiveAt: null,
       suspension: null,
-      activity: [{ id: createId('act'), at: nowIso(), text: `Invited by ${user.name}` }],
+      activity: [
+        { id: createId('act'), at: nowIso(), text: `Invited by ${user.name} · invitation valid for ${input.expiryHours} hours` },
+        ...(input.welcomeNote.trim() ? [{ id: createId('act'), at: nowIso(), text: `Welcome note: ${input.welcomeNote.trim()}` }] : []),
+      ],
       version: 1,
     });
-    auditSecurity(user, staff, 'Platform staff invited', `Role: ${roleLabel(staff.role)}`);
+    auditSecurity(user, staff, 'Platform staff invited', `Role: ${roleLabel(staff.role)} · expires in ${input.expiryHours} hours`);
     return staff;
   });
 

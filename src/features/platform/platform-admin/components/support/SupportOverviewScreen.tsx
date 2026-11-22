@@ -1,7 +1,8 @@
 import { Link } from 'react-router-dom';
-import { Icon } from '@/shared/components/icons';
+import { TicketPriorityBadge } from '@/shared/components/platform';
 import { buttonClasses, EmptyState, ListRow, MetricCard, PageHeader, Panel, QueryView, SkeletonCards, SkeletonList, StatusBadge } from '@/shared/components/ui';
 import { formatTime } from '@/shared/utils/format';
+import { isUrgentTicket } from '@/shared/utils/platform';
 import { staggerStyle } from '@/shared/utils/stagger';
 import { COMMON_TEXT } from '@/features/platform/platform-admin/content/common';
 import { SUPPORT_TEXT } from '@/features/platform/platform-admin/content/support';
@@ -73,7 +74,7 @@ export function SupportOverviewScreen({ links }: LinksProps) {
                         badges={
                           <>
                             <TicketStatusBadge status={ticket.status} />
-                            {ticket.priority === 'high' && <Icon name="zap" size="sm" className="text-warning" label={TEXT.highPriority} />}
+                            {isUrgentTicket(ticket) && <TicketPriorityBadge priority={ticket.priority} />}
                           </>
                         }
                         action={

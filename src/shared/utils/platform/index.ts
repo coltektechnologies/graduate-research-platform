@@ -29,3 +29,4 @@ export const daysBetween = (from: Date, to: string): number => Math.ceil((new Da
 /** Minutes until a future time, never below zero. */
 export const minutesBetween = (from: Date, to: string): number =>
   Math.max(0, Math.round((new Date(to).getTime() - from.getTime()) / 60_000));
+export { compareTickets, isTicketOpen, isUrgentTicket } from './tickets';

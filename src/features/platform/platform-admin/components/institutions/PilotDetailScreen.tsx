@@ -1,12 +1,11 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Button, buttonClasses, Card, CardHeader, EmptyState, PageHeader, Panel, QueryView, StatusBadge, Timeline } from '@/shared/components/ui';
+import { Button, buttonClasses, Card, CardHeader, EmptyState, PageHeader, Panel, QueryView, SkeletonDetail, StatusBadge, Timeline } from '@/shared/components/ui';
 import { formatDate, formatDateRange } from '@/shared/utils/format';
 import { COMMON_TEXT, PILOT_TIMING_LABELS } from '@/features/platform/platform-admin/content/common';
 import { PILOT_TEXT } from '@/features/platform/platform-admin/content/institutions';
 import { useInstitution } from '@/features/platform/platform-admin/hooks';
 import type { LinksProps } from '@/features/platform/platform-admin/types';
-import { DetailSkeleton } from '../common/DetailSkeleton';
 import { PilotExpiredDialog } from './PilotExpiredDialog';
 
 const TEXT = PILOT_TEXT;
@@ -21,7 +20,7 @@ export function PilotDetailScreen({ institutionId, links }: PilotDetailScreenPro
   const [deciding, setDeciding] = useState(false);
 
   return (
-    <QueryView query={institution} loading={<DetailSkeleton />}>
+    <QueryView query={institution} loading={<SkeletonDetail />}>
       {(item) => {
         const pilot = item.pilot;
         const breadcrumbs = [

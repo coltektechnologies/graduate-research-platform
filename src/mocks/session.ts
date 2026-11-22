@@ -2,9 +2,10 @@ import { roleLabel } from '@/shared/config/roles';
 import type { RoleKey, SessionUser } from '@/shared/types/platform';
 import { MOCK_CONFIG } from './config';
 import { createEmitter } from './db/emitter';
+import { TEST_ACCOUNT_EMAILS } from './testAccounts';
 
-/** One sample account per role. Sign in with any of these emails. */
-export const MOCK_ACCOUNTS: SessionUser[] = [
+/** One sample account per role. */
+const SAMPLE_ACCOUNTS: SessionUser[] = [
   {
     id: 'usr_platform_admin',
     name: 'Kojo Owusu',
@@ -105,6 +106,15 @@ export const MOCK_ACCOUNTS: SessionUser[] = [
     mfaEnabled: false,
   },
 ];
+
+/**
+ * Sample accounts used for sign-in. Roles listed in VITE_TEST_ACCOUNTS use the
+ * tester's real email address instead of the sample one.
+ */
+export const MOCK_ACCOUNTS: SessionUser[] = SAMPLE_ACCOUNTS.map((account) => {
+  const email = TEST_ACCOUNT_EMAILS[account.role];
+  return email ? { ...account, email } : account;
+});
 
 /** Account used the first time the app opens. */
 const DEFAULT_ROLE: RoleKey = 'STUDENT';

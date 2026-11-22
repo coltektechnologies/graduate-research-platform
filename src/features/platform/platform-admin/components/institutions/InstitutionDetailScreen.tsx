@@ -1,12 +1,11 @@
 import { Link } from 'react-router-dom';
-import { buttonClasses, Card, CardHeader, PageHeader, Panel, QueryView, StatusBadge } from '@/shared/components/ui';
+import { buttonClasses, Card, CardHeader, PageHeader, Panel, QueryView, SkeletonDetail, StatusBadge } from '@/shared/components/ui';
 import { formatDate, formatDateRange, formatNumber } from '@/shared/utils/format';
 import { COMMON_TEXT } from '@/features/platform/platform-admin/content/common';
 import { DETAIL_TEXT } from '@/features/platform/platform-admin/content/institutions';
 import { useInstitution } from '@/features/platform/platform-admin/hooks';
 import type { InstitutionView, LinksProps } from '@/features/platform/platform-admin/types';
 import { LifecycleBadge, ReadinessBadge } from '../common/badges';
-import { DetailSkeleton } from '../common/DetailSkeleton';
 
 const TEXT = DETAIL_TEXT;
 const ADMIN_TONES = { invited: 'warning', active: 'success', expired: 'danger' } as const;
@@ -81,7 +80,7 @@ export function InstitutionDetailScreen({ institutionId, links }: InstitutionDet
   const institution = useInstitution(institutionId);
 
   return (
-    <QueryView query={institution} loading={<DetailSkeleton />}>
+    <QueryView query={institution} loading={<SkeletonDetail />}>
       {(item) => (
         <div className="flex flex-col gap-5">
           <PageHeader

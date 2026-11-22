@@ -217,6 +217,10 @@
   --animate-shimmer: shimmer 1.4s ease-in-out infinite;
   --animate-shake: shake 360ms var(--ease-standard);
   --animate-check: check 360ms var(--ease-standard) both;
+  --animate-drop-in: drop-in 180ms var(--ease-standard);
+  --animate-drop-out: drop-out 120ms var(--ease-standard) forwards;
+  --animate-sheet-up: sheet-up 260ms var(--ease-standard);
+  --animate-sheet-down: sheet-down 180ms var(--ease-standard) forwards;
 
   /* Stagger step between list items */
   --stagger-step: 45ms;
@@ -300,6 +304,26 @@
 @keyframes pop-in {
   from { opacity: 0; transform: translateY(4px) scale(0.98); }
   to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes drop-in {
+  from { opacity: 0; transform: translateY(var(--drop-offset, -6px)) scale(0.98); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes drop-out {
+  from { opacity: 1; transform: translateY(0) scale(1); }
+  to { opacity: 0; transform: translateY(var(--drop-offset, -6px)) scale(0.98); }
+}
+
+@keyframes sheet-up {
+  from { transform: translateY(100%); }
+  to { transform: translateY(0); }
+}
+
+@keyframes sheet-down {
+  from { transform: translateY(0); }
+  to { transform: translateY(100%); }
 }
 
 @keyframes slide-in {
@@ -496,7 +520,7 @@
   body {
     min-height: 100dvh;
     background-color: var(--color-app);
-    color: var(--color-fg);
+    color: var(--color-fg-body);
     font-family: var(--font-sans);
     font-size: var(--text-body);
     line-height: var(--text-body--line-height);

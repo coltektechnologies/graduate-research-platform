@@ -98,7 +98,7 @@ export function DashboardScreen({ links }: LinksProps) {
                 style={staggerStyle(2)}
                 label={TEXT.metrics.support}
                 value={summary.support.open}
-                badge={<StatusBadge size="sm">{TEXT.metrics.escalatedBadge(summary.support.escalated)}</StatusBadge>}
+                badge={<StatusBadge size="sm">{TEXT.metrics.urgentBadge(summary.support.urgent)}</StatusBadge>}
                 href={links.support}
               />
               <MetricCard

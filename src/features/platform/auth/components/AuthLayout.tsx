@@ -47,52 +47,36 @@ export function AuthLayout({ panel, contextLabel, children }: AuthLayoutProps) {
       />
       <span
         aria-hidden="true"
-        className="pointer-events-none absolute -bottom-40 -left-24 z-5 hidden size-64 animate-float rounded-full bg-brand-teal [animation-delay:1.5s] lg:block"
+        className="pointer-events-none absolute -bottom-52 -left-40 z-5 hidden size-64 animate-float rounded-full bg-brand-teal [animation-delay:1.5s] lg:block"
       />
 
-      <aside className="relative flex flex-col gap-6 bg-auth-panel px-6 py-8 text-on-dark sm:px-10 lg:min-h-dvh lg:justify-between lg:px-14 lg:py-12">
-        <div className="relative z-10 flex flex-col gap-6 lg:gap-10">
+      <aside className="relative flex flex-col gap-6 bg-auth-panel px-6 py-8 text-on-dark sm:px-10 lg:min-h-dvh lg:gap-0 lg:px-14 lg:py-12">
+        <div className="relative z-10">
           <AuthBrand />
+        </div>
+
+        {/* Heading, card and note sit together in the middle of the panel. */}
+        <div className="relative z-10 flex max-w-md flex-col gap-6 lg:my-auto lg:gap-8 lg:py-10">
           <div className="flex flex-col gap-3">
-            <p className="type-label text-brand-teal uppercase">
-              {panel.eyebrow}
-            </p>
+            <p className="type-label text-brand-teal uppercase">{panel.eyebrow}</p>
             {panel.title ? (
-              <h1 className="max-w-md type-page-title text-on-dark lg:type-display">
-                {panel.title}
-              </h1>
+              <h1 className="type-page-title text-on-dark lg:type-display">{panel.title}</h1>
             ) : (
               <Skeleton className="h-8 w-72 bg-on-dark/15" />
             )}
-            {panel.description && (
-              <p className="hidden max-w-md type-body text-on-dark/70 sm:block">
-                {panel.description}
-              </p>
-            )}
+            {panel.description && <p className="hidden type-body text-on-dark/70 sm:block">{panel.description}</p>}
           </div>
           {panel.card && (
-            <div className="hidden max-w-md flex-col gap-3 rounded-md border border-on-dark/10 bg-auth-panel-card p-5 lg:flex">
-              <p className="type-card-heading text-on-dark">
-                {panel.card.title}
-              </p>
-              {panel.card.text && (
-                <p className="text-caption text-on-dark/70">
-                  {panel.card.text}
-                </p>
-              )}
+            <div className="hidden animate-rise flex-col gap-4 rounded-md border border-on-dark/10 bg-auth-panel-card p-6 shadow-md lg:flex">
+              <p className="type-card-heading text-on-dark">{panel.card.title}</p>
+              {panel.card.text && <p className="type-body text-on-dark/70">{panel.card.text}</p>}
               {panel.card.items && (
-                <ul className="stagger flex flex-col gap-2">
+                <ul className="stagger flex flex-col gap-3">
                   {panel.card.items.map((item, index) => (
-                    <li
-                      key={item}
-                      style={staggerStyle(index + 2)}
-                      className="flex items-center gap-2 text-caption text-on-dark/85"
-                    >
-                      <Icon
-                        name="check"
-                        size="sm"
-                        className="text-brand-teal"
-                      />
+                    <li key={item} style={staggerStyle(index + 2)} className="flex items-center gap-2.5 type-body text-on-dark/85">
+                      <span className="inline-flex size-5 shrink-0 items-center justify-center rounded-full bg-brand-teal/15">
+                        <Icon name="check" size="xs" className="text-brand-teal" />
+                      </span>
                       {item}
                     </li>
                   ))}
@@ -100,19 +84,12 @@ export function AuthLayout({ panel, contextLabel, children }: AuthLayoutProps) {
               )}
             </div>
           )}
+          {panel.footnote && <p className="hidden type-caption text-on-dark/60 lg:block">{panel.footnote}</p>}
         </div>
-        <div className="relative z-10 hidden flex-col gap-2 pl-40 lg:flex">
-          {panel.footnote && (
-            <p className="max-w-md text-caption text-on-dark/60">
-              {panel.footnote}
-            </p>
-          )}
-          {panel.footerLinks && (
-            <p className="text-caption text-on-dark/60">
-              {panel.footerLinks.join(" · ")}
-            </p>
-          )}
-        </div>
+
+        {panel.footerLinks && (
+          <p className="relative z-10 hidden type-caption text-on-dark/60 lg:block">{panel.footerLinks.join(' · ')}</p>
+        )}
       </aside>
 
       <main className="relative z-10 flex flex-col items-center justify-center gap-4 px-4 py-10 sm:px-8">

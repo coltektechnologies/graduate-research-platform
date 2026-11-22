@@ -1,16 +1,16 @@
 import { useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
-import { Button, Card, CardHeader, Input, PageHeader, Panel, QueryView, Select, StatusBadge, Timeline } from '@/shared/components/ui';
+import { TICKET_CATEGORY_LABELS } from '@/shared/components/platform';
+import { Button, Card, CardHeader, Input, PageHeader, Panel, QueryView, Select, SkeletonDetail, StatusBadge, Timeline } from '@/shared/components/ui';
 import { useMutation } from '@/shared/hooks/useMutation';
 import { useCurrentUser } from '@/shared/hooks/useSession';
 import { useToast } from '@/shared/hooks/useToast';
 import { formatDateTime, formatTime } from '@/shared/utils/format';
 import { addInvestigationNote, assignTicket, listSupportOwners, type TicketView } from '@/features/platform/platform-admin/api/supportApi';
-import { SUPPORT_TEXT, TICKET_CATEGORY_LABELS, TICKET_TEXT } from '@/features/platform/platform-admin/content/support';
+import { SUPPORT_TEXT, TICKET_TEXT } from '@/features/platform/platform-admin/content/support';
 import { useTicket } from '@/features/platform/platform-admin/hooks';
 import type { LinksProps } from '@/features/platform/platform-admin/types';
 import { AccessStatusBadge, TicketStatusBadge } from '../common/badges';
-import { DetailSkeleton } from '../common/DetailSkeleton';
 
 const TEXT = TICKET_TEXT;
 
@@ -116,7 +116,7 @@ export function TicketDetailScreen({ ticketId, links }: TicketDetailScreenProps)
   const ticket = useTicket(ticketId);
 
   return (
-    <QueryView query={ticket} loading={<DetailSkeleton />}>
+    <QueryView query={ticket} loading={<SkeletonDetail />}>
       {(item) => (
         <div className="flex flex-col gap-5">
           <PageHeader

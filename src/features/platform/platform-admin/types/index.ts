@@ -33,7 +33,7 @@ export interface AttentionItem {
 export interface DashboardSummary {
   institutions: { total: number; active: number };
   pilots: { active: number; endingSoon: number };
-  support: { open: number; escalated: number };
+  support: { open: number; urgent: number };
   health: { degraded: number };
   attention: AttentionItem[];
   attentionCounts: { endingSoon: number; decisions: number; suspended: number; security: number; health: number };

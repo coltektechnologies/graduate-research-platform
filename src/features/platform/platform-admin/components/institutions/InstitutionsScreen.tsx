@@ -81,21 +81,21 @@ export function InstitutionsScreen({ links }: LinksProps) {
         <Select
           aria-label={TEXT.lifecycleFilter}
           size="md"
-          options={options(LIFECYCLE_LABELS).map((option) => (option.value === ALL ? { ...option, label: TEXT.lifecycleFilter } : option))}
+          options={options(LIFECYCLE_LABELS).map((option) => (option.value === ALL ? { ...option, label: TEXT.allLifecycles } : option))}
           value={filters.lifecycle}
           onChange={(event) => setFilters({ ...filters, lifecycle: event.target.value as Filters['lifecycle'] })}
         />
         <Select
           aria-label={TEXT.pilotFilter}
           size="md"
-          options={options(PILOT_TIMING_LABELS).map((option) => (option.value === ALL ? { ...option, label: TEXT.pilotFilter } : option))}
+          options={options(PILOT_TIMING_LABELS).map((option) => (option.value === ALL ? { ...option, label: TEXT.allPilotStates } : option))}
           value={filters.pilot}
           onChange={(event) => setFilters({ ...filters, pilot: event.target.value as Filters['pilot'] })}
         />
         <Select
           aria-label={TEXT.attentionFilter}
           size="md"
-          options={options(ATTENTION_LABELS).map((option) => (option.value === ALL ? { ...option, label: TEXT.attentionFilter } : option))}
+          options={options(ATTENTION_LABELS).map((option) => (option.value === ALL ? { ...option, label: TEXT.allAttention } : option))}
           value={filters.attention}
           onChange={(event) => setFilters({ ...filters, attention: event.target.value as Filters['attention'] })}
         />

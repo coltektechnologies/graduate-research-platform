@@ -13,3 +13,4 @@ export { SessionContext, useCurrentUser, useSession, type SessionContextValue } 
 export { useQuery, type ChangeSubscription, type QueryResult, type QueryStatus } from './useQuery';
 export { useMutation, type MutationResult } from './useMutation';
 export { useCountUp } from './useCountUp';
+export { useConflict, type ConflictState } from './useConflict';

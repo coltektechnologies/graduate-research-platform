@@ -1,13 +1,7 @@
-import type { InstitutionLifecycle, PilotTiming, ReadinessState } from '@/shared/types/platform';
+import type { PilotTiming, ReadinessState } from '@/shared/types/platform';
 import type { AttentionLevel } from '@/features/platform/platform-admin/types';
 
-export const LIFECYCLE_LABELS: Record<InstitutionLifecycle, string> = {
-  onboarding: 'Onboarding',
-  pilot: 'Pilot',
-  active: 'Active',
-  suspended: 'Suspended',
-  closed: 'Closed',
-};
+export { LIFECYCLE_LABELS } from '@/shared/components/platform';
 
 export const PILOT_TIMING_LABELS: Record<PilotTiming, string> = {
   upcoming: 'Upcoming',

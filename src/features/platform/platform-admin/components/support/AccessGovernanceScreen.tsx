@@ -1,11 +1,12 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
+import { ACCESS_STATUS_LABELS } from '@/shared/components/platform';
 import { Button, buttonClasses, DescriptionList, Dialog, EmptyState, ListRow, PageHeader, Panel, QueryView, SegmentedControl } from '@/shared/components/ui';
 import type { AccessRequestStatus } from '@/shared/types/platform';
 import { formatDateTime, formatTime } from '@/shared/utils/format';
 import { staggerStyle } from '@/shared/utils/stagger';
 import type { AccessRequestView } from '@/features/platform/platform-admin/api/supportApi';
-import { ACCESS_STATUS_LABELS, ACCESS_TEXT, SUPPORT_TEXT } from '@/features/platform/platform-admin/content/support';
+import { ACCESS_TEXT, SUPPORT_TEXT } from '@/features/platform/platform-admin/content/support';
 import { useAccessRequests } from '@/features/platform/platform-admin/hooks';
 import type { LinksProps } from '@/features/platform/platform-admin/types';
 import { AccessStatusBadge } from '../common/badges';

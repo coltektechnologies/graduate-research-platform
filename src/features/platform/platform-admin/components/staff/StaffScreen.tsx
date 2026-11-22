@@ -57,9 +57,9 @@ export function StaffScreen({ links }: LinksProps) {
       />
       <div className="grid grid-cols-1 gap-3 md:grid-cols-[minmax(0,2fr)_repeat(3,minmax(0,1fr))]">
         <Input aria-label={TEXT.search} placeholder={TEXT.search} leftIcon="search" size="md" value={filters.search} onChange={(e) => setFilters({ ...filters, search: e.target.value })} />
-        <Select aria-label={TEXT.roleFilter} size="md" options={options(TEXT.roleFilter, PLATFORM_ROLE_LABELS)} value={filters.role} onChange={(e) => setFilters({ ...filters, role: e.target.value as Filters['role'] })} />
-        <Select aria-label={TEXT.stateFilter} size="md" options={options(TEXT.stateFilter, STAFF_STATE_LABELS)} value={filters.state} onChange={(e) => setFilters({ ...filters, state: e.target.value as Filters['state'] })} />
-        <Select aria-label={TEXT.mfaFilter} size="md" options={options(TEXT.mfaFilter, MFA_LABELS)} value={filters.mfa} onChange={(e) => setFilters({ ...filters, mfa: e.target.value as Filters['mfa'] })} />
+        <Select aria-label={TEXT.roleFilter} size="md" options={options(TEXT.allRoles, PLATFORM_ROLE_LABELS)} value={filters.role} onChange={(e) => setFilters({ ...filters, role: e.target.value as Filters['role'] })} />
+        <Select aria-label={TEXT.stateFilter} size="md" options={options(TEXT.allStates, STAFF_STATE_LABELS)} value={filters.state} onChange={(e) => setFilters({ ...filters, state: e.target.value as Filters['state'] })} />
+        <Select aria-label={TEXT.mfaFilter} size="md" options={options(TEXT.allMfa, MFA_LABELS)} value={filters.mfa} onChange={(e) => setFilters({ ...filters, mfa: e.target.value as Filters['mfa'] })} />
       </div>
       <QueryView
         query={staff}

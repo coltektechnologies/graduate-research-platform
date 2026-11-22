@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import { IncidentDetail, INCIDENT_STATE_LABELS, ServiceStateBadge } from '@/shared/components/platform';
-import { Button, Dialog, PageHeader, Panel, QueryView, Select, Textarea } from '@/shared/components/ui';
+import { Button, Dialog, PageHeader, Panel, QueryView, Select, SkeletonDetail, Textarea } from '@/shared/components/ui';
 import { useMutation } from '@/shared/hooks/useMutation';
 import { useCurrentUser } from '@/shared/hooks/useSession';
 import { useToast } from '@/shared/hooks/useToast';
@@ -10,7 +10,6 @@ import { COMMON_TEXT } from '@/features/platform/platform-admin/content/common';
 import { INCIDENT_STATE_OPTIONS, INCIDENT_TEXT } from '@/features/platform/platform-admin/content/operations';
 import { useIncident } from '@/features/platform/platform-admin/hooks';
 import type { LinksProps } from '@/features/platform/platform-admin/types';
-import { DetailSkeleton } from '../common/DetailSkeleton';
 
 const TEXT = INCIDENT_TEXT;
 
@@ -61,7 +60,7 @@ function UpdateDialog({ incident, open, onClose }: { incident: Incident; open: b
           label={TEXT.state}
           options={INCIDENT_STATE_OPTIONS.map((value) => ({ value, label: INCIDENT_STATE_LABELS[value] }))}
           value={state}
-          onChange={(e) => setState(e.target.value as IncidentState)}
+          onChange={(e) => setState(e.target.value)}
         />
         <Textarea label={TEXT.update} placeholder={TEXT.updatePlaceholder} value={text} error={error} onChange={(e) => setText(e.target.value)} />
       </form>
@@ -75,7 +74,7 @@ export function IncidentScreen({ incidentId, links }: IncidentScreenProps) {
   const [updating, setUpdating] = useState(false);
 
   return (
-    <QueryView query={incident} loading={<DetailSkeleton />}>
+    <QueryView query={incident} loading={<SkeletonDetail />}>
       {({ incident: item, service }) => (
         <div className="flex flex-col gap-5">
           <PageHeader

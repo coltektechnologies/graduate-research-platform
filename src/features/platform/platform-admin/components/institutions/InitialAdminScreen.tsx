@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Button, Card, CardHeader, ConfirmDialog, Input, PageHeader, Panel, QueryView, StatusBadge, Textarea } from '@/shared/components/ui';
+import { Button, Card, CardHeader, ConfirmDialog, ConflictDialog, Input, PageHeader, Panel, QueryView, SkeletonDetail, StatusBadge, Textarea } from '@/shared/components/ui';
+import { useConflict } from '@/shared/hooks/useConflict';
 import { useMutation } from '@/shared/hooks/useMutation';
 import { useCurrentUser } from '@/shared/hooks/useSession';
 import { useToast } from '@/shared/hooks/useToast';
@@ -12,9 +13,6 @@ import { COMMON_TEXT } from '@/features/platform/platform-admin/content/common';
 import { ADMIN_TEXT } from '@/features/platform/platform-admin/content/institutions';
 import { useInstitution } from '@/features/platform/platform-admin/hooks';
 import type { InstitutionView, LinksProps, ReplaceAdminInput } from '@/features/platform/platform-admin/types';
-import { ConflictDialog } from '../common/ConflictDialog';
-import { DetailSkeleton } from '../common/DetailSkeleton';
-import { useConflict } from '../common/useConflict';
 
 const TEXT = ADMIN_TEXT;
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -132,6 +130,7 @@ function AdminForm({ institution, links }: { institution: InstitutionView } & Li
         pending={replace.pending}
       />
       <ConflictDialog
+        text={COMMON_TEXT.conflict}
         conflict={conflict}
         onReview={clear}
         onRetry={() => void submit(institution.version)}
@@ -146,7 +145,7 @@ export function InitialAdminScreen({ institutionId, links }: InitialAdminScreenP
   const institution = useInstitution(institutionId);
 
   return (
-    <QueryView query={institution} loading={<DetailSkeleton />}>
+    <QueryView query={institution} loading={<SkeletonDetail />}>
       {(item) => (
         <div className="flex flex-col gap-5">
           <PageHeader

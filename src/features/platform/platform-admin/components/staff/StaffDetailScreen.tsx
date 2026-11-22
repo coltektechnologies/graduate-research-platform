@@ -1,12 +1,11 @@
 import { Link } from 'react-router-dom';
-import { buttonClasses, Card, CardHeader, DescriptionList, PageHeader, Panel, QueryView, Timeline } from '@/shared/components/ui';
+import { buttonClasses, Card, CardHeader, DescriptionList, PageHeader, Panel, QueryView, SkeletonDetail, Timeline } from '@/shared/components/ui';
 import { useCurrentUser } from '@/shared/hooks/useSession';
 import { formatDate, formatDateTime, formatTime } from '@/shared/utils/format';
 import { MFA_LABELS, PLATFORM_ROLE_LABELS, STAFF_DETAIL_TEXT, STAFF_STATE_LABELS, STAFF_TEXT } from '@/features/platform/platform-admin/content/staff';
 import { useStaffMember } from '@/features/platform/platform-admin/hooks';
 import type { LinksProps } from '@/features/platform/platform-admin/types';
 import { StaffStateBadge } from '../common/badges';
-import { DetailSkeleton } from '../common/DetailSkeleton';
 
 const TEXT = STAFF_DETAIL_TEXT;
 
@@ -20,7 +19,7 @@ export function StaffDetailScreen({ staffId, links }: StaffDetailScreenProps) {
   const staff = useStaffMember(staffId);
 
   return (
-    <QueryView query={staff} loading={<DetailSkeleton />}>
+    <QueryView query={staff} loading={<SkeletonDetail />}>
       {(member) => {
         const self = member.email === user.email;
         return (

@@ -1,29 +1,3 @@
-import type { AccessRequestStatus, TicketCategory, TicketStatus } from '@/shared/types/platform';
-
-export const TICKET_STATUS_LABELS: Record<TicketStatus, string> = {
-  open: 'Open',
-  in_progress: 'In progress',
-  waiting: 'Waiting',
-  escalated: 'Escalated',
-  resolved: 'Resolved',
-};
-
-export const TICKET_CATEGORY_LABELS: Record<TicketCategory, string> = {
-  technical: 'Technical Gale issue',
-  academic: 'Academic / process',
-  official_record: 'Official record',
-  account: 'Account / access',
-};
-
-export const ACCESS_STATUS_LABELS: Record<AccessRequestStatus, string> = {
-  pending: 'Pending tenant approval',
-  active: 'Active',
-  rejected: 'Rejected',
-  expired: 'Expired',
-  revoked: 'Revoked',
-  ended: 'Ended early',
-};
-
 export const SUPPORT_TEXT = {
   title: 'Platform support',
   description: 'Cross-platform technical support operations without standing tenant data access.',

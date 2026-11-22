@@ -1,11 +1,10 @@
 import { Link } from 'react-router-dom';
-import { PageHeader, Panel, QueryView, StatusBadge, StepList, type BadgeTone, type StepItem } from '@/shared/components/ui';
+import { type BadgeTone, PageHeader, Panel, QueryView, SkeletonDetail, StatusBadge, type StepItem, StepList } from '@/shared/components/ui';
 import type { OnboardingStepId, ReadinessState } from '@/shared/types/platform';
 import { COMMON_TEXT, LIFECYCLE_LABELS } from '@/features/platform/platform-admin/content/common';
 import { ONBOARDING_TEXT } from '@/features/platform/platform-admin/content/institutions';
 import { useInstitution } from '@/features/platform/platform-admin/hooks';
 import type { InstitutionView, LinksProps } from '@/features/platform/platform-admin/types';
-import { DetailSkeleton } from '../common/DetailSkeleton';
 
 const TEXT = ONBOARDING_TEXT;
 type StepState = keyof typeof TEXT.states;
@@ -32,7 +31,7 @@ export function OnboardingScreen({ institutionId, links }: OnboardingScreenProps
   const institution = useInstitution(institutionId);
 
   return (
-    <QueryView query={institution} loading={<DetailSkeleton />}>
+    <QueryView query={institution} loading={<SkeletonDetail />}>
       {(item) => {
         const states = stepStates(item);
         const ids = Object.keys(TEXT.steps) as OnboardingStepId[];

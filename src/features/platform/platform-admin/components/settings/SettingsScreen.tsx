@@ -1,7 +1,8 @@
 import { useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
 import type { IconName } from '@/shared/components/icons';
-import { Button, Card, Dialog, IconTile, Input, PageHeader, Panel, QueryView, SkeletonCards } from '@/shared/components/ui';
+import { Button, Card, ConflictDialog, Dialog, IconTile, Input, PageHeader, Panel, QueryView, SkeletonCards } from '@/shared/components/ui';
+import { useConflict } from '@/shared/hooks/useConflict';
 import { useMutation } from '@/shared/hooks/useMutation';
 import { useCurrentUser } from '@/shared/hooks/useSession';
 import { useToast } from '@/shared/hooks/useToast';
@@ -10,9 +11,8 @@ import { staggerStyle } from '@/shared/utils/stagger';
 import { saveSettings } from '@/features/platform/platform-admin/api/operationsApi';
 import { SETTINGS_TEXT } from '@/features/platform/platform-admin/content/operations';
 import { useSettings } from '@/features/platform/platform-admin/hooks';
+import { COMMON_TEXT } from '@/features/platform/platform-admin/content/common';
 import type { LinksProps } from '@/features/platform/platform-admin/types';
-import { ConflictDialog } from '../common/ConflictDialog';
-import { useConflict } from '../common/useConflict';
 import { useSensitiveAction } from '../common/useSensitiveAction';
 
 const TEXT = SETTINGS_TEXT;
@@ -103,7 +103,7 @@ function SettingsDialog({ kind, settings, onClose }: { kind: DialogKind; setting
         </form>
       </Dialog>
       {sensitive.dialog}
-      <ConflictDialog conflict={conflict} onReview={clear} onRetry={() => void submit(settings.version)} retrying={save.pending} />
+      <ConflictDialog text={COMMON_TEXT.conflict} conflict={conflict} onReview={clear} onRetry={() => void submit(settings.version)} retrying={save.pending} />
     </>
   );
 }

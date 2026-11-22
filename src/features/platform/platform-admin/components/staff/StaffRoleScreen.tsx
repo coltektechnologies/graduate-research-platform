@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Button, Card, CardHeader, ConfirmDialog, PageHeader, Panel, QueryView, Select, StatusBadge, Textarea } from '@/shared/components/ui';
+import { Button, Card, CardHeader, ConfirmDialog, ConflictDialog, PageHeader, Panel, QueryView, Select, SkeletonDetail, StatusBadge, Textarea } from '@/shared/components/ui';
+import { useConflict } from '@/shared/hooks/useConflict';
 import { useMutation } from '@/shared/hooks/useMutation';
 import { useCurrentUser } from '@/shared/hooks/useSession';
 import { useToast } from '@/shared/hooks/useToast';
@@ -8,11 +9,9 @@ import type { PlatformRole, PlatformStaff } from '@/shared/types/platform';
 import { changeStaffRole } from '@/features/platform/platform-admin/api/staffApi';
 import { PLATFORM_ROLE_DESCRIPTIONS, PLATFORM_ROLE_LABELS, ROLE_CHANGE_TEXT, ROLE_IMPACT, STAFF_DETAIL_TEXT, STAFF_TEXT } from '@/features/platform/platform-admin/content/staff';
 import { useStaffMember } from '@/features/platform/platform-admin/hooks';
+import { COMMON_TEXT } from '@/features/platform/platform-admin/content/common';
 import type { LinksProps } from '@/features/platform/platform-admin/types';
 import { PlatformRoleBadge } from '../common/badges';
-import { ConflictDialog } from '../common/ConflictDialog';
-import { DetailSkeleton } from '../common/DetailSkeleton';
-import { useConflict } from '../common/useConflict';
 import { useSensitiveAction } from '../common/useSensitiveAction';
 
 const TEXT = ROLE_CHANGE_TEXT;
@@ -68,7 +67,7 @@ function RoleForm({ member, links }: { member: PlatformStaff } & LinksProps) {
           options={ROLES.map((value) => ({ value, label: PLATFORM_ROLE_LABELS[value] }))}
           value={role}
           error={errors.role}
-          onChange={(e) => setRole(e.target.value as PlatformRole)}
+          onChange={(e) => setRole(e.target.value)}
           containerClassName="sm:max-w-sm"
         />
         <div key={role} className="flex animate-rise flex-col gap-1">
@@ -100,7 +99,7 @@ function RoleForm({ member, links }: { member: PlatformStaff } & LinksProps) {
         confirmLabel={TEXT.confirmAction}
       />
       {sensitive.dialog}
-      <ConflictDialog conflict={conflict} onReview={clear} onRetry={() => void submit(member.version)} retrying={change.pending} />
+      <ConflictDialog text={COMMON_TEXT.conflict} conflict={conflict} onReview={clear} onRetry={() => void submit(member.version)} retrying={change.pending} />
     </>
   );
 }
@@ -111,7 +110,7 @@ export function StaffRoleScreen({ staffId, links }: StaffRoleScreenProps) {
   const staff = useStaffMember(staffId);
 
   return (
-    <QueryView query={staff} loading={<DetailSkeleton />}>
+    <QueryView query={staff} loading={<SkeletonDetail />}>
       {(member) => (
         <div className="flex flex-col gap-5">
           <PageHeader
