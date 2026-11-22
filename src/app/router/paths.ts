@@ -36,6 +36,9 @@ export const PATHS = {
   lifecycle: {
     researchCases: `${APP}/cases`,
     students: `${APP}/students`,
+    studentProfile: `${APP}/students/:studentId`,
+    newEnrolment: `${APP}/students/enrolments/new`,
+    studentEnrolment: `${APP}/students/:studentId/enrolments/new`,
     supervisors: `${APP}/supervisors`,
   },
   examination: {
