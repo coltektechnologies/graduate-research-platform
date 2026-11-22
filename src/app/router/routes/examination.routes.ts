@@ -16,6 +16,7 @@ const externalIdentityPage = lazyPage(() => import('@/app/pages/examination/grad
 const assignExternalExaminerPage = lazyPage(() => import('@/app/pages/examination/graduate-school/AssignExternalExaminerPage'));
 const externalInvitationsPage = lazyPage(() => import('@/app/pages/examination/graduate-school/ExternalInvitationsPage'));
 const externalInvitationRecoveryPage = lazyPage(() => import('@/app/pages/examination/graduate-school/ExternalInvitationRecoveryPage'));
+const defensesPage = lazyPage(() => import('@/app/pages/examination/DefensesPage'));
 
 export const examinationRoutes: RouteObject[] = [
   {
@@ -73,8 +74,14 @@ export const examinationRoutes: RouteObject[] = [
     lazy: externalInvitationRecoveryPage,
     handle: { title: 'Recover external assignment', domain: 'examination' } satisfies RouteMeta,
   },
+  {
+    path: PATHS.examination.defenses,
+    lazy: defensesPage,
+    handle: { title: 'Defenses', domain: 'examination' } satisfies RouteMeta,
+  },
   ...toModuleRoutes(navItemsForDomain('examination'), [
     ...BUILT,
     PATHS.examination.externalAssignments,
+    PATHS.examination.defenses,
   ]),
 ];
