@@ -63,6 +63,7 @@ export const PATHS = {
     defenses: `${APP}/defenses`,
     defenseCreate: `${APP}/defenses/create`,
     defenseSession: `${APP}/defenses/:sessionId`,
+    defenseSessionActions: `${APP}/defenses/:sessionId/actions`,
     defenseOutcome: `${APP}/defenses/:sessionId/:studentId/outcome`,
     defenseReschedule: `${APP}/defenses/:sessionId/:studentId/reschedule`,
     defenseRedefense: `${APP}/defenses/:sessionId/:studentId/re-defense`,

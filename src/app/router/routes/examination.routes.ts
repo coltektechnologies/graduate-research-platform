@@ -22,6 +22,7 @@ const defenseSessionDetailPage = lazyPage(() => import('@/app/pages/examination/
 const defenseOutcomePage = lazyPage(() => import('@/app/pages/examination/DefenseOutcomePage'));
 const defenseReschedulePage = lazyPage(() => import('@/app/pages/examination/DefenseReschedulePage'));
 const defenseRedefensePage = lazyPage(() => import('@/app/pages/examination/DefenseRedefensePage'));
+const defenseSessionActionsPage = lazyPage(() => import('@/app/pages/examination/DefenseSessionActionsPage'));
 
 export const examinationRoutes: RouteObject[] = [
   {
@@ -88,6 +89,11 @@ export const examinationRoutes: RouteObject[] = [
     path: PATHS.examination.defenseCreate,
     lazy: defenseCreatePage,
     handle: { title: 'Create defense session', domain: 'examination' } satisfies RouteMeta,
+  },
+  {
+    path: PATHS.examination.defenseSessionActions,
+    lazy: defenseSessionActionsPage,
+    handle: { title: 'Postpone or cancel session', domain: 'examination' } satisfies RouteMeta,
   },
   {
     path: PATHS.examination.defenseSession,

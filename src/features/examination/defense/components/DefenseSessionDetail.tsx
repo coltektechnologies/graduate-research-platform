@@ -1,11 +1,9 @@
 import { Link } from 'react-router-dom';
 import { buildPath, PATHS } from '@/app/router/paths';
-import { Button, Card, PageHeader, StatusBadge, buttonClasses } from '@/shared/components/ui';
-import { useToast } from '@/shared/hooks/useToast';
+import { Card, PageHeader, StatusBadge, buttonClasses } from '@/shared/components/ui';
 import { DEFENSE_SESSIONS } from '../content';
 
 export function DefenseSessionDetail({ sessionId }: { sessionId: string }) {
-  const toast = useToast();
   const session = DEFENSE_SESSIONS.find((item) => item.id === sessionId) ?? DEFENSE_SESSIONS[0]!;
 
   return (
@@ -24,9 +22,12 @@ export function DefenseSessionDetail({ sessionId }: { sessionId: string }) {
           <h2 className="text-body font-semibold text-fg">{session.students.length} scheduled students</h2>
           <p className="mt-2 text-caption text-fg-muted">Default 45-minute slots · lunch break 12:30–13:15 · panel assigned</p>
         </div>
-        <Button variant="secondary" size="sm" onClick={() => toast.info('Session actions', 'Publish, postpone and cancel actions are available for this local session.')}>
+        <Link
+          to={buildPath(PATHS.examination.defenseSessionActions, { sessionId: session.id })}
+          className={buttonClasses({ variant: 'secondary', size: 'sm' })}
+        >
           Session actions
-        </Button>
+        </Link>
       </Card>
       <h2 className="text-section font-semibold text-fg">Published schedule</h2>
       <ul className="flex flex-col gap-4">
