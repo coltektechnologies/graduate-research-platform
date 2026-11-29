@@ -12,7 +12,7 @@ export interface WebsiteFooterProps {
   copyright: string;
 }
 
-const linkClasses = 'text-body text-on-dark/75 transition-colors hover:text-on-dark';
+const linkClasses = 'type-body text-on-dark/75 transition-colors hover:text-on-dark';
 
 /** Navy website footer with the logo, page links and legal links. */
 export function WebsiteFooter({ logo, homePath, tagline, links, legalLinks, copyright }: WebsiteFooterProps) {
@@ -21,7 +21,7 @@ export function WebsiteFooter({ logo, homePath, tagline, links, legalLinks, copy
       <Container className="flex flex-col gap-10 py-12 lg:flex-row lg:justify-between">
         <div className="flex max-w-sm flex-col gap-3">
           <Logo logo={logo} to={homePath} inverse />
-          <p className="text-body text-on-dark/70">{tagline}</p>
+          <p className="type-body text-on-dark/70">{tagline}</p>
         </div>
 
         <nav aria-label="Footer">
@@ -38,8 +38,8 @@ export function WebsiteFooter({ logo, homePath, tagline, links, legalLinks, copy
       </Container>
 
       <div className="border-t border-on-dark/10">
-        <Container className="flex flex-col gap-3 py-5 text-caption sm:flex-row sm:items-center sm:justify-between">
-          <p className="text-on-dark/60">{copyright}</p>
+        <Container className="flex flex-col gap-3 py-5 sm:flex-row sm:items-center sm:justify-between">
+          <p className="type-caption text-on-dark/60">{copyright}</p>
           <ul className="flex gap-5">
             {legalLinks.map((link) => (
               <li key={link.label}>

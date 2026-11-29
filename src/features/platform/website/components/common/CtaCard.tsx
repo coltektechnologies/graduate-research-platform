@@ -1,21 +1,22 @@
 import { Link } from 'react-router-dom';
-import { Icon } from '@/shared/components/icons';
 import { buttonClasses } from '@/shared/components/ui';
 import type { CtaContent } from '@/features/platform/website/types';
 import { Container } from './Container';
 import { Reveal } from './Reveal';
 
-/** Closing call to action at the bottom of a page. */
+/** Closing call to action at the bottom of a page. Phones show the button only. */
 export function CtaCard({ content }: { content: CtaContent }) {
   return (
-    <section className="py-12 sm:py-16">
+    <section className="py-10 sm:py-14">
       <Container>
-        <Reveal className="flex flex-col items-start gap-4 rounded-lg border border-border bg-surface p-6 shadow-sm sm:p-8">
-          <h2 className="text-section font-semibold text-fg sm:text-page-title-sm">{content.title}</h2>
-          <p className="max-w-2xl text-body text-fg-muted">{content.text}</p>
-          <Link to={content.action.to} className={buttonClasses({ variant: 'primary', size: 'lg', className: 'group mt-2' })}>
+        <Reveal className="flex flex-col items-start gap-3 sm:rounded-lg sm:border sm:border-border sm:bg-surface sm:p-8 sm:shadow-sm">
+          <h2 className="hidden type-section text-fg sm:block">{content.title}</h2>
+          <p className="hidden max-w-3xl type-body text-fg-muted sm:block">{content.text}</p>
+          <Link
+            to={content.action.to}
+            className={buttonClasses({ variant: 'primary', size: 'lg', className: 'w-full transition-transform hover:-translate-y-0.5 sm:mt-4 sm:w-auto' })}
+          >
             {content.action.label}
-            <Icon name="arrowRight" size="md" className="transition-transform group-hover:translate-x-1" />
           </Link>
         </Reveal>
       </Container>

@@ -1,12 +1,12 @@
-import { CardGridSection, CtaCard, IconNetwork, InfoPanel, PageHero } from '@/features/platform/website';
+import { CardGridSection, CtaCard, HandoffSection, PageHero, PeopleFlow } from '@/features/platform/website';
 import { PRODUCT } from './content/pages';
 
 export default function ProductPage() {
   return (
     <>
-      <PageHero content={PRODUCT.hero} visual={<IconNetwork nodes={PRODUCT.network} />} />
-      <CardGridSection title="Everything a research case needs" items={PRODUCT.features} columns={2} numbered />
-      <InfoPanel {...PRODUCT.panel} />
+      <PageHero overlap content={PRODUCT.hero} visual={<PeopleFlow labels={PRODUCT.people} />} />
+      <CardGridSection overlap items={PRODUCT.features} columns={2} numbered />
+      <HandoffSection {...PRODUCT.handoff} />
       <CtaCard content={PRODUCT.cta} />
     </>
   );

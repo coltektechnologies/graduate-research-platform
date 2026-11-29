@@ -1,5 +1,5 @@
-import type { IconName } from '@/shared/components/icons';
-import type { BadgeTone } from '@/shared/components/ui';
+import type { IconName } from "@/shared/components/icons";
+import type { BadgeTone } from "@/shared/components/ui";
 
 export interface WebsiteLink {
   label: string;
@@ -14,29 +14,14 @@ export interface LogoContent {
 
 export interface FeatureItem {
   title: string;
-  text: string;
+  /** Optional for title-only cards. */
+  text?: string;
   icon?: IconName;
 }
 
 export interface Chip {
   label: string;
   tone: BadgeTone;
-}
-
-export interface FlowStep {
-  label: string;
-  text: string;
-}
-
-export type StageStatus = 'done' | 'current' | 'upcoming';
-
-export interface JourneyStage {
-  step: string;
-  label: string;
-  caption: string;
-  owner: string;
-  summary: string;
-  status: StageStatus;
 }
 
 export interface PageHeroContent {
@@ -58,7 +43,62 @@ export interface TimelineStage {
   status: string;
 }
 
-export interface HubNode {
+/** One stop on the home page journey map. */
+export interface JourneyNode {
+  step: string;
   label: string;
-  icon: IconName;
+  caption: string;
+  /** Raised and coloured to show the current stage. */
+  highlight?: boolean;
+}
+
+/** Illustration accent colours, mapped to tokens in the visuals. */
+export type IllustrationTone =
+  | "sky"
+  | "teal"
+  | "gold"
+  | "green"
+  | "violet"
+  | "blue";
+
+/** Simple white shapes drawn inside the journey circles. */
+export type JourneyGlyph = "house" | "card" | "document";
+
+export interface IconStep {
+  label: string;
+  glyph: JourneyGlyph;
+  tone: IllustrationTone;
+}
+
+/** Small card around the centre of a hub illustration. */
+export interface HubPoint {
+  title: string;
+  caption: string;
+}
+
+/** Card with a coloured top edge and a short tag. */
+export interface TaggedItem extends FeatureItem {
+  tag: string;
+}
+
+export interface StepPill {
+  label: string;
+  tone: BadgeTone;
+}
+
+export interface BannerContent {
+  title: string;
+  text: string;
+  chips?: Chip[];
+}
+
+export interface QueueRow {
+  label: string;
+  count: number;
+}
+
+export interface SampleRecord {
+  title: string;
+  meta: string;
+  visibility: Chip;
 }

@@ -17,7 +17,7 @@ export interface WebsiteHeaderProps {
 
 const linkClasses = ({ isActive }: { isActive: boolean }) =>
   cn(
-    'relative py-2 text-body font-medium transition-colors',
+    'relative py-2 type-body-medium transition-colors',
     'after:absolute after:inset-x-0 after:-bottom-0.5 after:h-0.5 after:origin-left after:rounded-pill after:bg-primary after:transition-transform after:duration-300',
     isActive ? 'text-primary after:scale-x-100' : 'text-fg-muted after:scale-x-0 hover:text-fg hover:after:scale-x-100',
   );
@@ -50,7 +50,7 @@ export function WebsiteHeader({ logo, homePath, links, signIn, primaryAction }: 
         scrolled || menuOpen ? 'border-border shadow-sm' : 'border-transparent',
       )}
     >
-      <Container className="flex h-16 items-center justify-between gap-6 sm:h-18">
+      <Container className="flex h-16 animate-fade-in items-center justify-between gap-6 sm:h-18">
         <Logo logo={logo} to={homePath} />
 
         <nav aria-label="Main" className="hidden lg:block">
@@ -96,7 +96,7 @@ export function WebsiteHeader({ logo, homePath, links, signIn, primaryAction }: 
                 onClick={closeMenu}
                 className={({ isActive }) =>
                   cn(
-                    'rounded-sm px-3 py-3 text-body-lg font-medium transition-colors',
+                    'rounded-sm px-3 py-3 type-body-medium transition-colors',
                     isActive ? 'bg-primary-soft text-primary' : 'text-fg hover:bg-surface-muted',
                   )
                 }

@@ -7,7 +7,7 @@
    Never write a hex colour inside a component.
    ========================================================= */
 
-@import "tailwindcss";
+@import 'tailwindcss';
 
 /* Dark mode is turned on with <html data-theme="dark"> */
 @custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
@@ -54,6 +54,22 @@
 
   --palette-red-700: #c53d38;
   --palette-red-100: #fdecea;
+
+  /* Website illustration accents */
+  --palette-gold-400: #e8b14f;
+  --palette-green-400: #58b990;
+  --palette-violet-400: #8c87d8;
+  --palette-violet-050: #f5f4fd;
+  --palette-sky-400: #5ca8da;
+  --palette-teal-450: #19a8b8; /* journey connectors and teal stops */
+  --palette-teal-400: #1cc3c9; /* shield gradient start */
+  --palette-mint-400: #60d6b0; /* shield gradient end */
+  --palette-cyan-300: #6fe2df; /* security box outlines */
+  --palette-cyan-200: #bdf3f0; /* shield outline */
+  --palette-cyan-050: #d9f8f6; /* text on the security panel */
+  --palette-blue-200: #bbdeed;
+  --palette-navy-750: #143c55; /* security boxes */
+  --palette-teal-900: #0d5060;
 }
 
 /* ---------------------------------------------------------
@@ -76,12 +92,8 @@
   --color-fg-body: var(--palette-slate-950); /* long-form body text */
   --color-fg-muted: var(--palette-slate-600); /* secondary text */
   --color-fg-subtle: var(--palette-slate-500); /* hints, placeholders */
-  --color-fg-inverse: var(
-    --palette-white
-  ); /* text on the opposite theme colour */
-  --color-on-dark: var(
-    --palette-white
-  ); /* text on navy areas, same in both themes */
+  --color-fg-inverse: var(--palette-white); /* text on the opposite theme colour */
+  --color-on-dark: var(--palette-white); /* text on navy areas, same in both themes */
 
   /* Borders */
   --color-border: var(--palette-slate-200);
@@ -100,7 +112,7 @@
   --color-info-soft: var(--palette-blue-100);
   --color-success: var(--palette-green-700);
   --color-success-soft: var(--palette-green-100);
-  --color-warning: var(--palette-amber-100);
+  --color-warning: var(--palette-amber-700);
   --color-warning-soft: var(--palette-amber-100);
   --color-danger: var(--palette-red-700);
   --color-danger-soft: var(--palette-red-100);
@@ -122,20 +134,36 @@
 
   /* Signed-out screens. Same in light and dark mode. */
   --color-auth-panel: var(--palette-navy-900); /* brand panel, left */
-  --color-auth-panel-card: var(
-    --palette-navy-800
-  ); /* highlights box in the brand panel */
+  --color-auth-panel-card: var(--palette-navy-800); /* highlights box in the brand panel */
   --color-auth-canvas: var(--palette-ink-950); /* form side, right */
 
   /* Website */
   --color-hero-panel: #f0f9fa;
   --color-footer: #0b2740;
+  --color-violet-soft: var(--palette-violet-050); /* third outcome card */
+
+  /* Website illustrations */
+  --color-illus-ink: var(--palette-navy-900); /* figures, books, buildings */
+  --color-illus-card: var(--palette-white); /* tiles inside an illustration */
+  --color-illus-line: var(--palette-blue-200); /* connectors and card outlines */
+  --color-illus-canvas: var(--palette-blue-050); /* light illustration background */
+  --color-illus-gold: var(--palette-gold-400);
+  --color-illus-green: var(--palette-green-400);
+  --color-illus-violet: var(--palette-violet-400);
+  --color-illus-sky: var(--palette-sky-400);
+  --color-illus-teal: var(--palette-teal-450);
+  --color-illus-shield: var(--palette-teal-400);
+  --color-illus-mint: var(--palette-mint-400);
+  --color-illus-glow: var(--palette-cyan-200);
+  --color-illus-edge: var(--palette-cyan-300);
+  --color-illus-on-night: var(--palette-cyan-050);
+  --color-illus-night: var(--palette-navy-900); /* dark illustrations, same in both themes */
+  --color-illus-night-card: var(--palette-navy-750);
+  --color-illus-night-deep: var(--palette-teal-900);
 
   /* Fonts */
-  --font-sans:
-    "Inter", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; /* app */
-  --font-website:
-    "OV Soge", "Inter", "Segoe UI", "Poppins", Arial, sans-serif; /* website */
+  --font-sans: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif; /* app */
+  --font-website: var(--font-sans); /* website uses the same Inter grades */
 
   /* Font weights. The design uses 400, 500 and 600 only, so bold renders as semibold. */
   --font-weight-regular: 400;
@@ -164,7 +192,23 @@
   --text-fine: 0.6875rem; /* 11 / 16, the design "Caption" style */
   --text-fine--line-height: 1rem;
 
-  /* screens follow the scale above. */
+  /* Website grades (Inter) */
+  --text-hero: 2.5rem; /* 40 / 48, desktop hero title */
+  --text-hero--line-height: 3rem;
+  --text-hero-sm: 1.5rem; /* 24 / 32, hero title on phones */
+  --text-hero-sm--line-height: 2rem;
+  --text-hero-md: 2rem; /* 32 / 40, hero title on tablets */
+  --text-hero-md--line-height: 2.5rem;
+  --text-statement: 1.5rem; /* 24 / 32, statements inside illustrations */
+  --text-statement--line-height: 2rem;
+  --text-lead: 1rem; /* 16 / 26, hero introduction */
+  --text-lead--line-height: 1.625rem;
+  --text-overline: 0.75rem; /* 12 / 16, uppercase labels */
+  --text-overline--line-height: 1rem;
+  --tracking-display: -0.02em;
+  --tracking-overline: 0.06em;
+
+  /* Older size names, kept so existing screens follow the scale above. */
   --text-display-lg: var(--text-display);
   --text-display-lg--line-height: var(--text-display--line-height);
   --text-display-sm: var(--text-display);
@@ -203,6 +247,7 @@
   --spacing-control-lg: 44px;
   --container-content: 1080px;
   --container-main: 1160px;
+  --container-website: 1240px; /* public website pages */
 
   /* Screen sizes: mobile 390 · tablet 768 · desktop 1440 */
   --breakpoint-desktop: 90rem;
@@ -229,6 +274,12 @@
   --animate-drop-out: drop-out 120ms var(--ease-standard) forwards;
   --animate-sheet-up: sheet-up 260ms var(--ease-standard);
   --animate-sheet-down: sheet-down 180ms var(--ease-standard) forwards;
+  --animate-draw: draw 1400ms var(--ease-standard) both;
+  --animate-node-in: node-in 480ms var(--ease-standard) both;
+  --animate-scan: scan 5s ease-in-out infinite;
+  --animate-glow: glow 3s ease-in-out infinite;
+  --animate-bob: bob 3.2s ease-in-out infinite;
+  --animate-grow-up: grow-up 700ms var(--ease-standard) both;
 
   /* Stagger step between list items */
   --stagger-step: 45ms;
@@ -236,18 +287,13 @@
 
 /* Website hero background */
 :root {
-  --hero-gradient: linear-gradient(
-    100.01deg,
-    #f6fbfe 0%,
-    #ebf7fb 62%,
-    #dbf2f6 100%
-  );
+  --hero-gradient: linear-gradient(100.01deg, #f6fbfe 0%, #ebf7fb 62%, #dbf2f6 100%);
 }
 
 /* ---------------------------------------------------------
    Dark theme (same names, darker values)
    --------------------------------------------------------- */
-[data-theme="dark"] {
+[data-theme='dark'] {
   color-scheme: dark;
 
   --color-brand-navy: var(--palette-navy-950);
@@ -297,225 +343,153 @@
 
   --color-hero-panel: #0f304b;
   --color-footer: #071a2c;
+  --color-violet-soft: var(--palette-navy-800);
+
+  --color-illus-ink: var(--palette-slate-100);
+  --color-illus-card: var(--palette-navy-800);
+  --color-illus-line: var(--palette-navy-700);
+  --color-illus-canvas: var(--palette-navy-900);
 
   --shadow-xs: 0 1px 2px rgb(0 0 0 / 0.3);
   --shadow-sm: 0 1px 3px rgb(0 0 0 / 0.35);
   --shadow-md: 0 6px 16px -4px rgb(0 0 0 / 0.45);
   --shadow-lg: 0 20px 48px -12px rgb(0 0 0 / 0.6);
 
-  --hero-gradient: linear-gradient(
-    100.01deg,
-    #0b2740 0%,
-    #0a2a45 62%,
-    #0c3550 100%
-  );
+  --hero-gradient: linear-gradient(100.01deg, #0b2740 0%, #0a2a45 62%, #0c3550 100%);
 }
 
 /* ---------------------------------------------------------
    Animations
    --------------------------------------------------------- */
 @keyframes fade-in {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
+  from { opacity: 0; }
+  to { opacity: 1; }
 }
 
 @keyframes pop-in {
-  from {
-    opacity: 0;
-    transform: translateY(4px) scale(0.98);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-  }
+  from { opacity: 0; transform: translateY(4px) scale(0.98); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
 }
 
 @keyframes drop-in {
-  from {
-    opacity: 0;
-    transform: translateY(var(--drop-offset, -6px)) scale(0.98);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-  }
+  from { opacity: 0; transform: translateY(var(--drop-offset, -6px)) scale(0.98); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
 }
 
 @keyframes drop-out {
-  from {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-  }
-  to {
-    opacity: 0;
-    transform: translateY(var(--drop-offset, -6px)) scale(0.98);
-  }
+  from { opacity: 1; transform: translateY(0) scale(1); }
+  to { opacity: 0; transform: translateY(var(--drop-offset, -6px)) scale(0.98); }
 }
 
 @keyframes sheet-up {
-  from {
-    transform: translateY(100%);
-  }
-  to {
-    transform: translateY(0);
-  }
+  from { transform: translateY(100%); }
+  to { transform: translateY(0); }
 }
 
 @keyframes sheet-down {
-  from {
-    transform: translateY(0);
-  }
-  to {
-    transform: translateY(100%);
-  }
+  from { transform: translateY(0); }
+  to { transform: translateY(100%); }
 }
 
 @keyframes slide-in {
-  from {
-    opacity: 0;
-    transform: translateY(12px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
 }
 
 @keyframes pulse-dot {
-  0%,
-  100% {
-    box-shadow: 0 0 0 0 color-mix(in srgb, currentColor 45%, transparent);
-  }
-  50% {
-    box-shadow: 0 0 0 5px transparent;
-  }
+  0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, currentColor 45%, transparent); }
+  50% { box-shadow: 0 0 0 5px transparent; }
 }
 
 @keyframes pulse-ring {
-  from {
-    transform: scale(1);
-    opacity: 0.6;
-  }
-  to {
-    transform: scale(1.8);
-    opacity: 0;
-  }
+  from { transform: scale(1); opacity: 0.6; }
+  to { transform: scale(1.8); opacity: 0; }
 }
 
 @keyframes float {
-  0%,
-  100% {
-    transform: translateY(0);
-  }
-  50% {
-    transform: translateY(-6px);
-  }
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-6px); }
+}
+
+@keyframes draw {
+  from { stroke-dashoffset: 1; }
+  to { stroke-dashoffset: 0; }
+}
+
+@keyframes node-in {
+  from { opacity: 0; transform: scale(0.6); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+@keyframes scan {
+  0%, 100% { transform: translate(0, 0); }
+  50% { transform: translate(-14px, 8px); }
+}
+
+@keyframes glow {
+  0%, 100% { opacity: 0.55; }
+  50% { opacity: 1; }
+}
+
+@keyframes bob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-4px); }
+}
+
+@keyframes grow-up {
+  from { transform: scaleY(0); }
+  to { transform: scaleY(1); }
 }
 
 @keyframes flow {
-  to {
-    stroke-dashoffset: -16;
-  }
+  to { stroke-dashoffset: -16; }
 }
 
 @keyframes progress {
-  from {
-    transform: scaleX(1);
-  }
-  to {
-    transform: scaleX(0);
-  }
+  from { transform: scaleX(1); }
+  to { transform: scaleX(0); }
 }
 
 @keyframes rise {
-  from {
-    opacity: 0;
-    transform: translateY(8px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
 }
 
 @keyframes pop-out {
-  from {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-  }
-  to {
-    opacity: 0;
-    transform: translateY(4px) scale(0.98);
-  }
+  from { opacity: 1; transform: translateY(0) scale(1); }
+  to { opacity: 0; transform: translateY(4px) scale(0.98); }
 }
 
 @keyframes fade-out {
-  from {
-    opacity: 1;
-  }
-  to {
-    opacity: 0;
-  }
+  from { opacity: 1; }
+  to { opacity: 0; }
 }
 
 @keyframes grow-y {
-  from {
-    transform: scaleY(0);
-  }
-  to {
-    transform: scaleY(1);
-  }
+  from { transform: scaleY(0); }
+  to { transform: scaleY(1); }
 }
 
 @keyframes grow-x {
-  from {
-    transform: scaleX(0);
-  }
-  to {
-    transform: scaleX(1);
-  }
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
 }
 
 @keyframes shimmer {
-  0% {
-    opacity: 1;
-  }
-  50% {
-    opacity: 0.45;
-  }
-  100% {
-    opacity: 1;
-  }
+  0% { opacity: 1; }
+  50% { opacity: 0.45; }
+  100% { opacity: 1; }
 }
 
 @keyframes shake {
-  0%,
-  100% {
-    transform: translateX(0);
-  }
-  20%,
-  60% {
-    transform: translateX(-4px);
-  }
-  40%,
-  80% {
-    transform: translateX(4px);
-  }
+  0%, 100% { transform: translateX(0); }
+  20%, 60% { transform: translateX(-4px); }
+  40%, 80% { transform: translateX(4px); }
 }
 
 @keyframes check {
-  from {
-    opacity: 0;
-    transform: scale(0.6);
-  }
-  to {
-    opacity: 1;
-    transform: scale(1);
-  }
+  from { opacity: 0; transform: scale(0.6); }
+  to { opacity: 1; transform: scale(1); }
 }
 
 /* ---------------------------------------------------------
@@ -589,6 +563,56 @@
    Custom utilities
    --------------------------------------------------------- */
 
+/* Website grades */
+@utility type-hero {
+  font-size: var(--text-hero-sm);
+  line-height: var(--text-hero-sm--line-height);
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: var(--tracking-display);
+
+  @media (width >= 40rem) {
+    font-size: var(--text-hero-md);
+    line-height: var(--text-hero-md--line-height);
+  }
+
+  @media (width >= 64rem) {
+    font-size: var(--text-hero);
+    line-height: var(--text-hero--line-height);
+  }
+}
+
+@utility type-statement {
+  font-size: var(--text-statement);
+  line-height: var(--text-statement--line-height);
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: var(--tracking-display);
+}
+
+@utility type-lead {
+  font-size: var(--text-body);
+  line-height: var(--text-body--line-height);
+  font-weight: var(--font-weight-regular);
+
+  @media (width >= 40rem) {
+    font-size: var(--text-lead);
+    line-height: var(--text-lead--line-height);
+  }
+}
+
+@utility type-overline {
+  font-size: var(--text-overline);
+  line-height: var(--text-overline--line-height);
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: var(--tracking-overline);
+  text-transform: uppercase;
+}
+
+/* SVG path that draws itself. Give the path pathLength="1". */
+@utility draw-path {
+  stroke-dasharray: 1;
+  animation: var(--animate-draw);
+}
+
 /* Website hero gradient */
 @utility bg-hero {
   background-image: var(--hero-gradient);
@@ -615,11 +639,9 @@
 @utility reveal {
   opacity: 0;
   transform: translateY(16px);
-  transition:
-    opacity 500ms var(--ease-standard),
-    transform 500ms var(--ease-standard);
+  transition: opacity 500ms var(--ease-standard), transform 500ms var(--ease-standard);
 
-  &[data-visible="true"] {
+  &[data-visible='true'] {
     opacity: 1;
     transform: none;
   }
@@ -648,9 +670,7 @@
     font-size: var(--text-body);
     line-height: var(--text-body--line-height);
     letter-spacing: 0;
-    transition:
-      background-color 200ms,
-      color 200ms;
+    transition: background-color 200ms, color 200ms;
   }
 
   #root {

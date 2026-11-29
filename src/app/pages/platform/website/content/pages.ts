@@ -1,119 +1,251 @@
-import { PATHS } from '@/app/router/paths';
+import { PATHS } from "@/app/router/paths";
 import type {
+  BannerContent,
   Chip,
   ContactFormContent,
   CtaContent,
   FeatureItem,
-  HubNode,
+  HubPoint,
+  QueueRow,
+  SampleRecord,
+  IconStep,
   PageHeroContent,
+  StepPill,
+  TaggedItem,
   TimelineStage,
-} from '@/features/platform/website';
-import { BRAND } from './site';
+} from "@/features/platform/website";
+import { BRAND } from "./site";
 
-const DEMO_CTA = { label: 'Request institutional demo', to: PATHS.website.contact };
+const DEMO_CTA: CtaContent["action"] = {
+  label: "Request institutional demo",
+  to: String(PATHS.website.contact),
+};
 
 /* Product */
 export const PRODUCT = {
   hero: {
-    eyebrow: 'Product',
-    title: 'One operating system for the graduate research journey.',
+    eyebrow: "Product",
+    title: "One operating system for the graduate research journey.",
     text: `${BRAND} connects the records, actions and decisions that usually live across email, spreadsheets and disconnected documents.`,
   } satisfies PageHeroContent,
-  network: [
-    { label: 'Student', icon: 'students' },
-    { label: 'Supervisor', icon: 'supervisors' },
-    { label: 'Graduate School', icon: 'academicSetup' },
-    { label: 'Repository', icon: 'repository' },
-  ] satisfies HubNode[],
+  people: ["Student", "Supervisor", "Graduate School", "Repository"] as [
+    string,
+    string,
+    string,
+    string,
+  ],
   features: [
-    { title: 'Research case management', text: 'A dedicated record for every stage, action owner and supporting document.' },
-    { title: 'Versioned thesis submissions', text: 'Every submission is kept, compared and never silently overwritten.' },
-    { title: 'Reviews & correction cycles', text: 'Structured feedback from supervisors and examiners, tracked to completion.' },
-    { title: 'Graduate School operations', text: 'Eligibility checks, examiner nominations and approvals in one queue.' },
-    { title: 'Defense & post-defense', text: 'Scheduling, panels, outcomes and corrections recorded against the case.' },
-    { title: 'Repository processing', text: 'Approved theses move through metadata, visibility and release rules.' },
+    {
+      title: "Research case management",
+      text: "A persistent case record for stages, action owners, next expected actions, timing and history.",
+    },
+    {
+      title: "Versioned thesis submissions",
+      text: "Working drafts stay separate. Formal submissions become immutable workflow versions.",
+    },
+    {
+      title: "Reviews & correction cycles",
+      text: "Internal reviews and corrections remain linked to exact versions and review cycles.",
+    },
+    {
+      title: "Graduate School operations",
+      text: "Queues surface validation, dispatch, examiner reports, overdue work, defense and archival readiness.",
+    },
+    {
+      title: "Defense & post-defense",
+      text: "Scheduling, attempts, outcomes and correction stages remain distinct and traceable.",
+    },
+    {
+      title: "Repository processing",
+      text: "Approved work moves through metadata, visibility, embargo and publication readiness separately from academic approval.",
+    },
   ] satisfies FeatureItem[],
-  panel: {
-    title: 'What the product makes visible',
-    text: 'Everyone sees the same case: its current stage, who owns the next action and how long it has been waiting.',
-    chips: [
-      { label: 'Case history', tone: 'info' },
-      { label: 'Clear ownership', tone: 'success' },
-      { label: 'Institution-level oversight', tone: 'neutral' },
-    ] satisfies Chip[],
+  handoff: {
+    title: `What ${BRAND} protects at every handoff`,
+    text: "The product is less about another dashboard and more about keeping the academic record intact as responsibility moves from one person or office to the next.",
+    items: [
+      {
+        tag: "Records",
+        title: "Version integrity",
+        text: "Formal submissions are never silently overwritten; every report and decision points to its version.",
+      },
+      {
+        tag: "Owners",
+        title: "Actor accountability",
+        text: "Every stage shows who owns the next step, what is expected and when it is due.",
+      },
+      {
+        tag: "History",
+        title: "Institutional memory",
+        text: "Corrections, defense outcomes and repository decisions remain part of one case history.",
+      },
+    ] satisfies TaggedItem[],
+    closing: {
+      overline: "One case, many handoffs",
+      title: "Nothing important gets lost between stages.",
+      stops: 5,
+    },
   },
   cta: {
-    title: `See how ${BRAND} fits your process`,
-    text: 'We will walk through your current graduate research workflow and show where each step lives in the product.',
-    action: DEMO_CTA,
+    title: "See how the full workflow fits together.",
+    text: "The product page explains the building blocks. The workflow page shows how those blocks move a real research case from supervision to archive.",
+    action: { label: "How it works", to: PATHS.website.howItWorks },
   } satisfies CtaContent,
 };
 
 /* How it works */
 export const HOW_IT_WORKS = {
   hero: {
-    eyebrow: 'How it works',
-    title: 'A graduate research case should never disappear between people.',
+    eyebrow: "How it works",
+    title: "A graduate research case should never disappear between people.",
     text: `${BRAND} keeps each handoff explicit: who owns the next action, what changed, and what the workflow is waiting for.`,
   } satisfies PageHeroContent,
-  strip: {
-    title: 'One continuous research journey',
-    text: 'Every action stays connected to the same case.',
-    steps: ['Submit', 'Review', 'Examine', 'Defend', 'Archive'],
+  journey: {
+    title: "One continuous research journey",
+    text: "Every decision stays connected to the same case history.",
+    steps: [
+      { label: "Submit", glyph: "house", tone: "sky" },
+      { label: "Review", glyph: "card", tone: "teal" },
+      { label: "Examine", glyph: "document", tone: "gold" },
+      { label: "Defend", glyph: "house", tone: "green" },
+      { label: "Archive", glyph: "document", tone: "violet" },
+    ] satisfies IconStep[],
   },
+  ownerNote: "Owns the next action at this stage",
+  /** External examination is owned outside the institution. */
+  externalIndex: 4,
   stages: [
-    { title: 'Supervision', text: 'Working drafts and progress are reviewed with the supervisory team.', owner: 'Supervisor', status: 'Working draft' },
-    { title: 'Formal submission', text: 'The student submits the thesis with the required declarations.', owner: 'Student', status: 'Submitted' },
-    { title: 'Internal review', text: 'The department confirms the thesis is ready for examination.', owner: 'Department', status: 'Under review' },
-    { title: 'Graduate School', text: 'Eligibility and documents are checked and examiners are nominated.', owner: 'Graduate School', status: 'Processing' },
-    { title: 'External examination', text: 'Examiners review the thesis and submit their reports.', owner: 'External examiner', status: 'With examiners' },
-    { title: 'Corrections', text: 'Required corrections are tracked until they are approved.', owner: 'Student', status: 'Corrections' },
-    { title: 'Defense', text: 'The panel meets, records the outcome and signs off.', owner: 'Defense panel', status: 'Scheduled' },
-    { title: 'Final repository', text: 'The approved thesis is deposited and published by policy.', owner: 'Library team', status: 'Archiving' },
+    {
+      title: "Supervision",
+      text: "Working drafts develop privately with supervisors.",
+      owner: "Student + Supervisor",
+      status: "Working stage",
+    },
+    {
+      title: "Formal submission",
+      text: "A formal thesis version is locked for review.",
+      owner: "Student",
+      status: "Submission",
+    },
+    {
+      title: "Internal review",
+      text: "Supervisor decisions are recorded against the exact version.",
+      owner: "Internal supervisors",
+      status: "Review cycle",
+    },
+    {
+      title: "Graduate School",
+      text: "Eligibility, documents and examiner nominations are checked.",
+      owner: "Graduate School",
+      status: "Validation & dispatch",
+    },
+    {
+      title: "External examination",
+      text: "Scoped examiner access, assessments and reports are captured.",
+      owner: "External examiner",
+      status: "Independent assessment",
+    },
+    {
+      title: "Corrections",
+      text: "Required corrections become a new formal version for review.",
+      owner: "Student + Supervisor",
+      status: "Correction cycle",
+    },
+    {
+      title: "Defense",
+      text: "Scheduling, attempts and outcomes are recorded.",
+      owner: "Defense panel",
+      status: "Outcome recorded",
+    },
+    {
+      title: "Final approval & repository",
+      text: "Academic completion is confirmed before repository processing begins.",
+      owner: "Graduate School + Repository",
+      status: "Completion & archive",
+    },
   ] satisfies TimelineStage[],
-  cta: {
-    title: 'Walk through every stage with your team',
-    text: 'We will map your current process to these stages, including the steps that are unique to your institution.',
-    action: DEMO_CTA,
-  } satisfies CtaContent,
+  rule: {
+    title: "The rule beneath every step",
+    text: "Every screen should answer four questions: what is this case, who is responsible now, what should happen next, and what has already happened?",
+  } satisfies BannerContent,
 };
 
 /* For universities */
 export const UNIVERSITIES = {
   hero: {
-    eyebrow: 'For universities',
-    title: 'Graduate research operations need more than a document repository.',
-    text: `${BRAND} gives Graduate Schools and university administrators a structured system for operational visibility, configured workflows and preserved records.`,
+    eyebrow: "For universities",
+    title: "Graduate research operations need more than a document repository.",
+    text: `${BRAND} gives Graduate Schools and university administrators the operational visibility, configurable structure and preserved records needed to run the process institution-wide.`,
   } satisfies PageHeroContent,
   hub: {
-    centre: { label: 'Institution', icon: 'institutions' },
-    nodes: [
-      { label: 'Students', icon: 'students' },
-      { label: 'Faculties', icon: 'academicSetup' },
-      { label: 'Examiners', icon: 'reviews' },
-      { label: 'Records', icon: 'repository' },
-    ],
-  } satisfies { centre: HubNode; nodes: HubNode[] },
+    title: ["Institutional control, without workflow", "fragmentation"],
+    centre: "Your university",
+    points: [
+      { title: "People", caption: "roles & workload" },
+      { title: "Policy", caption: "institution rules" },
+      { title: "Process", caption: "queues & decisions" },
+      { title: "Records", caption: "audit & archive" },
+    ] satisfies HubPoint[],
+  },
+  queues: {
+    title: "Graduate School queues",
+    rows: [
+      { label: "Pending validation", count: 6 },
+      { label: "Overdue reviews", count: 7 },
+      { label: "External reports", count: 9 },
+      { label: "Defense scheduling", count: 11 },
+      { label: "Repository readiness", count: 4 },
+    ] satisfies QueueRow[],
+  },
   features: [
-    { title: 'Centralized process', text: 'One place for every active case, from first submission to final deposit.' },
-    { title: 'Institution-owned structure', text: 'Faculties, departments and programmes configured to match your university.' },
-    { title: 'Supervisor & examiner directories', text: 'Know who is assigned, who is available and who has a conflict.' },
-    { title: 'Defense administration', text: 'Schedule panels, record outcomes and track corrections without spreadsheets.' },
-    { title: 'Audit & governance', text: 'A complete, read-only history of every decision and status change.' },
-    { title: 'Institutional repository', text: 'Approved work flows into a governed, searchable archive.' },
+    {
+      title: "Operational queues",
+      text: "See pending, due soon, overdue and blocked cases by workflow stage.",
+    },
+    {
+      title: "Institution-owned structure",
+      text: "Model programmes, departments, academic years and approved staff assignments.",
+    },
+    {
+      title: "Supervisor & examiner directories",
+      text: "Keep supervisors and examiners identifiable while keeping institution membership and scope explicit.",
+    },
+    {
+      title: "Defense administration",
+      text: "Schedule sessions, panels and attempts, and record outcomes without losing correction history.",
+    },
+    {
+      title: "Audit & governance",
+      text: "Keep role, workflow and high-impact administrative actions attributable.",
+    },
+    {
+      title: "Institutional repository",
+      text: "Publish approved research under clear visibility and embargo policies.",
+    },
   ] satisfies FeatureItem[],
   panel: {
-    title: 'University control stays visible.',
-    text: 'Each institution decides its own workflow, roles and policies. Configuration changes are recorded like any other action.',
+    title: "University control stays visible.",
+    text: "Each institution owns its users, academic structure, configuration, workflow rules and data. Platform support exists to help, not to quietly replace institutional authority.",
     chips: [
-      { label: 'Own workflows', tone: 'success' },
-      { label: 'Own policies', tone: 'info' },
-      { label: 'Change history', tone: 'warning' },
+      { label: "Tenant isolated", tone: "success" },
+      { label: "Scoped authority", tone: "info" },
+      { label: "Approval-based changes", tone: "warning" },
     ] satisfies Chip[],
   },
+  controlPlane: {
+    title: "Institution control plane",
+    text: "One tenant · scoped authority · full audit trail",
+    areas: [
+      { title: "Identity", caption: "Users & roles" },
+      { title: "Academic", caption: "Structure & years" },
+      { title: "Workflow", caption: "Rules & queues" },
+      { title: "Records", caption: "Repository & audit" },
+    ] satisfies HubPoint[],
+    footnote: "Configuration changes remain attributable.",
+  },
   cta: {
-    title: `See ${BRAND} against your institution's real process`,
-    text: 'Bring your current workflow and we will configure a walkthrough around it.',
+    title: `See ${BRAND} against your institution's real process.`,
+    text: "An institutional demo can focus on your Graduate School queues, academic structure, defense process, examiner coordination and repository policy.",
     action: DEMO_CTA,
   } satisfies CtaContent,
 };
@@ -121,120 +253,190 @@ export const UNIVERSITIES = {
 /* Repository */
 export const REPOSITORY = {
   hero: {
-    eyebrow: 'Repository',
-    title: 'Turn completed research into a discoverable institutional record.',
-    text: 'Repository processing begins after academic approval and handles metadata, visibility, embargo and publication without disrupting the academic record.',
+    eyebrow: "Repository",
+    title: "Turn completed research into a discoverable institutional record.",
+    text: "Repository processing begins after academic approval and handles metadata, visibility, embargo and publication readiness without reopening the academic workflow.",
   } satisfies PageHeroContent,
-  visualCaption: 'Research that remains discoverable',
+  visual: {
+    title: "Research that remains discoverable",
+    caption: "Search metadata, programme, year and visibility",
+  },
+  search: {
+    title: "Search institutional research",
+    placeholder: "Search title, student or keyword",
+    emptyText: "No records match this search.",
+    records: [
+      {
+        title: "Adaptive irrigation scheduling for smallholder farms",
+        meta: "MPhil Agricultural Engineering · 2026",
+        visibility: { label: "Public", tone: "success" },
+      },
+      {
+        title: "Speech recognition for low-resource Ghanaian languages",
+        meta: "MPhil Computer Science · 2026",
+        visibility: { label: "Embargo", tone: "warning" },
+      },
+      {
+        title: "Solar microgrid reliability in rural districts",
+        meta: "PhD Renewable Energy · 2025",
+        visibility: { label: "Institution", tone: "info" },
+      },
+    ] satisfies SampleRecord[],
+  },
   metadata: [
-    { title: 'Student & thesis title', text: 'Captured once and carried through to the archive.' },
-    { title: 'Programme & department', text: 'Organised by the structure your institution configures.' },
-    { title: 'Visibility rules', text: 'Public, institution-only or restricted by policy.' },
-    { title: 'Supervisors', text: 'Linked to the people who guided the work.' },
-    { title: 'Keywords & abstract', text: 'Searchable descriptions for discovery.' },
-    { title: 'Embargo dates', text: 'Release happens on schedule, not by accident.' },
+    { title: "Student & thesis title" },
+    { title: "Programme & department" },
+    { title: "Completion year" },
+    { title: "Supervisors" },
+    { title: "Keywords / research area" },
+    { title: "Visibility / embargo status" },
   ] satisfies FeatureItem[],
   panel: {
-    title: 'Publication is a policy decision, not an automatic side effect.',
-    text: 'Approval of a thesis and its publication are separate steps. The library team applies visibility and embargo rules before anything becomes public.',
-    chips: [
-      { label: 'Approved', tone: 'success' },
-      { label: 'Metadata ready', tone: 'info' },
-      { label: 'Embargo', tone: 'warning' },
-      { label: 'Published', tone: 'neutral' },
-    ] satisfies Chip[],
+    title: "Publication is a policy decision, not an automatic side effect.",
+    text: "Institutions can distinguish public, institution-only, restricted and embargoed records. Embargoed full text remains unavailable until the release date, while approved metadata can still be discoverable when policy allows.",
+    steps: [
+      { label: "Approved", tone: "success" },
+      { label: "Metadata ready", tone: "info" },
+      { label: "Embargo", tone: "warning" },
+      { label: "Published", tone: "neutral" },
+    ] satisfies StepPill[],
   },
   integrity: [
-    { title: 'Final approved file', text: 'The archived copy is the one that was approved.' },
-    { title: 'Controlled repository copy', text: 'Changes after deposit are versioned and recorded.' },
-    { title: 'Withdrawn records', text: 'Withdrawals keep a reason and a history.' },
-    { title: 'Retention', text: 'Records are kept according to institutional policy.' },
+    {
+      title: "Final approved thesis",
+      text: "The approved version is the one archived.",
+    },
+    {
+      title: "Controlled repository copy",
+      text: "A new archival copy only with a proper version trail.",
+    },
+    {
+      title: "Withdrawn records",
+      text: "Removed from public discovery without deleting history.",
+    },
+    {
+      title: "Auditable releases",
+      text: "Publication, embargo and visibility decisions stay attributable.",
+    },
   ] satisfies FeatureItem[],
 };
 
 /* Security */
 export const SECURITY = {
   hero: {
-    eyebrow: 'Security',
-    title: 'Institutional boundaries should remain obvious — even during support.',
-    text: `${BRAND} separates identity, institution membership, role context, support impersonation and temporary access, so each institution's data stays its own.`,
+    eyebrow: "Security principles",
+    title:
+      "Institutional boundaries should remain obvious even during support.",
+    text: `${BRAND} separates identity, institution membership, role context, support ownership and temporary tenant-data access instead of collapsing them into one broad permission.`,
   } satisfies PageHeroContent,
-  hub: {
-    centre: { label: 'Protected data', icon: 'lock' },
-    nodes: [
-      { label: 'Tenant', icon: 'institutions' },
-      { label: 'Role scope', icon: 'key' },
-      { label: 'Audit', icon: 'audit' },
-      { label: 'Support', icon: 'support' },
-    ],
-  } satisfies { centre: HubNode; nodes: HubNode[] },
+  shield: [
+    ["Tenant", "isolation"],
+    ["Role & scope", "control"],
+    ["Audit", "history"],
+    ["Support", "access"],
+  ] satisfies [string, string][],
   principles: [
-    { icon: 'institutions', title: 'Tenant isolation', text: 'Every institution has its own users, structure and records.' },
-    { icon: 'key', title: 'Role & scope controls', text: 'People see only the cases their role and scope allow.' },
-    { icon: 'audit', title: 'Immutable history', text: 'Decisions and changes are recorded and cannot be edited away.' },
-    { icon: 'support', title: 'Managed support access', text: 'Support access is requested, approved and time-limited.' },
-    { icon: 'shield', title: 'Protected sign-in', text: 'Sessions and credentials are handled to current security practice.' },
-    { icon: 'file', title: 'Secure file handling', text: 'Thesis files are stored privately and served only to permitted users.' },
+    {
+      title: "Tenant isolation",
+      text: "Each institution has separate users, structure, configuration and records.",
+    },
+    {
+      title: "Role & scope control",
+      text: "Permissions are evaluated in the active institutional context.",
+    },
+    {
+      title: "Immutable history",
+      text: "Major actions, decisions and administrative changes stay attributable.",
+    },
+    {
+      title: "No support impersonation",
+      text: "Platform support acts under its own identity, never as another user.",
+    },
+    {
+      title: "Temporary support access",
+      text: "Institution-approved access is time-limited, scoped and recorded.",
+    },
+    {
+      title: "Read-only operations role",
+      text: "Operations staff see platform health and aggregate metrics, not private research records.",
+    },
   ] satisfies FeatureItem[],
   panel: {
-    title: 'Support escalation is not tenant data authorization.',
-    text: 'Platform support staff cannot browse institutional data by default. Access is granted for a specific case, for a limited time, and every action is logged.',
-    chips: [
-      { label: 'Requested', tone: 'info' },
-      { label: 'Time-limited', tone: 'warning' },
-      { label: 'Fully logged', tone: 'success' },
-    ] satisfies Chip[],
+    title: "Support escalation is not tenant data authorization.",
+    text: "A technical ticket may be escalated inside platform support without exposing private tenant data. If deeper tenant-data access is needed, the request must name the reason, scope and duration, and the institution must explicitly approve it.",
+    steps: [
+      { label: "Request with reason", tone: "info" },
+      { label: "Institution approves", tone: "success" },
+      { label: "Time-limited & logged", tone: "warning" },
+    ] satisfies StepPill[],
   },
   cta: {
-    title: 'Need a deeper institutional security discussion?',
-    text: 'Our team can walk your IT and data protection staff through the architecture and controls.',
-    action: { label: 'Contact security', to: PATHS.website.contact },
+    title: "Need a deeper institutional security discussion?",
+    text: "Security reviews can cover tenancy, support access, storage, audit, operational monitoring and repository visibility requirements.",
+    action: { label: `Contact ${BRAND}`, to: PATHS.website.contact },
   } satisfies CtaContent,
 };
 
 /* About & contact */
 export const ABOUT = {
   hero: {
-    eyebrow: 'About',
-    title: 'Graduate research management built around accountable institutional workflows.',
-    text: `${BRAND} is focused on helping universities run graduate research with clear ownership, preserved history and visible progress.`,
+    eyebrow: "About & contact",
+    title:
+      "Graduate research management built around accountable institutional workflows.",
+    text: `${BRAND} is a COLTEK Technologies product focused on helping universities coordinate the full journey around graduate research from active supervision through final institutional archive.`,
   } satisfies PageHeroContent,
-  strip: {
-    title: 'Graduate research should move through people and institutions without losing context, ownership or history.',
-    steps: ['Student', 'Supervisor', 'Department', 'Examiner', 'Archive'],
+  mission: {
+    overline: `Why ${BRAND} exists`,
+    statement:
+      "Graduate research should move through people and institutions without losing context, ownership or history.",
+    steps: ["Student", "Supervisor", "Graduate School", "Examiner", "Archive"],
   },
   why: {
     title: `Why ${BRAND} exists`,
-    text: 'Graduate research often moves through email threads, shared drives and spreadsheets. Cases stall, history is lost and nobody is sure who acts next. We built a single, accountable record for the whole journey.',
-  } satisfies FeatureItem,
+    text: "Graduate research involves students, supervisors, departments, Graduate School teams, external examiners and repository staff. The problem is rarely the absence of documents; it is the loss of visibility and accountability between handoffs.",
+    steps: ["Draft", "Review", "Decide", "Archive"],
+  },
   goal: {
-    title: 'What the product is trying to make normal',
-    text: 'Every case has a current stage, an action owner, a next step and a complete history — visible to everyone who needs it, and only to them.',
-  } satisfies FeatureItem,
+    title: "What the product is trying to make normal",
+    text: "A university should always be able to see the current stage of a case, who owns the next action, what is blocked, which version is current and which record is ready for archive.",
+    example: {
+      overline: "Current stage",
+      title: "Examiner assignment",
+      owner: "Owner: Graduate School",
+      status: "On track",
+    },
+  },
   contact: {
-    id: 'contact',
-    title: 'Talk to us about your institution.',
-    text: 'Share a little about your Graduate School and we will arrange a walkthrough.',
+    id: "contact",
+    title: "Talk to us about your institution.",
+    text: "Use this enquiry form for institutional demos, product discussions, pilots or security/governance questions.",
     form: {
       roles: [
-        { value: 'graduate-school', label: 'Graduate School' },
-        { value: 'faculty', label: 'Faculty or department' },
-        { value: 'it', label: 'IT or data protection' },
-        { value: 'library', label: 'Library or repository' },
-        { value: 'other', label: 'Other' },
+        { value: "graduate-school", label: "Graduate School" },
+        { value: "faculty", label: "Faculty or department" },
+        { value: "it", label: "IT or data protection" },
+        { value: "library", label: "Library or repository" },
+        { value: "other", label: "Other" },
       ],
-      submitLabel: 'Send enquiry',
-      successTitle: 'Enquiry sent',
-      successText: 'Thank you. Our team will contact you within two working days.',
-      errorTitle: 'Please check the highlighted fields',
+      submitLabel: "Send enquiry",
+      successTitle: "Enquiry sent",
+      successText:
+        "Thank you. Our team will contact you within two working days.",
+      errorTitle: "Please check the highlighted fields",
     } satisfies ContactFormContent,
     topics: {
-      title: 'Institutional conversations',
-      items: ['Product demonstrations', 'Workflow configuration', 'Data migration', 'Repository policy', 'Security reviews'],
+      title: "Institutional conversations",
+      items: [
+        "Graduate School queues",
+        "External examinations",
+        "Defense operations",
+        "Repository policy",
+        "Tenant isolation & support access",
+      ],
     },
     company: {
-      title: 'A COLTEK Technologies product',
-      text: `${BRAND} is designed and built by COLTEK Technologies for universities and graduate schools.`,
+      title: "A COLTEK Technologies product",
+      text: `${BRAND} is designed as a multi-institution product while preserving institution-level ownership, configuration and workflow boundaries.`,
     } satisfies FeatureItem,
   },
 };
