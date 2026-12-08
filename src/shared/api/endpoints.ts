@@ -5,16 +5,20 @@
 export const ENDPOINTS = {
   platform: {
     auth: {
-      signIn: '/auth/sign-in',
-      signOut: '/auth/sign-out',
+      signIn: '/auth/login',
+      signOut: '/auth/logout',
       session: '/auth/session',
     },
     account: {
-      me: '/account/me',
+      me: '/me',
+      contexts: '/me/contexts',
+      selectContext: '/me/context',
     },
     notifications: {
       list: '/notifications',
+      detail: (id: string) => `/notifications/${encodeURIComponent(id)}`,
       markRead: (id: string) => `/notifications/${encodeURIComponent(id)}/read`,
+      markReadBulk: '/notifications/read-bulk',
     },
     institutions: {
       list: '/institutions',
