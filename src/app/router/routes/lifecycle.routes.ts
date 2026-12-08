@@ -3,6 +3,8 @@ import { navItemsForDomain } from '@/app/layouts/navigation';
 import { lazyPage } from '../lazyPage';
 import { PATHS } from '../paths';
 import type { RouteMeta } from '../types';
+import { academicRoutes } from './lifecycle/academic.routes';
+import { studentRoutes as studentWorkspaceRoutes } from './lifecycle/student.routes';
 import { toModuleRoutes } from './moduleRoutes';
 
 /** Research lifecycle routes: students, research cases, supervision. */
@@ -108,4 +110,7 @@ export const lifecycleRoutes: RouteObject[] = [
     PATHS.lifecycle.researchCases,
     PATHS.lifecycle.supervisors,
   ]),
+  // Role workspaces (Developer B): student research workspace and internal academic workspace.
+  studentWorkspaceRoutes,
+  academicRoutes,
 ];

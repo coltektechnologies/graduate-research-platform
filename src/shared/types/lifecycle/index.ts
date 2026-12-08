@@ -1,2 +1,2 @@
-// shared/types/lifecycle — domain-specific modules live here; re-export them from this file.
-export {};
+// shared/types/lifecycle — research lifecycle domain types shared by the student and academic workspaces.
+export type * from './research';
