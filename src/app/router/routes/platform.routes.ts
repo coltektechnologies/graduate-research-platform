@@ -45,6 +45,7 @@ export const platformPublicRoutes: RouteObject[] = [
 
 /** Shared workspace pages used by every institution role. */
 const workspacePages: RouteObject[] = [
+  platformPage(PATHS.platform.notifications, 'Notifications', () => import('@/app/pages/platform/NotificationsPage')),
   platformPage(PATHS.help.home, 'Help & support', () => import('@/app/pages/platform/help/HelpHomePage')),
   platformPage(PATHS.help.newRequest, 'New request', () => import('@/app/pages/platform/help/NewRequestPage')),
   platformPage(PATHS.help.requests, 'My requests', () => import('@/app/pages/platform/help/RequestsPage')),

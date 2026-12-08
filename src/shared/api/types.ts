@@ -22,19 +22,23 @@ export interface ApiErrorPayload {
   code: string;
   message: string;
   details?: unknown;
+  /** Backend request id. Quote it when reporting a problem. */
+  requestId?: string;
 }
 
 export class ApiError extends Error implements ApiErrorPayload {
   readonly status: number;
   readonly code: string;
   readonly details?: unknown;
+  readonly requestId?: string;
 
-  constructor({ status, code, message, details }: ApiErrorPayload) {
+  constructor({ status, code, message, details, requestId }: ApiErrorPayload) {
     super(message);
     this.name = 'ApiError';
     this.status = status;
     this.code = code;
     this.details = details;
+    this.requestId = requestId;
   }
 }
 

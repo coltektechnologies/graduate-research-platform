@@ -1,0 +1,118 @@
+import { APP_CONFIG } from '@/shared/config/app';
+import { ApiError, type HttpMethod, type QueryParams } from './types';
+
+/**
+ * Request helper for the Gale backend (see /api/docs).
+ *
+ * - Sends the HttpOnly session cookie with every request (credentials: 'include').
+ * - Adds X-CSRF-Token on writes, copied from the readable CSRF cookie.
+ * - Adds X-Institution-Id and Idempotency-Key when the operation asks for them.
+ * - Unwraps { success, data, meta } and throws ApiError for { success: false, error }.
+ */
+
+/** Response metadata. Every response carries requestId. */
+export interface GaleMeta {
+  requestId?: string;
+  [key: string]: unknown;
+}
+
+export interface GaleRequestOptions {
+  method?: HttpMethod;
+  query?: QueryParams;
+  body?: unknown;
+  /** Send for operations whose Swagger entry lists the X-Institution-Id header. */
+  institutionId?: string | null;
+  /** Send for operations whose Swagger entry lists the Idempotency-Key header. */
+  idempotent?: boolean;
+  signal?: AbortSignal;
+}
+
+type Envelope<T> =
+  | { success: true; data: T; meta?: GaleMeta }
+  | { success: false; error: { code: string; message?: string; details?: unknown; requestId?: string } };
+
+const WRITE_METHODS: readonly HttpMethod[] = ['POST', 'PUT', 'PATCH', 'DELETE'];
+
+/**
+ * The backend issues a readable CSRF cookie next to the HttpOnly session cookie.
+ * Its exact name is not documented, so take the first cookie whose name mentions csrf.
+ */
+const readCsrfToken = (): string | undefined => {
+  if (typeof document === 'undefined') return undefined;
+  const entry = document.cookie
+    .split(';')
+    .map((part) => part.trim())
+    .find((part) => part.split('=')[0]?.toLowerCase().includes('csrf'));
+  const value = entry?.slice(entry.indexOf('=') + 1);
+  return value ? decodeURIComponent(value) : undefined;
+};
+
+const buildUrl = (path: string, query?: QueryParams): string => {
+  const params = new URLSearchParams();
+  Object.entries(query ?? {}).forEach(([key, value]) => {
+    if (value !== undefined && value !== null && value !== '') params.set(key, String(value));
+  });
+  const search = params.toString();
+  return `${APP_CONFIG.apiBaseUrl}${path}${search ? `?${search}` : ''}`;
+};
+
+/** Calls the backend and returns both data and meta. */
+export async function galeRequest<T>(
+  path: string,
+  { method = 'GET', query, body, institutionId, idempotent, signal }: GaleRequestOptions = {},
+): Promise<{ data: T; meta: GaleMeta }> {
+  const headers = new Headers({ Accept: 'application/json' });
+  if (body !== undefined) headers.set('Content-Type', 'application/json');
+  if (WRITE_METHODS.includes(method)) {
+    const csrf = readCsrfToken();
+    if (csrf) headers.set('X-CSRF-Token', csrf);
+  }
+  if (institutionId) headers.set('X-Institution-Id', institutionId);
+  if (idempotent) headers.set('Idempotency-Key', crypto.randomUUID());
+
+  const controller = new AbortController();
+  const timeout = window.setTimeout(() => controller.abort(), APP_CONFIG.apiTimeoutMs);
+  signal?.addEventListener('abort', () => controller.abort(), { once: true });
+
+  let response: Response;
+  try {
+    response = await fetch(buildUrl(path, query), {
+      method,
+      headers,
+      body: body === undefined ? undefined : JSON.stringify(body),
+      credentials: 'include',
+      signal: controller.signal,
+    });
+  } catch (cause) {
+    if (signal?.aborted) throw cause;
+    throw new ApiError({
+      status: 0,
+      code: controller.signal.aborted ? 'TIMEOUT' : 'NETWORK_ERROR',
+      message: controller.signal.aborted ? 'The service took too long to respond. Try again.' : 'Could not reach the service. Check your connection.',
+    });
+  } finally {
+    window.clearTimeout(timeout);
+  }
+
+  if (response.status === 204) return { data: undefined as T, meta: {} };
+
+  const json = (await response.json().catch(() => null)) as Envelope<T> | null;
+
+  if (!response.ok || !json?.success) {
+    const error = json?.success === false ? json.error : undefined;
+    throw new ApiError({
+      status: response.status,
+      code: error?.code ?? 'UNKNOWN_ERROR',
+      message: error?.message ?? `Request failed with status ${response.status}.`,
+      details: error?.details,
+      requestId: error?.requestId ?? response.headers.get('X-Request-Id') ?? undefined,
+    });
+  }
+
+  return { data: json.data, meta: json.meta ?? {} };
+}
+
+/** Calls the backend and returns only data. */
+export async function gale<T>(path: string, options?: GaleRequestOptions): Promise<T> {
+  return (await galeRequest<T>(path, options)).data;
+}
