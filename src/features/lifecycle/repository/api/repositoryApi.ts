@@ -74,7 +74,7 @@ const toAccess = (visibility: string): RepositoryRecord['access'] =>
   visibility === OPEN_ACCESS ? 'open' : visibility === 'institution' ? 'institution' : 'embargoed';
 
 const toYear = (academicYearLabel: string): number => {
-  const year = academicYearLabel.match(/\d{4}/)?.[0];
+  const year = /\d{4}/.exec(academicYearLabel)?.[0];
   return year ? Number(year) : 0;
 };
 
