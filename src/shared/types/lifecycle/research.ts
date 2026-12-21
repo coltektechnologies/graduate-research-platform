@@ -222,7 +222,10 @@ export interface RepositoryRecord {
   keywords: string[];
   abstract: string;
   access: RepositoryAccess;
-  completedAt: string;
+  completedAt: string | null;
   publishedAt: string;
-  file: StoredFile;
+  academicYearId?: string | null;
+  academicYearLabel?: string | null;
+  downloadAvailable?: boolean;
+  file: StoredFile | null;
 }

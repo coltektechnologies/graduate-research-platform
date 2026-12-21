@@ -42,7 +42,7 @@ API module: `src/features/lifecycle/academic-workspace/api/academicApi.ts`
 | GET | `/api/v1/correction-verifications` | Load correction verification work. |
 | POST | `/api/v1/correction-verifications/{verificationId}/verify`, `/api/v1/correction-verifications/{verificationId}/request-further-changes` | Verify corrections or request further changes. |
 
-Head of Department clearance decisions remain mock-only. The backend does not currently expose the required decision operation, and the API module rejects the write in real mode.
+The Head of Department clearance workflow remains mock-backed end to end: the queue, case clearance details/history, and decisions do not use repository lifecycle endpoints in real mode. The backend does not currently expose the required clearance operations, and the decision API rejects the write in real mode.
 
 ## Graduate School
 
@@ -62,6 +62,16 @@ API module: `src/features/examination/graduate-school/api/researchCasesApi.ts`
 | POST | `/api/v1/graduate-school/submission-validation/{submissionId}/validate` | Validate a submission. |
 | POST | `/api/v1/graduate-school/submission-validation/{submissionId}/return` | Return a submission with a reason. |
 
+## Repository discovery
+
+API module: `src/features/lifecycle/repository/api/repositoryApi.ts`
+
+| Method | Endpoint | Use |
+|---|---|---|
+| GET | `/api/v1/repository/records` | Search published repository records with query, programme, academic-year, and visibility filters. |
+| GET | `/api/v1/repository/records/{recordId}` | Read visible record metadata and current download availability. |
+| GET | `/api/v1/repository/records/{recordId}/download` | Request a 60-second signed URL after the backend rechecks access and embargo status. |
+
 The Graduate School research-case list still uses `useGraduateSchoolWorkflow` mock data. The activation form enrolment selector is also not yet backed by a real enrolment list.
 
 ## Not yet integrated into screens
@@ -71,7 +81,7 @@ The following endpoint groups have paths in `src/shared/api/endpoints.ts`, but a
 - External examiner search, assignment, dispatch, reports, and correction dispatch.
 - Defense eligibility, sessions, slots, and defense attempts/outcomes.
 - Post-defense corrections and post-defense verifications.
-- Academic final approval and repository processing.
+- Academic final approval and repository processing actions (publish, withdraw, reinstate, and file correction).
 
 An endpoint path in the shared map alone does not mean that its API call or screen workflow is integrated.
 
