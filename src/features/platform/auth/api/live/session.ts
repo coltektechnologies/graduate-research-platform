@@ -1,8 +1,11 @@
+import { ApiError, clearInstitutionId, ENDPOINTS, gale, getInstitutionId, setInstitutionId } from '@/shared/api';
 import { APP_CONFIG } from '@/shared/config/app';
-import { ApiError, apiClient, AUTH_ENDPOINTS, getActiveInstitutionId, ME_ENDPOINTS, setActiveInstitutionId } from '@/shared/api';
 import type { RoleKey, SessionUser } from '@/shared/types/platform';
 import { institutionRoleFor, platformRoleFor } from './roles';
 import type { ContextsResponse, InstitutionContext, MeResponse, ProfileResponse } from './types';
+
+const AUTH = ENDPOINTS.platform.auth;
+const ACCOUNT = ENDPOINTS.platform.account;
 
 /** Thrown when a signed-in account has no workspace the app can open. */
 export class NoWorkspaceError extends Error {
@@ -20,13 +23,11 @@ const displayName = (profile: ProfileResponse | null, email: string): string =>
   profile?.official?.officialName ?? profile?.preferredName ?? email.split('@')[0] ?? email;
 
 const readProfile = (institutionId: string | null): Promise<ProfileResponse | null> =>
-  apiClient
-    .get<ProfileResponse>(ME_ENDPOINTS.profile, { institution: institutionId ?? false })
-    .catch(() => null);
+  gale<ProfileResponse>(ACCOUNT.profile, { institutionId }).catch(() => null);
 
 /** The tab's saved institution if it is still eligible, otherwise the first one with a known workspace. */
 const chooseInstitution = (contexts: InstitutionContext[]): { context: InstitutionContext; role: RoleKey } | null => {
-  const saved = getActiveInstitutionId();
+  const saved = getInstitutionId();
   const ordered = [...contexts].sort((a, b) => Number(b.institutionId === saved) - Number(a.institutionId === saved));
   for (const context of ordered) {
     const role = institutionRoleFor(context.roles.map((item) => item.key));
@@ -41,20 +42,17 @@ const chooseInstitution = (contexts: InstitutionContext[]): { context: Instituti
  */
 export async function loadSessionUser(): Promise<SessionUser | null> {
   try {
-    await apiClient.get(AUTH_ENDPOINTS.session);
+    await gale(AUTH.session);
   } catch (error) {
     if (isSignedOut(error)) return null;
     throw error;
   }
 
-  const [me, contexts] = await Promise.all([
-    apiClient.get<MeResponse>(ME_ENDPOINTS.me),
-    apiClient.get<ContextsResponse>(ME_ENDPOINTS.contexts),
-  ]);
+  const [me, contexts] = await Promise.all([gale<MeResponse>(ACCOUNT.me), gale<ContextsResponse>(ACCOUNT.contexts)]);
 
   const platformRole = contexts.platformContext ? platformRoleFor(contexts.platformContext.roles.map((item) => item.key)) : null;
   if (platformRole) {
-    setActiveInstitutionId(null);
+    clearInstitutionId();
     const profile = await readProfile(null);
     return {
       id: me.actor.id,
@@ -71,7 +69,7 @@ export async function loadSessionUser(): Promise<SessionUser | null> {
 
   const chosen = chooseInstitution(contexts.contexts);
   if (!chosen) throw new NoWorkspaceError();
-  setActiveInstitutionId(chosen.context.institutionId);
+  setInstitutionId(chosen.context.institutionId);
   const profile = await readProfile(chosen.context.institutionId);
 
   return {
@@ -90,8 +88,8 @@ export async function loadSessionUser(): Promise<SessionUser | null> {
 /** Ends the backend session. Always clears this tab's institution choice. */
 export async function endSession(): Promise<void> {
   try {
-    await apiClient.post(AUTH_ENDPOINTS.logout);
+    await gale(AUTH.signOut, { method: 'POST' });
   } finally {
-    setActiveInstitutionId(null);
+    clearInstitutionId();
   }
 }

@@ -1,9 +1,7 @@
-import { isLiveArea } from '@/shared/api';
+import { APP_CONFIG } from '@/shared/config/app';
 
-/** Name used in VITE_LIVE_API to connect sign-in to the real backend. */
-export const AUTH_AREA = 'auth';
-
-export const isAuthLive = (): boolean => isLiveArea(AUTH_AREA);
+/** Sign in uses the real backend whenever mocks are off (VITE_ENABLE_MOCKS=false). */
+export const isAuthLive = (): boolean => !APP_CONFIG.useMocks;
 
 /**
  * Sign-in options that exist in the screens but are not offered by the

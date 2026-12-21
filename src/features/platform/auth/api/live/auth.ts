@@ -1,4 +1,4 @@
-import { ApiError, apiClient, AUTH_ENDPOINTS } from '@/shared/api';
+import { ApiError, ENDPOINTS, gale } from '@/shared/api';
 import type {
   AuthenticatorSetup,
   AuthErrorCode,
@@ -7,10 +7,12 @@ import type {
   PlatformSignInResult,
   SignedIn,
 } from '@/features/platform/auth/types';
+import { AuthError } from '../errors';
 import { endSession, loadSessionUser, NoWorkspaceError } from './session';
 import type { AuthUser, InvitationResponse, LoginResponse } from './types';
 import { sessionStore } from '@/mocks';
-import { AuthError } from '../errors';
+
+const AUTH = ENDPOINTS.platform.auth;
 
 /*
  * Steps between screens (challenge ids, recovery flows, setup tokens) are kept
@@ -95,10 +97,9 @@ const startSession = async (): Promise<SignedIn> => {
 };
 
 const login = (email: string, password: string, institutionKey?: string) =>
-  apiClient.post<LoginResponse>(AUTH_ENDPOINTS.login, {
-    email: email.trim(),
-    password,
-    ...(institutionKey ? { institutionKey } : {}),
+  gale<LoginResponse>(AUTH.signIn, {
+    method: 'POST',
+    body: { email: email.trim(), password, ...(institutionKey ? { institutionKey } : {}) },
   });
 
 const isPrivileged = (user: AuthUser) => user.assuranceProfile === 'platform_privileged';
@@ -134,7 +135,7 @@ export const verifyInstitutionEmailCode = (code: string): Promise<SignedIn> =>
   run(async () => {
     const { loginFlow } = readPending();
     if (!loginFlow) throw new AuthError('session_expired');
-    await apiClient.post(AUTH_ENDPOINTS.loginEmailVerify, { flow: loginFlow, code: code.replace(/\s/g, '') });
+    await gale(AUTH.verifyEmailCode, { method: 'POST', body: { flow: loginFlow, code: code.replace(/\s/g, '') } });
     return startSession();
   }, 'invalid_code');
 
@@ -143,7 +144,7 @@ export const resendInstitutionEmailCode = (): Promise<void> =>
   run(async () => {
     const { loginFlow } = readPending();
     if (!loginFlow) throw new AuthError('session_expired');
-    await apiClient.post(AUTH_ENDPOINTS.verificationResend, { flow: loginFlow });
+    await gale(AUTH.resendCode, { method: 'POST', body: { flow: loginFlow } });
   });
 
 /** First step of platform sign in. Privileged accounts always continue to the authenticator step. */
@@ -165,16 +166,16 @@ export const verifyAuthenticatorCode = (code: string): Promise<SignedIn> =>
   run(async () => {
     const { challengeId } = readPending();
     if (!challengeId) throw new AuthError('session_expired');
-    await apiClient.post(AUTH_ENDPOINTS.mfaVerify, { challengeId, code: code.replace(/\s/g, '') });
+    await gale(AUTH.verifyMfa, { method: 'POST', body: { challengeId, code: code.replace(/\s/g, '') } });
     return startSession();
   }, 'invalid_code');
 
 /** Starts password recovery. Always succeeds, so the screen never reveals whether an account exists. */
 export const requestPasswordReset = (email: string, institutionKey: string | null): Promise<{ email: string }> =>
   run(async () => {
-    const result = await apiClient.post<{ flow: string }>(AUTH_ENDPOINTS.passwordForgot, {
-      email: email.trim(),
-      ...(institutionKey ? { institutionKey } : {}),
+    const result = await gale<{ flow: string }>(AUTH.forgotPassword, {
+      method: 'POST',
+      body: { email: email.trim(), ...(institutionKey ? { institutionKey } : {}) },
     });
     updatePending({ email: email.trim(), recoveryFlow: result.flow });
     return { email: email.trim() };
@@ -187,14 +188,17 @@ export const resetPassword = (password: string, code: string): Promise<void> =>
   run(async () => {
     const { recoveryFlow } = readPending();
     if (!recoveryFlow) throw new AuthError('session_expired');
-    await apiClient.post(AUTH_ENDPOINTS.passwordReset, { flow: recoveryFlow, code: code.replace(/\s/g, ''), newPassword: password });
+    await gale(AUTH.resetPassword, {
+      method: 'POST',
+      body: { flow: recoveryFlow, code: code.replace(/\s/g, ''), newPassword: password },
+    });
     clearPending();
   }, 'invalid_code');
 
 /** Accepts an invitation with a new password. Platform staff continue to authenticator setup. */
 export const acceptInvitation = (token: string, password: string): Promise<InvitationResult> =>
   run(async () => {
-    const result = await apiClient.post<InvitationResponse>(AUTH_ENDPOINTS.invitationAccept, { token, password });
+    const result = await gale<InvitationResponse>(AUTH.acceptInvitation, { method: 'POST', body: { token, password } });
     if (result.status === 'mfa_setup_required') {
       writePending({ setupToken: result.setupToken });
       return { next: 'mfa_setup' };
@@ -217,7 +221,7 @@ export const startAuthenticatorSetup = (): Promise<AuthenticatorSetup> => {
   if (!setupToken) return Promise.reject(new AuthError('session_expired'));
   if (setupRequest?.token !== setupToken) {
     const result = run(async () => {
-      const { provisioningUri } = await apiClient.post<{ provisioningUri: string }>(AUTH_ENDPOINTS.mfaSetup, { setupToken });
+      const { provisioningUri } = await gale<{ provisioningUri: string }>(AUTH.setupMfa, { method: 'POST', body: { setupToken } });
       const secret = new URL(provisioningUri).searchParams.get('secret') ?? '';
       return { provisioningUri, manualKey: secret.replace(/(.{4})/g, '$1 ').trim() };
     });
@@ -231,7 +235,7 @@ export const confirmAuthenticatorSetup = (code: string): Promise<SignedIn> =>
   run(async () => {
     const { setupToken } = readPending();
     if (!setupToken) throw new AuthError('session_expired');
-    await apiClient.post(AUTH_ENDPOINTS.mfaConfirm, { setupToken, code: code.replace(/\s/g, '') });
+    await gale(AUTH.confirmMfa, { method: 'POST', body: { setupToken, code: code.replace(/\s/g, '') } });
     setupRequest = null;
     return startSession();
   }, 'invalid_code');

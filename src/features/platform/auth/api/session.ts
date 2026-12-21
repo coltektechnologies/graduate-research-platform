@@ -1,6 +1,6 @@
 import { sessionStore } from '@/mocks';
-import { loadSessionUser } from './live/session';
 import { signOut } from './live/auth';
+import { loadSessionUser } from './live/session';
 
 /**
  * Restores the signed-in user from the backend session cookie on startup.
