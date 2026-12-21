@@ -37,7 +37,7 @@ function TitleDialog({ open, onClose, researchCase, amendment }: TitleDialogProp
 
   const send = async (version: number) => {
     const fingerprint = `${researchCase.id}:${title.trim()}:${note.trim()}:${amendment}`;
-    if (!retry.current || retry.current.fingerprint !== fingerprint) {
+    if (retry.current?.fingerprint !== fingerprint) {
       retry.current = { fingerprint, key: crypto.randomUUID() };
     }
     try {

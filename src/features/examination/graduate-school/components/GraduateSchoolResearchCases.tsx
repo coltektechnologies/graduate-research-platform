@@ -137,7 +137,7 @@ export function GraduateSchoolResearchCaseDetail({ caseId }: { caseId: string })
       ? { type: 'approve', caseId, proposalId, expectedRevision: title.data.caseRevision }
       : { type: 'request_changes', caseId, proposalId, expectedRevision: title.data.caseRevision, comment: comment.trim() };
     const fingerprint = JSON.stringify(command);
-    if (!titleRetry.current || titleRetry.current.fingerprint !== fingerprint) {
+    if (titleRetry.current?.fingerprint !== fingerprint) {
       titleRetry.current = { fingerprint, key: crypto.randomUUID() };
     }
     const idempotencyKey = titleRetry.current?.key;
