@@ -48,7 +48,7 @@ export function ForgotPasswordScreen({
         : undefined;
     setError(message);
     if (message) return;
-    const result = await request.mutate(email);
+    const result = await request.mutate(email, tenantKey);
     onSent(result.email);
   };
 

@@ -11,7 +11,11 @@ export type AuthErrorCode =
   | 'invitation_not_found'
   | 'session_expired'
   | 'code_not_sent'
-  | 'recovery_code_used';
+  | 'recovery_code_used'
+  | 'account_unavailable'
+  | 'origin_not_allowed'
+  | 'no_workspace'
+  | 'service_unavailable';
 
 /** Ways a platform user can complete the second sign-in step. */
 export type MfaMethod = 'app' | 'email' | 'recovery';
@@ -43,4 +47,16 @@ export interface PlatformSignInResult {
 
 export interface SignedIn {
   role: RoleKey;
+}
+
+/** Institution sign in either finishes, or asks for the code emailed to the user. */
+export type InstitutionSignInResult = SignedIn | { next: 'email_code'; email: string };
+
+/** Second step for a privileged invitation: authenticator setup. */
+export type InvitationResult = SignedIn | { next: 'mfa_setup' };
+
+/** Details for authenticator setup: the key typed into the app, and the full link for a QR code. */
+export interface AuthenticatorSetup {
+  manualKey: string;
+  provisioningUri: string;
 }

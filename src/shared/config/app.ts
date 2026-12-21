@@ -19,7 +19,9 @@ export const APP_CONFIG = {
     'One place for graduate research and thesis lifecycles from proposal and supervision through examination, defense and the institutional repository.',
   organisation: 'Gale',
   supportEmail: import.meta.env.VITE_SUPPORT_EMAIL ?? 'support@example.edu',
-  apiBaseUrl: import.meta.env.VITE_API_BASE_URL ?? '/api',
+  apiBaseUrl: import.meta.env.VITE_API_BASE_URL ?? '/api/v1',
+  /** False only when VITE_ENABLE_MOCKS=false: then feature APIs call the real backend. */
+  useMocks: import.meta.env.VITE_ENABLE_MOCKS !== 'false',
   apiTimeoutMs: Number(import.meta.env.VITE_API_TIMEOUT_MS ?? 15000),
   email: {
     /** Domains allowed for platform staff invitations. Empty means any provider. */
@@ -28,6 +30,8 @@ export const APP_CONFIG = {
   storageKeys: {
     theme: 'rts.theme',
     authToken: 'rts.auth.token',
+    /** Per-tab institution workspace sent as X-Institution-Id. */
+    institutionId: 'rts.institution.id',
     sidebarCollapsed: 'rts.sidebar.collapsed',
   },
 } as const;

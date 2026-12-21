@@ -27,7 +27,7 @@ export function ResetLinkSentScreen({ tenantKey, email, links }: ResetLinkSentSc
   const address = email ?? TEXT.fallbackEmail;
 
   const onResend = async () => {
-    await resend.mutate(address);
+    await resend.mutate(address, tenantKey);
     toast.success(TEXT.resent, TEXT.resentDetail);
   };
 
