@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react';
+import { useRef, useState, type FormEvent } from 'react';
 import { TitleStatusBadge } from '@/shared/components/lifecycle';
 import { Button, Card, CardHeader, ConflictDialog, Dialog, Input, Panel, Textarea } from '@/shared/components/ui';
 import { useConflict } from '@/shared/hooks/useConflict';
@@ -32,11 +32,17 @@ function TitleDialog({ open, onClose, researchCase, amendment }: TitleDialogProp
   const [title, setTitle] = useState(latest?.status === 'changes_requested' ? latest.title : '');
   const [note, setNote] = useState('');
   const [errors, setErrors] = useState<{ title?: string; note?: string }>({});
+  const retry = useRef<{ fingerprint: string; key: string } | null>(null);
   const D = TEXT.dialog;
 
   const send = async (version: number) => {
+    const fingerprint = `${researchCase.id}:${title.trim()}:${note.trim()}:${amendment}`;
+    if (retry.current?.fingerprint !== fingerprint) {
+      retry.current = { fingerprint, key: crypto.randomUUID() };
+    }
     try {
-      await submit.mutate(user, researchCase.id, { title: title.trim(), note: note.trim() }, version);
+      await submit.mutate(user, researchCase.id, { title: title.trim(), note: note.trim() }, version, retry.current.key);
+      retry.current = null;
       toast.success(TEXT.submitted);
       clear();
       onClose();

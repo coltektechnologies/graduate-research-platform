@@ -25,7 +25,7 @@ export function RepositoryRecordScreen({ recordId, links }: RepositoryRecordScre
   const onDownload = async () => {
     try {
       const file = await download.mutate(user, recordId);
-      downloadStoredFile(file);
+      if (file) downloadStoredFile(file);
       toast.success(TEXT.downloaded);
     } catch (caught) {
       toast.error(TEXT.downloadFailed, caught instanceof Error ? caught.message : undefined);
@@ -49,8 +49,8 @@ export function RepositoryRecordScreen({ recordId, links }: RepositoryRecordScre
               <p className="type-caption text-fg-muted">{TEXT.supervisors(item.supervisors.join(' · '))}</p>
               <p className="type-caption text-fg-muted">{TEXT.keywords(item.keywords.join(' · '))}</p>
             </div>
-            <Button leftIcon="download" onClick={() => void onDownload()} loading={download.pending} disabled={item.access === 'embargoed'}>
-              {item.access === 'embargoed' ? TEXT.embargoed : TEXT.download}
+            <Button leftIcon="download" onClick={() => void onDownload()} loading={download.pending} disabled={item.downloadAvailable === false || item.access === 'embargoed'}>
+              {item.downloadAvailable === false || item.access === 'embargoed' ? TEXT.embargoed : TEXT.download}
             </Button>
           </Card>
           <Card padding="lg">
@@ -63,7 +63,11 @@ export function RepositoryRecordScreen({ recordId, links }: RepositoryRecordScre
             </Panel>
             <Card padding="lg">
               <CardHeader title={TEXT.completion} />
-              <p className="type-body text-fg-muted">{TEXT.completionText(formatDate(item.completedAt), formatDate(item.publishedAt))}</p>
+              <p className="type-body text-fg-muted">
+                {item.completedAt
+                  ? TEXT.completionText(formatDate(item.completedAt), formatDate(item.publishedAt))
+                  : TEXT.publicationText(formatDate(item.publishedAt))}
+              </p>
             </Card>
           </div>
         </div>

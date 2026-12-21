@@ -53,13 +53,13 @@ export function RepositorySearchScreen({ links }: LinksProps) {
         <Card padding="md" className="grid animate-rise grid-cols-1 items-end gap-3 md:grid-cols-[repeat(3,minmax(0,1fr))_auto]">
           <Select
             label={TEXT.programme}
-            options={[{ value: 'all', label: TEXT.allProgrammes }, ...(facets.data?.programmes ?? []).map((value) => ({ value, label: value }))]}
+            options={[{ value: 'all', label: TEXT.allProgrammes }, ...(facets.data?.programmes ?? [])]}
             value={filters.programme}
             onChange={(event) => update({ programme: event.target.value })}
           />
           <Select
             label={TEXT.year}
-            options={[{ value: 'all', label: TEXT.allYears }, ...(facets.data?.years ?? []).map((value) => ({ value, label: value }))]}
+            options={[{ value: 'all', label: TEXT.allYears }, ...(facets.data?.years ?? [])]}
             value={filters.year}
             onChange={(event) => update({ year: event.target.value })}
           />

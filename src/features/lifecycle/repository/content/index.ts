@@ -36,6 +36,7 @@ export const RECORD_TEXT = {
   },
   completion: 'Completion context',
   completionText: (completed: string, published: string) => `Academic completion recorded ${completed} · Repository published ${published}.`,
+  publicationText: (published: string) => `Repository published ${published}.`,
   downloaded: 'Download started',
   downloadFailed: 'Download unavailable',
 } as const;

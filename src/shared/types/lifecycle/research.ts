@@ -49,6 +49,8 @@ export interface StoredFile {
   name: string;
   sizeBytes: number;
   uploadedAt: string;
+  /** Original browser file retained until the real two-step upload completes. */
+  sourceFile?: File;
 }
 
 export interface WorkingDraft {
@@ -220,7 +222,10 @@ export interface RepositoryRecord {
   keywords: string[];
   abstract: string;
   access: RepositoryAccess;
-  completedAt: string;
+  completedAt: string | null;
   publishedAt: string;
-  file: StoredFile;
+  academicYearId?: string | null;
+  academicYearLabel?: string | null;
+  downloadAvailable?: boolean;
+  file: StoredFile | null;
 }

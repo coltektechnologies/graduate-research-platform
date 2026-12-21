@@ -16,3 +16,8 @@ export interface RepositoryFilters {
   year: string;
   access: RepositoryAccess | 'all';
 }
+
+export interface RepositoryFacet {
+  value: string;
+  label: string;
+}

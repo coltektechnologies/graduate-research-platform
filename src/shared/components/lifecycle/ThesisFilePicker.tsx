@@ -49,7 +49,7 @@ export function ThesisFilePicker({ label, hint, value, onChange, badge, disabled
     setUploading(true);
     window.setTimeout(() => {
       setUploading(false);
-      onChange({ name: file.name, sizeBytes: file.size, uploadedAt: new Date().toISOString() });
+      onChange({ name: file.name, sizeBytes: file.size, uploadedAt: new Date().toISOString(), sourceFile: file });
     }, UPLOAD_MS);
   };
 

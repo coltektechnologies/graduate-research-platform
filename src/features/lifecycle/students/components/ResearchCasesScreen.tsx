@@ -3,24 +3,23 @@ import { Link } from 'react-router-dom';
 import { STAGE_LABELS, StageBadge } from '@/shared/components/lifecycle';
 import { buttonClasses, Card, EmptyState, Input, PageHeader, Panel, QueryView, Select, SkeletonList, StatusBadge } from '@/shared/components/ui';
 import { useCurrentUser } from '@/shared/hooks/useSession';
-import type { CaseStatus, ResearchCase } from '@/shared/types/lifecycle';
+import type { CaseStatus } from '@/shared/types/lifecycle';
 import { formatDate } from '@/shared/utils/format';
-import { caseTitle } from '@/shared/utils/lifecycle';
 import { staggerStyle } from '@/shared/utils/stagger';
 import { CASES_TEXT } from '@/features/lifecycle/students/content';
-import { useMyCases } from '@/features/lifecycle/students/hooks';
-import type { LinksProps, StudentLinks } from '@/features/lifecycle/students/types';
+import { useVisibleResearchCases } from '@/features/lifecycle/students/hooks';
+import type { LinksProps, StudentCaseListItem, StudentLinks } from '@/features/lifecycle/students/types';
 
 const TEXT = CASES_TEXT;
 type StatusFilter = CaseStatus | 'all';
 
-const matches = (item: ResearchCase, query: string, status: StatusFilter) => {
+const matches = (item: StudentCaseListItem, query: string, status: StatusFilter) => {
   const text = query.trim().toLowerCase();
-  const haystack = `${caseTitle(item)} ${item.programme} ${item.id}`.toLowerCase();
+  const haystack = `${item.title} ${item.programme} ${item.id}`.toLowerCase();
   return (status === 'all' || item.status === status) && (!text || haystack.includes(text));
 };
 
-function ActiveCaseCard({ item, links }: { item: ResearchCase; links: StudentLinks }) {
+function ActiveCaseCard({ item, links }: { item: StudentCaseListItem; links: StudentLinks }) {
   return (
     <Card padding="lg" className="flex flex-col gap-5">
       <div className="flex flex-wrap gap-2">
@@ -28,7 +27,7 @@ function ActiveCaseCard({ item, links }: { item: ResearchCase; links: StudentLin
         <StageBadge status={item.stage} />
       </div>
       <div className="flex flex-col gap-1.5">
-        <h3 className="type-section text-fg">{caseTitle(item)}</h3>
+        <h3 className="type-section text-fg">{item.title}</h3>
         <p className="type-body text-fg-muted">{`${item.programme} · ${item.academicYear} · ${item.id}`}</p>
       </div>
       <div className="grid grid-cols-1 items-end gap-4 md:grid-cols-[1.2fr_1fr_1fr_auto]">
@@ -52,13 +51,13 @@ function ActiveCaseCard({ item, links }: { item: ResearchCase; links: StudentLin
   );
 }
 
-function PreviousCaseCard({ item, links }: { item: ResearchCase; links: StudentLinks }) {
+function PreviousCaseCard({ item, links }: { item: StudentCaseListItem; links: StudentLinks }) {
   return (
     <Card padding="lg" className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
       <div className="flex flex-col gap-3">
         <StatusBadge tone="neutral">{TEXT.completedBadge}</StatusBadge>
         <div className="flex flex-col gap-1.5">
-          <h3 className="type-card-heading text-fg">{caseTitle(item)}</h3>
+          <h3 className="type-card-heading text-fg">{item.title}</h3>
           <p className="type-body text-fg-muted">{`${item.programme} · ${item.academicYear} · ${item.id}`}</p>
         </div>
         {item.completedAt && <p className="type-label text-fg-muted">{TEXT.completed(formatDate(item.completedAt), true)}</p>}
@@ -72,7 +71,7 @@ function PreviousCaseCard({ item, links }: { item: ResearchCase; links: StudentL
 
 /** Active and historical research cases (Figma S02). */
 export function ResearchCasesScreen({ links }: LinksProps) {
-  const cases = useMyCases();
+  const cases = useVisibleResearchCases();
   const [query, setQuery] = useState('');
   const [status, setStatus] = useState<StatusFilter>('all');
   const filtered = useMemo(() => (cases.data ?? []).filter((item) => matches(item, query, status)), [cases.data, query, status]);
