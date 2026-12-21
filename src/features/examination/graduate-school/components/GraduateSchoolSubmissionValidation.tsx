@@ -3,8 +3,10 @@ import { Link } from 'react-router-dom';
 import { PATHS, buildPath } from '@/app/router/paths';
 import { Button, Card, Input, PageHeader, StatusBadge, buttonClasses, type BadgeTone } from '@/shared/components/ui';
 import { useToast } from '@/shared/hooks/useToast';
+import { APP_CONFIG } from '@/shared/config/app';
+import { useQuery } from '@/shared/hooks/useQuery';
+import { getSubmissionValidation, listSubmissionValidations, returnGraduateSchoolSubmission, validateGraduateSchoolSubmission } from '../api/researchCasesApi';
 import { updateSubmissionValidation } from '@/mocks/graduateSchoolWorkflows';
-import { useGraduateSchoolWorkflow } from '../hooks/useGraduateSchoolWorkflow';
 import { WORKFLOW_TEXT as TEXT } from '../content/workflows';
 import type { SubmissionValidation, ValidationStatus } from '../types/workflows';
 
@@ -14,17 +16,9 @@ const validationTone: Record<ValidationStatus, BadgeTone> = {
   Validated: 'success',
 };
 
-const validationNotFound = () => (
-  <Card padding="lg" className="flex flex-col items-start gap-4">
-    <p className="text-body text-fg-muted">{TEXT.validation.empty}</p>
-    <Link to={PATHS.examination.submissionValidation} className={buttonClasses({ variant: 'secondary' })}>
-      {TEXT.validation.title}
-    </Link>
-  </Card>
-);
-
 export function GraduateSchoolSubmissionValidation() {
-  const { validations } = useGraduateSchoolWorkflow();
+  const queue = useQuery('graduate-school:submission-validation', listSubmissionValidations);
+  const validations = queue.data ?? [];
   const [status, setStatus] = useState<ValidationStatus>('New');
   const [query, setQuery] = useState('');
   const filtered = validations.filter(
@@ -63,6 +57,8 @@ export function GraduateSchoolSubmissionValidation() {
           onChange={(event) => setQuery(event.target.value)}
         />
       </div>
+      {queue.status === 'loading' && <Card padding="lg"><p className="text-body text-fg-muted">Loading submissions…</p></Card>}
+      {queue.status === 'error' && <Card padding="lg" className="flex flex-col items-start gap-3"><p role="alert" className="text-body text-danger">{queue.error?.message ?? 'Could not load submissions.'}</p><Button variant="secondary" onClick={queue.refetch}>Retry</Button></Card>}
       {filtered.length ? (
         <ul className="flex flex-col gap-4">
           {filtered.map((item) => (
@@ -107,19 +103,32 @@ function ValidationQueueRow({ item }: { item: SubmissionValidation }) {
 }
 
 export function GraduateSchoolSubmissionValidationDetail({ caseId }: { caseId: string }) {
-  const { validations } = useGraduateSchoolWorkflow();
-  const record = validations.find((item) => item.caseId === caseId);
+  const query = useQuery(`graduate-school:submission-validation:${caseId}`, () => getSubmissionValidation(caseId));
+  const record = query.data;
   const toast = useToast();
   const [reason, setReason] = useState('Missing Form 3E — upload required before external dispatch.');
-  if (!record) return validationNotFound();
+  const [pending, setPending] = useState(false);
+  if (query.status === 'loading') return <Card padding="lg"><p className="text-body text-fg-muted">Loading submission…</p></Card>;
+  if (query.status === 'error' || !record) return <Card padding="lg" className="flex flex-col items-start gap-3"><p role="alert" className="text-body text-danger">{query.error?.message ?? TEXT.validation.empty}</p><div className="flex gap-2"><Button variant="secondary" onClick={query.refetch}>Retry</Button><Link to={PATHS.examination.submissionValidation} className={buttonClasses({ variant: 'secondary' })}>{TEXT.validation.title}</Link></div></Card>;
 
-  const handleDecision = (decision: 'validated' | 'blocked') => {
-    const result = updateSubmissionValidation(caseId, decision, reason);
-    if (!result.ok) {
-      toast.warning(TEXT.validation.title, result.message);
-      return;
+  const handleDecision = async (decision: 'validated' | 'blocked') => {
+    setPending(true);
+    try {
+      if (APP_CONFIG.useMocks) {
+        const result = updateSubmissionValidation(caseId, decision, reason);
+        if (!result.ok) throw new Error(result.message);
+      } else if (decision === 'validated') {
+        await validateGraduateSchoolSubmission(record);
+      } else {
+        await returnGraduateSchoolSubmission(record, reason);
+      }
+      toast.success(decision === 'validated' ? TEXT.validation.validated : TEXT.validation.blocked);
+      query.refetch();
+    } catch (error) {
+      toast.warning(TEXT.validation.title, error instanceof Error ? error.message : 'Could not update the submission.');
+    } finally {
+      setPending(false);
     }
-    toast.success(decision === 'validated' ? TEXT.validation.validated : TEXT.validation.blocked);
   };
 
   return (
@@ -141,7 +150,7 @@ export function GraduateSchoolSubmissionValidationDetail({ caseId }: { caseId: s
             <p className="mt-2 text-caption text-fg-muted">PDF · {record.fileSize} · immutable submitted version</p>
           </div>
           <p className="text-body text-fg">{record.fileChecks}</p>
-          <Button variant="secondary" onClick={() => toast.info(TEXT.validation.openDocument, 'No document preview is attached to this local mock record.')}>
+          <Button variant="secondary" onClick={() => toast.info(TEXT.validation.openDocument, 'The backend does not expose a Graduate School validation file-download action for this item yet.')}>
             {TEXT.validation.openDocument}
           </Button>
           {record.blockReason && <p className="text-caption text-danger">{record.blockReason}</p>}
@@ -170,10 +179,10 @@ export function GraduateSchoolSubmissionValidationDetail({ caseId }: { caseId: s
             value={reason}
             onChange={(event) => setReason(event.target.value)}
           />
-          <Button variant="secondary" onClick={() => handleDecision('blocked')}>
+          <Button variant="secondary" onClick={() => void handleDecision('blocked')} disabled={pending}>
             {TEXT.validation.block}
           </Button>
-          <Button onClick={() => handleDecision('validated')} disabled={record.status === 'Validated'}>
+          <Button onClick={() => void handleDecision('validated')} disabled={pending || record.status === 'Validated'}>
             {TEXT.validation.markValidated}
           </Button>
         </div>

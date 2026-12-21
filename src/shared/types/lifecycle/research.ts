@@ -49,6 +49,8 @@ export interface StoredFile {
   name: string;
   sizeBytes: number;
   uploadedAt: string;
+  /** Original browser file retained until the real two-step upload completes. */
+  sourceFile?: File;
 }
 
 export interface WorkingDraft {

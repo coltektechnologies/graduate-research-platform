@@ -25,6 +25,8 @@ export interface GaleRequestOptions {
   /** Send for operations whose Swagger entry lists the Idempotency-Key header. */
   idempotent?: boolean;
   signal?: AbortSignal;
+  /** Reuse this key only when retrying the exact same operation. */
+  idempotencyKey?: string;
 }
 
 type Envelope<T> =
@@ -59,7 +61,7 @@ const buildUrl = (path: string, query?: QueryParams): string => {
 /** Calls the backend and returns both data and meta. */
 export async function galeRequest<T>(
   path: string,
-  { method = 'GET', query, body, institutionId, idempotent, signal }: GaleRequestOptions = {},
+  { method = 'GET', query, body, institutionId, idempotent, signal, idempotencyKey }: GaleRequestOptions = {},
 ): Promise<{ data: T; meta: GaleMeta }> {
   const headers = new Headers({ Accept: 'application/json' });
   if (body !== undefined) headers.set('Content-Type', 'application/json');
@@ -68,7 +70,11 @@ export async function galeRequest<T>(
     if (csrf) headers.set('X-CSRF-Token', csrf);
   }
   if (institutionId) headers.set('X-Institution-Id', institutionId);
-  if (idempotent) headers.set('Idempotency-Key', crypto.randomUUID());
+  if (idempotencyKey) {
+    headers.set('Idempotency-Key', idempotencyKey);
+  } else if (idempotent) {
+    headers.set('Idempotency-Key', crypto.randomUUID());
+  }
 
   const controller = new AbortController();
   const timeout = window.setTimeout(() => controller.abort(), APP_CONFIG.apiTimeoutMs);

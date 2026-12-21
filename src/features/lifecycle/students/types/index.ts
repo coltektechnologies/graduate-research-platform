@@ -1,4 +1,17 @@
-import type { CorrectionCycle, DepartmentClearance, ResearchCase, Review, ThesisVersion } from '@/shared/types/lifecycle';
+import type { CaseStage, CaseStatus, CorrectionCycle, DepartmentClearance, ResearchCase, Review, ThesisVersion } from '@/shared/types/lifecycle';
+
+/** Fields returned by the visible research-case list and used by student case cards. */
+export interface StudentCaseListItem {
+  id: string;
+  title: string;
+  programme: string;
+  academicYear: string;
+  status: CaseStatus;
+  stage: CaseStage;
+  actionOwner: string;
+  nextAction: string;
+  completedAt: string | null;
+}
 
 /** Every student workspace destination. Built by the app from its route paths. */
 export interface StudentLinks {
