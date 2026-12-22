@@ -23,6 +23,8 @@ export type InstitutionSummary = Pick<
 > & {
   adminActive: boolean;
   openTickets: number;
+  /** True when loaded from the backend, which does not return usage, readiness or health per institution. */
+  partial?: boolean;
 };
 
 export interface OperationsDashboard {

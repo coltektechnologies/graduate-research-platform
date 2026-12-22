@@ -6,6 +6,10 @@ import { staggerStyle } from '@/shared/utils/stagger';
 import { INSTITUTIONS_TEXT, OV_COMMON } from '@/features/platform/operations/content';
 import { useInstitutions } from '@/features/platform/operations/hooks';
 import type { LinksProps } from '@/features/platform/operations/types';
+import { APP_CONFIG } from '@/shared/config/app';
+
+/** The backend has no per-institution health signal, so the health filter shows in preview only. */
+const MOCK_ONLY = APP_CONFIG.useMocks;
 
 const TEXT = INSTITUTIONS_TEXT;
 const ALL = 'all';
@@ -50,6 +54,7 @@ export function InstitutionsScreen({ links }: LinksProps) {
           value={filters.lifecycle}
           onChange={(e) => setFilters({ ...filters, lifecycle: e.target.value as Filters['lifecycle'] })}
         />
+        {MOCK_ONLY && (
         <Select
           aria-label={TEXT.healthLabel}
           size="md"
@@ -57,6 +62,7 @@ export function InstitutionsScreen({ links }: LinksProps) {
           value={filters.health}
           onChange={(e) => setFilters({ ...filters, health: e.target.value as Filters['health'] })}
         />
+        )}
       </div>
       <QueryView
         query={institutions}
@@ -77,16 +83,20 @@ export function InstitutionsScreen({ links }: LinksProps) {
                   overline={item.shortName}
                   title={item.name}
                   subtitle={item.region}
-                  meta={[
-                    <div key="usage" className="flex flex-col">
-                      <span className="type-body-medium text-fg">{TEXT.users(item.users)}</span>
-                      <span>{TEXT.cases(item.researchCases)}</span>
-                    </div>,
-                  ]}
+                  meta={
+                    item.partial
+                      ? []
+                      : [
+                          <div key="usage" className="flex flex-col">
+                            <span className="type-body-medium text-fg">{TEXT.users(item.users)}</span>
+                            <span>{TEXT.cases(item.researchCases)}</span>
+                          </div>,
+                        ]
+                  }
                   badges={
                     <>
                       <LifecycleBadge lifecycle={item.lifecycle} />
-                      <HealthSignalBadge signal={item.health} />
+                      {!item.partial && <HealthSignalBadge signal={item.health} />}
                     </>
                   }
                   action={<span className={buttonClasses({ variant: 'secondary', size: 'sm' })}>{OV_COMMON.view}</span>}
