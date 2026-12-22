@@ -77,6 +77,14 @@ export const ENDPOINTS = {
       profileChange: (id: string) => `/profile-change-requests/${encodeURIComponent(id)}`,
       profileChangeAction: (id: string, action: string) => `/profile-change-requests/${encodeURIComponent(id)}/${action}`,
     },
+    reports: {
+      operational: '/reports/operational',
+      management: '/reports/management',
+      exports: '/exports',
+      exportStatus: (id: string) => `/exports/${encodeURIComponent(id)}`,
+      exportDownload: (id: string) => `/exports/${encodeURIComponent(id)}/download`,
+      reminderRules: '/reminders/rules',
+    },
     support: {
       tickets: '/support/tickets',
       ticket: (id: string) => `/support/tickets/${encodeURIComponent(id)}`,

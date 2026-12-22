@@ -18,6 +18,7 @@ const CARDS: { id: CardId; icon: IconName; link: keyof InstitutionAdminLinks }[]
   { id: 'defenseOutcomes', icon: 'stamp', link: 'defenseOutcomes' },
   { id: 'repositoryDefaults', icon: 'library', link: 'repositoryDefaults' },
   { id: 'branding', icon: 'palette', link: 'branding' },
+  { id: 'reminders', icon: 'notifications', link: 'reminders' },
 ];
 
 /** Entry point to the institution's supported workflow and policy settings. */
@@ -31,7 +32,7 @@ export function WorkflowsScreen({ links }: LinksProps) {
         {(data) => (
           <div className="flex flex-col gap-5">
             <div className="stagger grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
-              {CARDS.filter((card) => isPolicySectionAvailable(card.id)).map((card, index) => (
+              {CARDS.filter((card) => card.id === 'reminders' || isPolicySectionAvailable(card.id)).map((card, index) => (
                 <Card
                   key={card.id}
                   as={Link}
