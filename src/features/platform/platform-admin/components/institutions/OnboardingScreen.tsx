@@ -5,6 +5,7 @@ import { COMMON_TEXT, LIFECYCLE_LABELS } from '@/features/platform/platform-admi
 import { ONBOARDING_TEXT } from '@/features/platform/platform-admin/content/institutions';
 import { useInstitution } from '@/features/platform/platform-admin/hooks';
 import type { InstitutionView, LinksProps } from '@/features/platform/platform-admin/types';
+import { AdmitInstitutionCard } from './AdmitInstitutionCard';
 
 const TEXT = ONBOARDING_TEXT;
 type StepState = keyof typeof TEXT.states;
@@ -34,7 +35,8 @@ export function OnboardingScreen({ institutionId, links }: OnboardingScreenProps
     <QueryView query={institution} loading={<SkeletonDetail />}>
       {(item) => {
         const states = stepStates(item);
-        const ids = Object.keys(TEXT.steps) as OnboardingStepId[];
+        // The backend tracks identity, administrator and academic structure only.
+        const ids = (Object.keys(TEXT.steps) as OnboardingStepId[]).filter((id) => !item.partial || (id !== 'workflow' && id !== 'branding'));
         const done = ids.filter((id) => states[id] === 'complete').length;
         const targetFor = (id: OnboardingStepId) => (id === 'invitation' || id === 'activation' ? links.initialAdmin(item.id) : links.institution(item.id));
 
@@ -73,6 +75,7 @@ export function OnboardingScreen({ institutionId, links }: OnboardingScreenProps
               </div>
             </div>
             <StepList steps={steps} />
+            {item.lifecycle === 'onboarding' && <AdmitInstitutionCard institution={item} />}
             <Panel tone="info" size="sm">
               {TEXT.note}
             </Panel>

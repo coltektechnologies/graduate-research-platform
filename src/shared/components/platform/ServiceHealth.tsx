@@ -69,7 +69,7 @@ export function ServiceGrid({ services, linkFor, columns = 2 }: ServiceGridProps
               <p className="type-card-heading text-fg">{service.name}</p>
               <ServiceStateBadge state={service.state} />
             </div>
-            <p className="type-caption text-fg-muted">{TEXT.availability(service.availability)}</p>
+            {service.availability && <p className="type-caption text-fg-muted">{TEXT.availability(service.availability)}</p>}
             {href && (
               <Link to={href} className="mt-auto inline-flex w-fit items-center gap-1 self-end type-label text-primary hover:underline">
                 {TEXT.details}

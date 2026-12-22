@@ -59,6 +59,10 @@ export const INVITE_TEXT = {
   mfaValue: 'Required',
   welcome: 'Welcome note',
   welcomePlaceholder: 'Optional note shown in the invitation',
+  approvalReference: 'Approval reference',
+  approvalReferenceHint: 'The reference on the written approval for this access, such as APR-2026-014.',
+  reason: 'Reason',
+  reasonPlaceholder: 'Why does this person need platform access?',
   leastPrivilege: 'Least privilege',
   note: 'The invited person sets a password and enrols in multi-factor authentication before any platform access activates.',
   submit: 'Send invitation',
@@ -71,6 +75,8 @@ export const INVITE_TEXT = {
     email: 'Enter a valid email address.',
     domain: (domains: string) => `Use an address on one of these domains: ${domains}.`,
     taken: 'A platform account already uses this email.',
+    reference: 'Enter the approval reference, using letters, numbers and . / : - _ only.',
+    reason: 'A reason is required.',
   },
 } as const;
 

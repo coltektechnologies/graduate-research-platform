@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Button, buttonClasses, Card, CardHeader, EmptyState, PageHeader, Panel, QueryView, SkeletonDetail, StatusBadge, Timeline } from '@/shared/components/ui';
-import { formatDate, formatDateRange } from '@/shared/utils/format';
+import { formatDate, formatDateRange, joinMeta } from '@/shared/utils/format';
 import { COMMON_TEXT, PILOT_TIMING_LABELS } from '@/features/platform/platform-admin/content/common';
 import { PILOT_TEXT } from '@/features/platform/platform-admin/content/institutions';
 import { useInstitution } from '@/features/platform/platform-admin/hooks';
@@ -41,7 +41,7 @@ export function PilotDetailScreen({ institutionId, links }: PilotDetailScreenPro
         const expired = item.pilotTiming === 'expired';
         const pilotEvents = item.history
           .filter((event) => /pilot|tenant created/i.test(event.title))
-          .map((event) => ({ id: event.id, time: formatDate(event.at), title: event.title, detail: `${event.actor} · ${event.note}`, tone: 'info' as const }));
+          .map((event) => ({ id: event.id, time: formatDate(event.at), title: event.title, detail: joinMeta(event.actor, event.note), tone: 'info' as const }));
 
         return (
           <div className="flex flex-col gap-5">

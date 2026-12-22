@@ -1,6 +1,7 @@
 import type { RouteObject } from 'react-router-dom';
 import { PATHS } from '@/app/router/paths';
 import { platformPage, roleArea } from './helpers';
+import { withBackendErrors } from './withBackendErrors';
 
 const P = PATHS.platformAdmin;
 /** Platform Admin workspace. */
@@ -35,4 +36,4 @@ const pages: RouteObject[] = [
   platformPage(P.securityDefaults, 'Security & support defaults', () => import('@/app/pages/platform/platform-admin/SecurityDefaultsPage')),
 ];
 
-export const platformAdminRoutes: RouteObject = roleArea('PLATFORM_ADMIN', pages);
+export const platformAdminRoutes: RouteObject = withBackendErrors(roleArea('PLATFORM_ADMIN', pages));

@@ -1,6 +1,9 @@
 import { roleLabel } from '@/shared/config/roles';
 import type { MfaState, PlatformRole, PlatformStaff, SessionUser } from '@/shared/types/platform';
 import { createId, mockMutation, mockQuery, nowIso, recordAudit, staffTable } from '@/mocks';
+import * as live from '@/features/platform/platform-admin/api/live';
+
+const USE_MOCKS = live.USE_MOCKS;
 
 export interface InviteStaffInput {
   name: string;
@@ -8,15 +11,21 @@ export interface InviteStaffInput {
   role: PlatformRole;
   expiryHours: number;
   welcomeNote: string;
+  /** Reference to the written approval for this access. */
+  approvalReference: string;
+  reason: string;
 }
 
 export const listStaff = (): Promise<PlatformStaff[]> =>
-  mockQuery(() => staffTable.list().sort((a, b) => a.name.localeCompare(b.name)), { empty: () => [] });
+  !USE_MOCKS
+    ? live.listStaff()
+    : mockQuery(() => staffTable.list().sort((a, b) => a.name.localeCompare(b.name)), { empty: () => [] });
 
-export const getStaff = (id: string): Promise<PlatformStaff> => mockQuery(() => staffTable.get(id));
+export const getStaff = (id: string): Promise<PlatformStaff> => (USE_MOCKS ? mockQuery(() => staffTable.get(id)) : live.getStaff(id));
 
+/** The backend checks addresses on invite, so this only checks the mock store. */
 export const isStaffEmailTaken = (email: string): boolean =>
-  staffTable.list().some((staff) => staff.email === email.trim().toLowerCase());
+  USE_MOCKS && staffTable.list().some((staff) => staff.email === email.trim().toLowerCase());
 
 const auditSecurity = (user: SessionUser, staff: PlatformStaff, action: string, summary: string, reason: string | null = null) =>
   recordAudit({
@@ -43,7 +52,9 @@ const applyChange = (id: string, activity: string, patch: Partial<PlatformStaff>
   }));
 
 export const inviteStaff = (user: SessionUser, input: InviteStaffInput): Promise<PlatformStaff> =>
-  mockMutation(() => {
+  !USE_MOCKS
+    ? live.inviteStaff(input)
+    : mockMutation(() => {
     const staff = staffTable.insert({
       id: createId('stf'),
       name: input.name.trim(),
@@ -66,7 +77,9 @@ export const inviteStaff = (user: SessionUser, input: InviteStaffInput): Promise
   });
 
 export const changeStaffRole = (user: SessionUser, id: string, role: PlatformRole, reason: string, expectedVersion: number): Promise<PlatformStaff> =>
-  mockMutation(
+  !USE_MOCKS
+    ? live.runStaffAction(id, 'change-role', expectedVersion, reason, role)
+    : mockMutation(
     () => {
       const previous = staffTable.get(id).role;
       const updated = applyChange(id, `Role changed from ${roleLabel(previous)} to ${roleLabel(role)}`, { role });
@@ -77,7 +90,9 @@ export const changeStaffRole = (user: SessionUser, id: string, role: PlatformRol
   );
 
 export const suspendStaff = (user: SessionUser, id: string, reason: string, expectedVersion: number): Promise<PlatformStaff> =>
-  mockMutation(
+  !USE_MOCKS
+    ? live.runStaffAction(id, 'suspend', expectedVersion, reason)
+    : mockMutation(
     () => {
       const updated = applyChange(id, 'Account suspended; active sessions ended', { state: 'suspended', suspension: { at: nowIso(), reason, by: user.name } });
       auditSecurity(user, updated, 'Platform account suspended', reason, reason);
@@ -87,7 +102,9 @@ export const suspendStaff = (user: SessionUser, id: string, reason: string, expe
   );
 
 export const reactivateStaff = (user: SessionUser, id: string, note: string, expectedVersion: number): Promise<PlatformStaff> =>
-  mockMutation(
+  !USE_MOCKS
+    ? live.runStaffAction(id, 'reactivate', expectedVersion, note)
+    : mockMutation(
     () => {
       const updated = applyChange(id, 'Account reactivated', { state: 'active', suspension: null });
       auditSecurity(user, updated, 'Platform account reactivated', note, note);
@@ -97,7 +114,9 @@ export const reactivateStaff = (user: SessionUser, id: string, note: string, exp
   );
 
 export const resetStaffMfa = (user: SessionUser, id: string, reason: string, expectedVersion: number): Promise<PlatformStaff> =>
-  mockMutation(
+  !USE_MOCKS
+    ? live.runStaffAction(id, 'reset-mfa', expectedVersion, reason)
+    : mockMutation(
     () => {
       const mfa: MfaState = 'reset_pending';
       const updated = applyChange(id, 'MFA reset; fresh enrolment required', { mfa });

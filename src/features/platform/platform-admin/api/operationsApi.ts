@@ -1,6 +1,9 @@
 import { roleLabel } from '@/shared/config/roles';
 import type { AuditEvent, Incident, IncidentState, PlatformService, PlatformSettings, SessionUser } from '@/shared/types/platform';
 import { auditTable, createId, incidentsTable, mockMutation, mockQuery, nowIso, recordAudit, servicesTable, settingsStore } from '@/mocks';
+import * as live from '@/features/platform/platform-admin/api/live';
+
+const USE_MOCKS = live.USE_MOCKS;
 
 export interface HealthOverview {
   services: PlatformService[];
@@ -14,7 +17,9 @@ export interface IncidentView {
 }
 
 export const getHealth = (): Promise<HealthOverview> =>
-  mockQuery(() => ({
+  !USE_MOCKS
+    ? live.getHealth()
+    : mockQuery(() => ({
     services: servicesTable.list(),
     activeIncidents: incidentsTable.list().filter((incident) => incident.state !== 'resolved'),
     refreshedAt: nowIso(),
@@ -58,15 +63,19 @@ const visibleToPlatformAdmin = (event: AuditEvent) =>
   event.scope === 'platform' || event.category === 'support' || event.category === 'session' || event.category === 'incident';
 
 export const listPlatformAudit = (): Promise<AuditEvent[]> =>
-  mockQuery(() => auditTable.list().filter(visibleToPlatformAdmin).sort((a, b) => b.at.localeCompare(a.at)), { empty: () => [] });
+  !USE_MOCKS
+    ? live.listAudit()
+    : mockQuery(() => auditTable.list().filter(visibleToPlatformAdmin).sort((a, b) => b.at.localeCompare(a.at)), { empty: () => [] });
 
-export const getAuditEvent = (id: string): Promise<AuditEvent> => mockQuery(() => auditTable.get(id));
+export const getAuditEvent = (id: string): Promise<AuditEvent> => (USE_MOCKS ? mockQuery(() => auditTable.get(id)) : live.getAuditEvent(id));
 
-export const getSettings = (): Promise<PlatformSettings> => mockQuery(() => settingsStore.get());
+export const getSettings = (): Promise<PlatformSettings> => (USE_MOCKS ? mockQuery(() => settingsStore.get()) : live.getSettings());
 
 /** Saves settings when nobody else changed them since they were loaded. */
 export const saveSettings = (user: SessionUser, next: PlatformSettings, changes: string[], expectedVersion: number): Promise<PlatformSettings> =>
-  mockMutation(
+  !USE_MOCKS
+    ? live.saveSettings(next, changes, expectedVersion)
+    : mockMutation(
     () => {
       const saved = { ...next, version: settingsStore.get().version + 1 };
       settingsStore.set(saved);

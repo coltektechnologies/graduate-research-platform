@@ -33,6 +33,23 @@ export const ENDPOINTS = {
       list: '/institutions',
       detail: (id: string) => `/institutions/${encodeURIComponent(id)}`,
     },
+    admin: {
+      institutions: '/platform/institutions',
+      institution: (id: string) => `/platform/institutions/${encodeURIComponent(id)}`,
+      institutionAction: (id: string, action: string) => `/platform/institutions/${encodeURIComponent(id)}/${action}`,
+      onboarding: (id: string) => `/platform/institutions/${encodeURIComponent(id)}/onboarding`,
+      lifecycle: (id: string) => `/platform/institutions/${encodeURIComponent(id)}/lifecycle`,
+      initialAdmin: (id: string) => `/platform/institutions/${encodeURIComponent(id)}/initial-admin`,
+      resendInitialAdmin: (id: string) => `/platform/institutions/${encodeURIComponent(id)}/initial-admin/resend-invitation`,
+      staff: '/platform/staff',
+      staffMember: (id: string) => `/platform/staff/${encodeURIComponent(id)}`,
+      staffInvitations: '/platform/staff/invitations',
+      staffAction: (id: string, action: string) => `/platform/staff/${encodeURIComponent(id)}/${action}`,
+      health: '/platform/health',
+      audit: '/platform/audit',
+      auditEvent: (id: string) => `/platform/audit/${encodeURIComponent(id)}`,
+      settings: '/platform/settings',
+    },
   },
   lifecycle: {
     students: {
