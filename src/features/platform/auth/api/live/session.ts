@@ -68,7 +68,11 @@ export async function loadSessionUser(): Promise<SessionUser | null> {
   }
 
   const chosen = chooseInstitution(contexts.contexts);
-  if (!chosen) throw new NoWorkspaceError();
+  if (!chosen) {
+    // Close the backend session too, so the account is not left signed in without a workspace.
+    await endSession().catch(() => undefined);
+    throw new NoWorkspaceError();
+  }
   setInstitutionId(chosen.context.institutionId);
   const profile = await readProfile(chosen.context.institutionId);
 

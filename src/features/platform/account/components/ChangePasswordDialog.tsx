@@ -3,7 +3,7 @@ import { Button, Dialog, PasswordInput, PasswordStrengthMeter } from '@/shared/c
 import { useMutation } from '@/shared/hooks/useMutation';
 import { useToast } from '@/shared/hooks/useToast';
 import { MIN_NEW_PASSWORD_LENGTH, scorePassword } from '@/shared/utils/password';
-import { changePassword } from '@/features/platform/account/api/accountApi';
+import { changePassword, WRONG_PASSWORD } from '@/features/platform/account/api/accountApi';
 import { ACCOUNT_TEXT } from '@/features/platform/account/content/account';
 
 const TEXT = ACCOUNT_TEXT.changePassword;
@@ -36,7 +36,15 @@ export function ChangePasswordDialog({ open, onClose }: ChangePasswordDialogProp
     };
     setErrors(next);
     if (next.current || next.next || next.confirm) return;
-    await save.mutate(values.current, values.next);
+    try {
+      await save.mutate(values.current, values.next);
+    } catch (error) {
+      if (error instanceof Error && error.message === WRONG_PASSWORD) {
+        setErrors({ current: TEXT.wrongCurrent });
+        return;
+      }
+      throw error;
+    }
     toast.success(TEXT.success, TEXT.successDetail);
     close();
   };

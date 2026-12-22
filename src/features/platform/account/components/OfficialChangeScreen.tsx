@@ -8,7 +8,7 @@ import { useToast } from '@/shared/hooks/useToast';
 import { isPlatformRole } from '@/shared/config/roles';
 import type { OfficialField, RoleKey } from '@/shared/types/platform';
 import { staggerStyle } from '@/shared/utils/stagger';
-import { submitOfficialChange } from '@/features/platform/account/api/accountApi';
+import { hasLiveSecurity, LIVE_REQUEST_FIELDS, submitOfficialChange } from '@/features/platform/account/api/accountApi';
 import { ACCOUNT_TEXT, OFFICIAL_FIELD_LABELS } from '@/features/platform/account/content/account';
 import { useAccountOverview } from '@/features/platform/account/hooks';
 
@@ -16,9 +16,9 @@ const TEXT = ACCOUNT_TEXT.changeRequest;
 /** Fields a person may ask to change, in display order. */
 const REQUESTABLE_FIELDS: OfficialField[] = ['officialName', 'institutionalEmail', 'department', 'programme'];
 
-/** Programme applies to students only; department applies to institution members only. */
+/** Programme applies to students only; department applies to institution members only. The backend accepts name, email and title. */
 const fieldsFor = (role: RoleKey): OfficialField[] =>
-  REQUESTABLE_FIELDS.filter((field) => {
+  (hasLiveSecurity ? LIVE_REQUEST_FIELDS : REQUESTABLE_FIELDS).filter((field) => {
     if (field === 'programme') return role === 'STUDENT';
     if (field === 'department') return !isPlatformRole(role);
     return true;

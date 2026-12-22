@@ -22,6 +22,13 @@ export const ENDPOINTS = {
       contexts: '/me/contexts',
       selectContext: '/me/context',
       profile: '/me/profile',
+      officialRequests: '/me/official-detail-change-requests',
+      sessions: '/me/sessions',
+      session: (id: string) => `/me/sessions/${encodeURIComponent(id)}`,
+      changePassword: '/auth/password/change',
+      emailTwoStep: '/auth/email-two-step',
+      emailTwoStepRequest: '/auth/email-two-step/request',
+      emailTwoStepConfirm: '/auth/email-two-step/confirm',
     },
     notifications: {
       list: '/notifications',
