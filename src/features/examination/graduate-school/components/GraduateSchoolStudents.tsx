@@ -101,7 +101,7 @@ export function GraduateSchoolStudents() {
         </div>
         <div className="flex justify-end">
           <Link
-            to={PATHS.lifecycle.newEnrolment}
+            to={PATHS.graduateSchool.intake}
             className={buttonClasses({ variant: 'primary', size: 'sm' })}
           >
             {TEXT.addEnrolment}
@@ -126,7 +126,7 @@ export function GraduateSchoolStudents() {
                   <p className="text-caption text-fg-muted">{enrolment.stage}</p>
                   <StatusBadge tone={ATTENTION_TONE[enrolment.attention]}>{enrolment.attention}</StatusBadge>
                   <Link
-                    to={buildPath(PATHS.lifecycle.studentProfile, { studentId: student.id })}
+                    to={buildPath(PATHS.graduateSchool.student, { studentId: student.id })}
                     className={buttonClasses({ variant: 'secondary', size: 'sm', className: 'w-full' })}
                   >
                     {TEXT.open}

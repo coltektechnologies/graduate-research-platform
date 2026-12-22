@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { PATHS, buildPath } from '@/app/router/paths';
-import { Button, Card, PageHeader, StatusBadge, buttonClasses, type BadgeTone } from '@/shared/components/ui';
+import { Button, Card, ConfirmDialog, PageHeader, StatusBadge, buttonClasses, type BadgeTone } from '@/shared/components/ui';
 import { useToast } from '@/shared/hooks/useToast';
 import { confirmExternalDispatch, confirmExternalReportRoute } from '@/mocks/graduateSchoolWorkflows';
 import { useGraduateSchoolWorkflow } from '../hooks/useGraduateSchoolWorkflow';
@@ -25,7 +25,7 @@ const dispatchTones: Record<DispatchStatus, BadgeTone> = {
 const dispatchNotFound = () => (
   <Card padding="lg" className="flex flex-col items-start gap-4">
     <p className="text-body text-fg-muted">{TEXT.dispatch.description}</p>
-    <Link to={PATHS.examination.externalAssignments} className={buttonClasses({ variant: 'secondary' })}>
+    <Link to={PATHS.graduateSchool.externalDispatch} className={buttonClasses({ variant: 'secondary' })}>
       {TEXT.dispatch.title}
     </Link>
   </Card>
@@ -39,7 +39,7 @@ export function GraduateSchoolExternalDispatch() {
       <PageHeader title={TEXT.dispatch.title} description={TEXT.dispatch.description} />
       <div className="flex justify-end">
         <Link
-          to={PATHS.examination.externalInvitations}
+          to={PATHS.graduateSchool.externalInvitations}
           className={buttonClasses({ variant: 'secondary', size: 'sm' })}
         >
           View invitation tracking
@@ -72,7 +72,7 @@ function DispatchQueueRow({ item }: { item: ExternalDispatch }) {
       </div>
       <StatusBadge tone={dispatchTones[item.status]}>{dispatchLabels[item.status]}</StatusBadge>
       <Link
-        to={buildPath(PATHS.examination.externalAssignmentDetail, { caseId: item.caseId })}
+          to={buildPath(PATHS.graduateSchool.externalDispatchDetail, { caseId: item.caseId })}
         className={buttonClasses({ variant: 'secondary', size: 'sm', className: 'w-full' })}
       >
         {TEXT.dispatch.open}
@@ -85,6 +85,7 @@ export function GraduateSchoolExternalDispatchDetail({ caseId }: { caseId: strin
   const { dispatches } = useGraduateSchoolWorkflow();
   const record = dispatches.find((item) => item.caseId === caseId);
   const toast = useToast();
+  const [confirmOpen, setConfirmOpen] = useState(false);
   if (!record) return dispatchNotFound();
 
   const handleDispatch = () => {
@@ -102,8 +103,8 @@ export function GraduateSchoolExternalDispatchDetail({ caseId }: { caseId: strin
         title={TEXT.dispatch.detailTitle}
         description={`${record.student} · ${record.packageVersion}`}
         breadcrumbs={[
-          { label: TEXT.cases.title, to: PATHS.lifecycle.researchCases },
-          { label: record.caseId, to: buildPath(PATHS.lifecycle.researchCase, { caseId: record.caseId }) },
+          { label: TEXT.cases.title, to: PATHS.graduateSchool.researchCases },
+          { label: record.caseId, to: buildPath(PATHS.graduateSchool.researchCase, { caseId: record.caseId }) },
           { label: TEXT.dispatch.title },
         ]}
         actions={<StatusBadge tone={dispatchTones[record.status]}>{dispatchLabels[record.status]}</StatusBadge>}
@@ -157,24 +158,33 @@ export function GraduateSchoolExternalDispatchDetail({ caseId }: { caseId: strin
         <p className="max-w-3xl text-body text-fg">{TEXT.dispatch.note}</p>
         {record.status === 'Dispatched' ? (
           <Link
-            to={buildPath(PATHS.examination.externalReport, { caseId: record.caseId })}
+            to={buildPath(PATHS.graduateSchool.externalReport, { caseId: record.caseId })}
             className={buttonClasses({ variant: 'primary', size: 'sm', className: 'shrink-0' })}
           >
             {TEXT.cases.processReport}
           </Link>
         ) : record.status === 'Ready' ? (
-          <Link
-            to={buildPath(PATHS.examination.assignExternalExaminer, { caseId: record.caseId })}
-            className={buttonClasses({ variant: 'primary', size: 'sm', className: 'shrink-0' })}
-          >
-            Assign external examiner
-          </Link>
+          <Button onClick={() => setConfirmOpen(true)} className="shrink-0">Dispatch</Button>
         ) : (
           <Button onClick={handleDispatch} disabled className="shrink-0">
             {TEXT.dispatch.confirm}
           </Button>
         )}
       </Card>
+      <ConfirmDialog
+        open={confirmOpen}
+        onClose={() => setConfirmOpen(false)}
+        onConfirm={() => {
+          handleDispatch();
+          setConfirmOpen(false);
+        }}
+        title="Dispatch examination copy?"
+        description={`This creates the scoped external assignment and invitation for ${record.examiner ?? 'the selected examiner'} using the exact immutable ${record.packageVersion}.`}
+        tone="warning"
+        icon="warning"
+        summary={`Response due: ${record.responseDue} · Report due: ${record.reportDue} · Case ${record.caseId}`}
+        confirmLabel="Dispatch"
+      />
     </div>
   );
 }
@@ -193,15 +203,17 @@ export function GraduateSchoolExternalReportProcessing({ caseId }: { caseId: str
   const record = reports.find((item) => item.caseId === caseId);
   const toast = useToast();
   const [selectedRoute, setSelectedRoute] = useState<ReportRoute>(record?.selectedRoute ?? 'Internal verification');
+  const [confirmOpen, setConfirmOpen] = useState(false);
   if (!record) return dispatchNotFound();
 
-  const handleConfirm = () => {
+  const commitRoute = () => {
     const result = confirmExternalReportRoute(caseId, selectedRoute);
     if (!result.ok) {
       toast.warning(TEXT.report.title, result.message);
       return;
     }
     toast.success(TEXT.report.processed);
+    setConfirmOpen(false);
   };
 
   return (
@@ -210,8 +222,8 @@ export function GraduateSchoolExternalReportProcessing({ caseId }: { caseId: str
         title={TEXT.report.title}
         description={`${record.student} · ${record.packageVersion}`}
         breadcrumbs={[
-          { label: TEXT.cases.title, to: PATHS.lifecycle.researchCases },
-          { label: record.caseId, to: buildPath(PATHS.lifecycle.researchCase, { caseId: record.caseId }) },
+          { label: TEXT.cases.title, to: PATHS.graduateSchool.researchCases },
+          { label: record.caseId, to: buildPath(PATHS.graduateSchool.researchCase, { caseId: record.caseId }) },
           { label: TEXT.report.title },
         ]}
         actions={<StatusBadge tone="success">{TEXT.report.received}</StatusBadge>}
@@ -266,10 +278,22 @@ export function GraduateSchoolExternalReportProcessing({ caseId }: { caseId: str
             {selectedRoute === TEXT.report.internal ? TEXT.report.internalDescription : TEXT.report.externalDescription}
           </p>
         </div>
-        <Button onClick={handleConfirm} disabled={record.processed} className="shrink-0">
+        <Button onClick={() => setConfirmOpen(true)} disabled={record.processed} className="shrink-0">
           {record.processed ? TEXT.report.processed : TEXT.report.confirm}
         </Button>
       </Card>
+      <ConfirmDialog
+        open={confirmOpen}
+        onClose={() => setConfirmOpen(false)}
+        onConfirm={commitRoute}
+        title="Confirm correction route?"
+        description="The external report allows internal verification or external re-review according to policy. The selected route becomes the active correction path."
+        tone="warning"
+        icon="warning"
+        summary={`Selected: ${selectedRoute} · Case ${record.caseId}`}
+        summaryTone="info"
+        confirmLabel="Confirm route"
+      />
     </div>
   );
 }

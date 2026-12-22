@@ -35,7 +35,7 @@ const apiAttentionTone: Record<string, BadgeTone> = {
 const notFound = (message: string) => (
   <Card padding="lg" className="flex flex-col items-start gap-4">
     <p className="text-body text-fg-muted">{message}</p>
-    <Link to={PATHS.lifecycle.researchCases} className={buttonClasses({ variant: 'secondary' })}>
+    <Link to={PATHS.graduateSchool.researchCases} className={buttonClasses({ variant: 'secondary' })}>
       {TEXT.cases.open}
     </Link>
   </Card>
@@ -61,7 +61,7 @@ export function GraduateSchoolResearchCases() {
           containerClassName="flex-1"
         />
         <Link
-          to={PATHS.lifecycle.activateResearchCase}
+          to={PATHS.graduateSchool.activateResearchCase}
           className={buttonClasses({ variant: 'primary', size: 'sm' })}
         >
           {TEXT.cases.activate}
@@ -98,7 +98,7 @@ function ResearchCaseRow({ item }: { item: GraduateSchoolCase }) {
       <StatusBadge tone={attentionTone[item.attention]}>{item.attention}</StatusBadge>
       <p className="text-caption text-fg-muted">{item.programme}</p>
       <Link
-        to={buildPath(PATHS.lifecycle.researchCase, { caseId: item.id })}
+        to={buildPath(PATHS.graduateSchool.researchCase, { caseId: item.id })}
         className={buttonClasses({ variant: 'secondary', size: 'sm', className: 'w-full' })}
       >
         {TEXT.cases.open}
@@ -177,20 +177,20 @@ export function GraduateSchoolResearchCaseDetail({ caseId }: { caseId: string })
   const researchCase = detail.data;
   const latestProposalId = title.data?.latestProposal?.id;
 
-  const validationPath = buildPath(PATHS.examination.submissionValidationDetail, { caseId });
-  const dispatchPath = buildPath(PATHS.examination.externalAssignmentDetail, { caseId });
-  const correctionPath = buildPath(PATHS.lifecycle.correctionCycle, { caseId, cycleId: 1 });
-  const clearancePath = buildPath(PATHS.lifecycle.correctionClearance, { caseId });
-  const approvalPath = buildPath(PATHS.lifecycle.finalApproval, { caseId });
-  const reportPath = buildPath(PATHS.examination.externalReport, { caseId });
-  const assignSupervisorsPath = buildPath(PATHS.lifecycle.assignSupervisors, { caseId });
+  const validationPath = buildPath(PATHS.graduateSchool.vettingCase, { caseId });
+  const dispatchPath = buildPath(PATHS.graduateSchool.externalDispatchDetail, { caseId });
+  const correctionPath = buildPath(PATHS.graduateSchool.correctionCycle, { caseId, cycleId: 1 });
+  const clearancePath = buildPath(PATHS.graduateSchool.correctionClearance, { caseId });
+  const approvalPath = buildPath(PATHS.graduateSchool.finalApproval, { caseId });
+  const reportPath = buildPath(PATHS.graduateSchool.externalReport, { caseId });
+  const assignSupervisorsPath = buildPath(PATHS.graduateSchool.assignSupervisors, { caseId });
 
   return (
     <div className="flex animate-rise flex-col gap-6">
       <PageHeader
         title={item?.student ?? `Research case ${researchCase.id.slice(0, 8)}`}
         description={item ? `${item.programme} · ${researchCase.id}` : `Enrolment ${researchCase.enrolmentId}`}
-        breadcrumbs={[{ label: TEXT.cases.title, to: PATHS.lifecycle.researchCases }, { label: researchCase.id }]}
+        breadcrumbs={[{ label: TEXT.cases.title, to: PATHS.graduateSchool.researchCases }, { label: researchCase.id }]}
         actions={<StatusBadge tone={apiAttentionTone[researchCase.attention] ?? 'neutral'}>{researchCase.currentStage}</StatusBadge>}
       />
       <Card padding="lg">
@@ -441,7 +441,7 @@ export function GraduateSchoolActivateResearchCase() {
       const result = await createResearchCase({ enrolmentId }, idempotencyKey);
       setRetry(null);
       toast.success(TEXT.activate.success, `${selected.student.name} · ${result.id}`);
-      void navigate(buildPath(PATHS.lifecycle.researchCase, { caseId: result.id }));
+      void navigate(buildPath(PATHS.graduateSchool.researchCase, { caseId: result.id }));
     } catch (error) {
       toast.error(
         'Could not open research case',
@@ -508,7 +508,7 @@ export function GraduateSchoolActivateResearchCase() {
           </div>
         </Card>
         <div className="flex flex-wrap justify-end gap-3">
-          <Link to={PATHS.lifecycle.researchCases} className={buttonClasses({ variant: 'secondary' })}>
+          <Link to={PATHS.graduateSchool.researchCases} className={buttonClasses({ variant: 'secondary' })}>
             {TEXT.activate.cancel}
           </Link>
           <Button type="submit" disabled={!selected || !workflow.cases || isSubmitting}>

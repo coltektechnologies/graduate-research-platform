@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import { buildPath, PATHS } from '@/app/router/paths';
-import { Button, Card, Input, PageHeader, Select, StatusBadge } from '@/shared/components/ui';
+import { Button, Card, ConfirmDialog, Input, PageHeader, Select, StatusBadge } from '@/shared/components/ui';
 import { useToast } from '@/shared/hooks/useToast';
 import { DEFENSE_SESSIONS } from '../content';
 
@@ -9,11 +9,17 @@ export function DefenseReschedule({ sessionId, studentId }: { sessionId: string;
   const session = DEFENSE_SESSIONS.find((item) => item.id === sessionId) ?? DEFENSE_SESSIONS[0]!;
   const student = session.students.find((item) => item.id === studentId) ?? session.students[0]!;
   const [confirmed, setConfirmed] = useState(false);
+  const [confirmOpen, setConfirmOpen] = useState(false);
 
   const reschedule = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    setConfirmOpen(true);
+  };
+
+  const confirmReschedule = () => {
     setConfirmed(true);
     toast.success('Student rescheduled', `${student.name} moved to 25 Nov 2026 at 11:15`);
+    setConfirmOpen(false);
   };
 
   return (
@@ -57,6 +63,17 @@ export function DefenseReschedule({ sessionId, studentId }: { sessionId: string;
       <div className="flex justify-end">
         <Button type="submit" disabled={confirmed}>{confirmed ? 'Reschedule confirmed' : 'Confirm reschedule'}</Button>
       </div>
+      <ConfirmDialog
+        open={confirmOpen}
+        onClose={() => setConfirmOpen(false)}
+        onConfirm={confirmReschedule}
+        title="Confirm defense schedule change?"
+        description="This reschedules one student without changing other published slots. The earlier schedule event remains preserved."
+        tone="warning"
+        icon="warning"
+        summary={`${student.name} · 25 Nov 2026 at 11:15 · No conflicts detected`}
+        confirmLabel="Confirm change"
+      />
     </form>
   );
 }

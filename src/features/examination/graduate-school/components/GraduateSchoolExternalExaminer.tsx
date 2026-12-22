@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { PATHS, buildPath } from '@/app/router/paths';
-import { Button, Card, Input, PageHeader, StatusBadge, buttonClasses } from '@/shared/components/ui';
+import { Button, Card, ConfirmDialog, Input, PageHeader, StatusBadge, buttonClasses } from '@/shared/components/ui';
 import { useToast } from '@/shared/hooks/useToast';
 
 const resolvedExaminer = {
@@ -59,7 +59,7 @@ export function GraduateSchoolExternalIdentity() {
               </p>
             </div>
             <Link
-              to={buildPath(PATHS.examination.assignExternalExaminer, { caseId: 'GR-2025-0188' })}
+              to={buildPath(PATHS.graduateSchool.examinerNomination, { nominationId: 'GR-2025-0188' })}
               className={buttonClasses({ variant: 'primary', size: 'sm' })}
             >
               Use this identity
@@ -85,10 +85,12 @@ export function GraduateSchoolExternalIdentity() {
 export function GraduateSchoolAssignExternalExaminer({ caseId }: { caseId: string }) {
   const navigate = useNavigate();
   const toast = useToast();
+  const [confirmOpen, setConfirmOpen] = useState(false);
 
   const confirm = () => {
     toast.success('External examination package assigned');
-    void navigate(PATHS.examination.externalInvitations);
+    setConfirmOpen(false);
+    void navigate(PATHS.graduateSchool.externalInvitations);
   };
 
   return (
@@ -97,7 +99,7 @@ export function GraduateSchoolAssignExternalExaminer({ caseId }: { caseId: strin
         title="Assign external examiner"
         description="Kwame Asare · MPhil Computer Science · Examination Copy v1"
         breadcrumbs={[
-          { label: 'Research cases', to: buildPath(PATHS.lifecycle.researchCase, { caseId }) },
+          { label: 'Research cases', to: buildPath(PATHS.graduateSchool.researchCase, { caseId }) },
           { label: 'Assign external examiner' },
         ]}
         actions={<StatusBadge tone="success">Validated</StatusBadge>}
@@ -112,7 +114,7 @@ export function GraduateSchoolAssignExternalExaminer({ caseId }: { caseId: strin
             </p>
             <StatusBadge tone="success" className="mt-4">Available · {resolvedExaminer.activeAssignments} active assignments</StatusBadge>
           </div>
-          <Link to={PATHS.examination.externalIdentity} className={buttonClasses({ variant: 'secondary', size: 'sm' })}>Change examiner</Link>
+          <Link to={PATHS.graduateSchool.externalIdentity} className={buttonClasses({ variant: 'secondary', size: 'sm' })}>Change examiner</Link>
         </div>
       </Card>
       <div className="grid gap-4 lg:grid-cols-2">
@@ -136,8 +138,19 @@ export function GraduateSchoolAssignExternalExaminer({ caseId }: { caseId: strin
         <p className="max-w-3xl text-body text-fg">
           Confirmation creates the scoped external assignment and sends the invitation. Response and report deadlines are recorded in history.
         </p>
-        <Button onClick={confirm} className="shrink-0">Confirm & invite</Button>
+        <Button onClick={() => setConfirmOpen(true)} className="shrink-0">Confirm & invite</Button>
       </Card>
+      <ConfirmDialog
+        open={confirmOpen}
+        onClose={() => setConfirmOpen(false)}
+        onConfirm={confirm}
+        title="Confirm external examiner assignment?"
+        description={`This creates the scoped external assignment and invitation for ${resolvedExaminer.name} using the validated Examination Copy v1.`}
+        tone="warning"
+        icon="warning"
+        summary={`Case ${caseId} · Response due 10 Nov 2026 · Report due 24 Nov 2026`}
+        confirmLabel="Confirm & invite"
+      />
     </div>
   );
 }
@@ -159,14 +172,14 @@ export function GraduateSchoolExternalInvitations() {
               <p className="text-caption text-fg-muted">{item.timing}</p>
               {item.status === 'Declined' || item.status === 'Expired' ? (
                 <Link
-                  to={buildPath(PATHS.examination.externalInvitationRecovery, { invitationId: item.id })}
+                  to={buildPath(PATHS.graduateSchool.externalInvitationRecovery, { invitationId: item.id })}
                   className={buttonClasses({ variant: 'secondary', size: 'sm', className: 'w-full' })}
                 >
                   Recover
                 </Link>
               ) : (
                 <Link
-                  to={buildPath(PATHS.examination.externalAssignmentDetail, { caseId: item.student === 'Ama Osei' ? 'GR-2026-0142' : 'GR-2026-0181' })}
+                  to={buildPath(PATHS.graduateSchool.externalDispatchDetail, { caseId: item.student === 'Ama Osei' ? 'GR-2026-0142' : 'GR-2026-0181' })}
                   className={buttonClasses({ variant: 'secondary', size: 'sm', className: 'w-full' })}
                 >
                   Open
@@ -192,7 +205,7 @@ export function GraduateSchoolExternalInvitationRecovery({ invitationId }: { inv
 
   const confirm = () => {
     toast.success('External reassignment confirmed');
-    void navigate(PATHS.examination.externalInvitations);
+    void navigate(PATHS.graduateSchool.externalInvitations);
   };
 
   return (
@@ -201,7 +214,7 @@ export function GraduateSchoolExternalInvitationRecovery({ invitationId }: { inv
         title="Recover external assignment"
         description="Samuel Adu · original invitation declined by Prof. Esi Kwarteng"
         breadcrumbs={[
-          { label: 'External invitations', to: PATHS.examination.externalInvitations },
+          { label: 'External invitations', to: PATHS.graduateSchool.externalInvitations },
           { label: invitationId },
         ]}
         actions={<StatusBadge tone="danger">Declined</StatusBadge>}

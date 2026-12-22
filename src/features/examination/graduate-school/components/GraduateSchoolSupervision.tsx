@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { PATHS, buildPath } from '@/app/router/paths';
-import { Button, Card, Input, PageHeader, Select, StatusBadge, buttonClasses } from '@/shared/components/ui';
+import { Button, Card, ConfirmDialog, Input, PageHeader, Select, StatusBadge, buttonClasses } from '@/shared/components/ui';
 import { useToast } from '@/shared/hooks/useToast';
 
 const supervisors = [
@@ -35,6 +35,26 @@ const supervisors = [
     activeAssignments: 4,
     pendingReviews: 1,
   },
+  {
+    id: 'mavis-kumi',
+    name: 'Dr. Mavis Kumi',
+    department: 'Information Systems',
+    institution: 'External · KNUST',
+    email: 'mavis.kumi@knust.edu.gh',
+    status: 'Available',
+    activeAssignments: 0,
+    pendingReviews: 0,
+  },
+  {
+    id: 'nana-owusu',
+    name: 'Prof. Nana Owusu',
+    department: 'AI & Systems',
+    institution: 'External · University of Cape Coast',
+    email: 'nana.owusu@ucc.edu.gh',
+    status: 'Available',
+    activeAssignments: 2,
+    pendingReviews: 1,
+  },
 ] as const;
 
 export function GraduateSchoolSupervisors() {
@@ -45,7 +65,7 @@ export function GraduateSchoolSupervisors() {
 
   return (
     <div className="flex animate-rise flex-col gap-6">
-      <PageHeader title="Supervisors" description="Internal academic profiles and current supervisory workload." />
+      <PageHeader title="Supervisors & externals" description="Internal supervisor and external examiner profiles with current workload." />
       <Input
         aria-label="Search supervisors"
         placeholder="Search name or department"
@@ -63,7 +83,7 @@ export function GraduateSchoolSupervisors() {
               </div>
               <p className="text-caption text-fg-muted">{item.activeAssignments} active assignments</p>
               <Link
-                to={buildPath(PATHS.lifecycle.supervisorProfile, { supervisorId: item.id })}
+                to={buildPath(PATHS.graduateSchool.supervisor, { supervisorId: item.id })}
                 className={buttonClasses({ variant: 'secondary', size: 'sm', className: 'w-full' })}
               >
                 Open
@@ -82,7 +102,7 @@ export function GraduateSchoolSupervisorProfile({ supervisorId }: { supervisorId
     return (
       <Card padding="lg" className="flex flex-col items-start gap-4">
         <p className="text-body text-fg-muted">Supervisor profile not found.</p>
-        <Link to={PATHS.lifecycle.supervisors} className={buttonClasses({ variant: 'secondary' })}>Back to supervisors</Link>
+        <Link to={PATHS.graduateSchool.supervisors} className={buttonClasses({ variant: 'secondary' })}>Back to supervisors</Link>
       </Card>
     );
   }
@@ -92,7 +112,7 @@ export function GraduateSchoolSupervisorProfile({ supervisorId }: { supervisorId
       <PageHeader
         title={supervisor.name}
         description={`${supervisor.institution} · ${supervisor.department}`}
-        breadcrumbs={[{ label: 'Supervisors', to: PATHS.lifecycle.supervisors }, { label: supervisor.name }]}
+        breadcrumbs={[{ label: 'Supervisors', to: PATHS.graduateSchool.supervisors }, { label: supervisor.name }]}
         actions={<StatusBadge tone={supervisor.status === 'Active' ? 'success' : 'neutral'}>{supervisor.status}</StatusBadge>}
       />
       <Card padding="lg">
@@ -112,7 +132,7 @@ export function GraduateSchoolSupervisorProfile({ supervisorId }: { supervisorId
       <Card padding="lg">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h2 className="text-body font-semibold text-fg">Current assignments</h2>
-          <Link to={PATHS.lifecycle.researchCases} className="text-caption font-medium text-primary">View all assignments</Link>
+          <Link to={PATHS.graduateSchool.researchCases} className="text-caption font-medium text-primary">View all assignments</Link>
         </div>
         <div className="mt-5 flex flex-col gap-2 text-body text-fg">
           <p>Ama Osei · Primary supervisor · Internal review</p>
@@ -128,14 +148,20 @@ export function GraduateSchoolAssignSupervisors({ caseId }: { caseId: string }) 
   const toast = useToast();
   const [primary, setPrimary] = useState('');
   const [coSupervisor, setCoSupervisor] = useState('');
+  const [confirmOpen, setConfirmOpen] = useState(false);
 
-  const confirm = () => {
+  const requestConfirm = () => {
     if (!primary || !coSupervisor || primary === coSupervisor) {
       toast.warning('Assign internal supervisors', 'Select two different eligible supervisors.');
       return;
     }
+    setConfirmOpen(true);
+  };
+
+  const confirm = () => {
     toast.success('Internal supervisors assigned');
-    void navigate(buildPath(PATHS.lifecycle.researchCase, { caseId }));
+    setConfirmOpen(false);
+    void navigate(buildPath(PATHS.graduateSchool.researchCase, { caseId }));
   };
 
   return (
@@ -144,8 +170,8 @@ export function GraduateSchoolAssignSupervisors({ caseId }: { caseId: string }) 
         title="Assign internal supervisors"
         description="Ama Osei · MPhil Computer Science"
         breadcrumbs={[
-          { label: 'Research cases', to: PATHS.lifecycle.researchCases },
-          { label: caseId, to: buildPath(PATHS.lifecycle.researchCase, { caseId }) },
+          { label: 'Research cases', to: PATHS.graduateSchool.researchCases },
+          { label: caseId, to: buildPath(PATHS.graduateSchool.researchCase, { caseId }) },
           { label: 'Assign supervisors' },
         ]}
         actions={<StatusBadge tone="warning">2 required</StatusBadge>}
@@ -176,8 +202,19 @@ export function GraduateSchoolAssignSupervisors({ caseId }: { caseId: string }) 
         <p className="mt-5 text-caption text-fg-muted">Duplicate, inactive, unavailable or ineligible assignments are blocked before confirmation.</p>
       </Card>
       <div className="flex justify-end">
-        <Button onClick={confirm}>Confirm assignment</Button>
+        <Button onClick={requestConfirm}>Confirm assignment</Button>
       </div>
+      <ConfirmDialog
+        open={confirmOpen}
+        onClose={() => setConfirmOpen(false)}
+        onConfirm={confirm}
+        title="Confirm supervisor assignment?"
+        description={`This assigns ${supervisors.find((item) => item.id === primary)?.name ?? 'the selected primary supervisor'} as Primary Supervisor and ${supervisors.find((item) => item.id === coSupervisor)?.name ?? 'the selected co-supervisor'} as Co-supervisor to this active research case.`}
+        tone="warning"
+        icon="warning"
+        summary={`Case ${caseId} · MPhil Computer Science · 2 of 2 roles filled`}
+        confirmLabel="Confirm"
+      />
     </div>
   );
 }
@@ -187,27 +224,33 @@ export function GraduateSchoolReassignSupervisor({ caseId, supervisorId }: { cas
   const toast = useToast();
   const [replacement, setReplacement] = useState('kofi-asare');
   const [reason, setReason] = useState('Current co-supervisor on approved study leave through March 2027.');
+  const [confirmOpen, setConfirmOpen] = useState(false);
 
-  const confirm = (event: FormEvent) => {
+  const requestConfirm = (event: FormEvent) => {
     event.preventDefault();
     if (!replacement || !reason.trim()) {
       toast.warning('Reassign supervisor', 'Select a replacement and provide a reason.');
       return;
     }
+    setConfirmOpen(true);
+  };
+
+  const confirm = () => {
     toast.success('Supervisor reassigned');
-    void navigate(buildPath(PATHS.lifecycle.researchCase, { caseId }));
+    setConfirmOpen(false);
+    void navigate(buildPath(PATHS.graduateSchool.researchCase, { caseId }));
   };
 
   const current = supervisors.find((item) => item.id === supervisorId) ?? supervisors[1];
 
   return (
-    <form onSubmit={confirm} className="flex animate-rise flex-col gap-6">
+    <form onSubmit={requestConfirm} className="flex animate-rise flex-col gap-6">
       <PageHeader
         title="Reassign supervisor"
         description="Replace one active supervisor while preserving the previous assignment and review history."
         breadcrumbs={[
-          { label: 'Research cases', to: PATHS.lifecycle.researchCases },
-          { label: caseId, to: buildPath(PATHS.lifecycle.researchCase, { caseId }) },
+          { label: 'Research cases', to: PATHS.graduateSchool.researchCases },
+          { label: caseId, to: buildPath(PATHS.graduateSchool.researchCase, { caseId }) },
           { label: 'Supervisor reassignment' },
         ]}
         actions={<StatusBadge tone="warning">Reason required</StatusBadge>}
@@ -240,6 +283,17 @@ export function GraduateSchoolReassignSupervisor({ caseId, supervisorId }: { cas
       <div className="flex justify-end">
         <Button type="submit">Confirm reassignment</Button>
       </div>
+      <ConfirmDialog
+        open={confirmOpen}
+        onClose={() => setConfirmOpen(false)}
+        onConfirm={confirm}
+        title="Confirm supervisor reassignment?"
+        description={`${current.name} will be replaced by ${supervisors.find((item) => item.id === replacement)?.name ?? 'the selected supervisor'}. The previous assignment and completed reviews remain preserved.`}
+        tone="warning"
+        icon="warning"
+        summary={`Reason: ${reason}`}
+        confirmLabel="Reassign"
+      />
     </form>
   );
 }

@@ -12,7 +12,7 @@ export function GraduateSchoolStudentProfile({ studentId }: { studentId: string 
     return (
       <Card padding="lg" className="flex flex-col items-start gap-4">
         <h1 className="text-section font-semibold text-fg">{TEXT.notFoundTitle}</h1>
-        <Link to={PATHS.lifecycle.students} className={buttonClasses({ variant: 'secondary' })}>
+        <Link to={PATHS.graduateSchool.students} className={buttonClasses({ variant: 'secondary' })}>
           {TEXT.backToStudents}
         </Link>
       </Card>
@@ -24,7 +24,7 @@ export function GraduateSchoolStudentProfile({ studentId }: { studentId: string 
       <PageHeader
         title={student.name}
         description={TEXT.profile}
-        breadcrumbs={[{ label: TEXT.title, to: PATHS.lifecycle.students }, { label: student.name }]}
+        breadcrumbs={[{ label: TEXT.title, to: PATHS.graduateSchool.students }, { label: student.name }]}
         actions={<StatusBadge tone={student.profileStatus === 'Active' ? 'success' : 'neutral'}>{student.profileStatus}</StatusBadge>}
       />
 
@@ -56,7 +56,7 @@ export function GraduateSchoolStudentProfile({ studentId }: { studentId: string 
             {TEXT.enrolments}
           </h2>
           <Link
-            to={buildPath(PATHS.lifecycle.studentEnrolment, { studentId: student.id })}
+            to={buildPath(PATHS.graduateSchool.studentEnrolment, { studentId: student.id })}
             className={buttonClasses({ variant: 'primary', size: 'sm' })}
           >
             {TEXT.addEnrolment}
@@ -80,7 +80,7 @@ export function GraduateSchoolStudentProfile({ studentId }: { studentId: string 
                   </p>
                   {enrolment.isCurrent && (
                     <Link
-                      to={PATHS.lifecycle.researchCases}
+                      to={PATHS.graduateSchool.researchCases}
                       className="text-caption font-medium text-primary hover:text-primary-hover"
                     >
                       {TEXT.openCase}

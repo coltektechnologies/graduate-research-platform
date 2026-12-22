@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { buildPath, PATHS } from '@/app/router/paths';
-import { Button, Card, Input, PageHeader, Select, StatusBadge } from '@/shared/components/ui';
+import { Button, Card, ConfirmDialog, Input, PageHeader, Select, StatusBadge } from '@/shared/components/ui';
 import { useToast } from '@/shared/hooks/useToast';
 
 const eligibleStudents = [
@@ -14,6 +14,7 @@ export function DefenseCreate() {
   const navigate = useNavigate();
   const toast = useToast();
   const [selected, setSelected] = useState<string[]>(['ama-osei', 'mavis-kusi', 'samuel-adu']);
+  const [confirmOpen, setConfirmOpen] = useState(false);
 
   const toggleStudent = (id: string) => {
     setSelected((current) => current.includes(id) ? current.filter((item) => item !== id) : [...current, id]);
@@ -25,7 +26,12 @@ export function DefenseCreate() {
       toast.warning('Selected students', 'Select at least one defense-ready student.');
       return;
     }
-    toast.success('Defense session published', 'DEF-2026-024 · 3 students scheduled');
+    setConfirmOpen(true);
+  };
+
+  const confirmPublish = () => {
+    toast.success('Defense session published', `DEF-2026-024 · ${selected.length} students scheduled`);
+    setConfirmOpen(false);
     void navigate(buildPath(PATHS.examination.defenseSession, { sessionId: 'DEF-2026-024' }));
   };
 
@@ -94,6 +100,18 @@ export function DefenseCreate() {
       <div className="flex justify-end">
         <Button type="submit">Review & publish</Button>
       </div>
+      <ConfirmDialog
+        open={confirmOpen}
+        onClose={() => setConfirmOpen(false)}
+        onConfirm={confirmPublish}
+        title="Publish this defense schedule?"
+        description="Publishing notifies affected students and panel members and creates an immutable schedule event. Later reschedules, postponements or cancellations preserve this version."
+        tone="warning"
+        icon="warning"
+        summary={`DEF-2026-024 · ${selected.length} students · 2 panels · Conflict check passed`}
+        confirmLabel="Publish"
+        cancelLabel="Review"
+      />
     </form>
   );
 }
