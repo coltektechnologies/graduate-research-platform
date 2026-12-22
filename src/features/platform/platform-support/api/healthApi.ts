@@ -1,5 +1,7 @@
 import type { Incident, PlatformService } from '@/shared/types/platform';
 import { incidentsTable, mockQuery, nowIso, servicesTable, ticketsTable } from '@/mocks';
+import { USE_MOCKS } from '@/features/platform/live/request';
+import { getHealth as getLiveHealth } from '@/features/platform/platform-admin/api/live';
 
 export interface HealthOverview {
   services: PlatformService[];
@@ -15,7 +17,9 @@ export interface IncidentView {
 }
 
 export const getHealth = (): Promise<HealthOverview> =>
-  mockQuery(() => ({
+  !USE_MOCKS
+    ? getLiveHealth()
+    : mockQuery(() => ({
     services: servicesTable.list(),
     activeIncidents: incidentsTable.list().filter((incident) => incident.state !== 'resolved'),
     refreshedAt: nowIso(),

@@ -1,6 +1,7 @@
 import type { RouteObject } from 'react-router-dom';
 import { PATHS } from '@/app/router/paths';
 import { platformPage, roleArea } from './helpers';
+import { withBackendErrors } from './withBackendErrors';
 
 const P = PATHS.operations;
 
@@ -16,4 +17,4 @@ const pages: RouteObject[] = [
   platformPage(P.help, 'Help & support', () => import('@/app/pages/platform/operations/HelpPage')),
 ];
 
-export const operationsRoutes: RouteObject = roleArea('OPERATIONS_VIEWER', pages);
+export const operationsRoutes: RouteObject = withBackendErrors(roleArea('OPERATIONS_VIEWER', pages));

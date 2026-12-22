@@ -1,6 +1,6 @@
-import { createEmitter, settingsStore } from '@/mocks';
+import { settingsStore } from '@/mocks';
 import { ENDPOINTS } from '@/shared/api';
-import { call, humanise, oneLine, optional, readAll } from '@/features/platform/live/request';
+import { backendChanges, call, humanise, oneLine, optional, readAll } from '@/features/platform/live/request';
 import type {
   AdminInvitationState,
   AuditEvent,
@@ -31,8 +31,6 @@ export { RECENT_VERIFICATION_MESSAGE, USE_MOCKS } from '@/features/platform/live
 
 const API = ENDPOINTS.platform.admin;
 
-/** Backend writes notify this so open screens reload, as the mock store does. */
-const backendChanges = createEmitter();
 export const subscribeToBackend = backendChanges.subscribe;
 
 /** Sends a write with CSRF and a retry key, then tells open screens to reload. */

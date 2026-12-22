@@ -21,7 +21,7 @@ import { useCurrentUser } from '@/shared/hooks/useSession';
 import { useToast } from '@/shared/hooks/useToast';
 import { formatDateTime, formatTime } from '@/shared/utils/format';
 import { isTicketOpen } from '@/shared/utils/platform';
-import { addInvestigationNote, closeTicket, resolveTicket, takeTicket } from '@/features/platform/platform-support/api/supportApi';
+import { addInvestigationNote, canAssignTickets, closeTicket, resolveTicket, takeTicket } from '@/features/platform/platform-support/api/supportApi';
 import { PS_COMMON, QUEUE_TEXT, TICKET_TEXT } from '@/features/platform/platform-support/content';
 import { useTicket } from '@/features/platform/platform-support/hooks';
 import type { LinksProps, SupportTicketView } from '@/features/platform/platform-support/types';
@@ -38,7 +38,7 @@ function TakeAction({ ticket }: { ticket: SupportTicketView }) {
   const take = useMutation(takeTicket);
   const [confirming, setConfirming] = useState(false);
 
-  if (ticket.assignee === user.name || !isTicketOpen(ticket)) return null;
+  if (!canAssignTickets || ticket.assignee === user.name || !isTicketOpen(ticket)) return null;
 
   const run = async () => {
     await take.mutate(user, ticket.id);
@@ -98,7 +98,7 @@ function Investigation({ ticket }: { ticket: SupportTicketView }) {
       )}
       {isTicketOpen(ticket) && (
         <form onSubmit={(event) => void onSubmit(event)} className="flex flex-col gap-2 sm:flex-row">
-          <Input aria-label={TEXT.noteLabel} placeholder={TEXT.notePlaceholder} size="md" value={note} onChange={(e) => setNote(e.target.value)} containerClassName="flex-1" />
+          <Input aria-label={TEXT.noteLabel} placeholder={canAssignTickets ? TEXT.notePlaceholder : TEXT.sharedNotePlaceholder} size="md" value={note} onChange={(e) => setNote(e.target.value)} containerClassName="flex-1" />
           <Button type="submit" loading={add.pending} disabled={!note.trim()}>
             {TEXT.addNote}
           </Button>
@@ -165,7 +165,7 @@ function ResolveAction({ ticket }: { ticket: SupportTicketView }) {
         title={resolved ? TEXT.resolvedTitle : TEXT.closedTitle}
         className="animate-rise"
         actions={
-          resolved ? (
+          resolved && canAssignTickets ? (
             <Button
               size="sm"
               variant="secondary"

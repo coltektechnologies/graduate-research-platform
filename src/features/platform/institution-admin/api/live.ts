@@ -1,4 +1,4 @@
-import { createEmitter, policyStore } from '@/mocks';
+import { policyStore } from '@/mocks';
 import { ENDPOINTS, resolveInstitutionId } from '@/shared/api';
 import type {
   AcademicYear,
@@ -14,7 +14,7 @@ import type {
   TenantPolicy,
   TenantRole,
 } from '@/shared/types/platform';
-import { call, humanise, oneLine, optional, readAll } from '@/features/platform/live/request';
+import { backendChanges, call, humanise, oneLine, optional, readAll } from '@/features/platform/live/request';
 import type { InstitutionDashboard, InviteMemberInput, MembershipView, ProfileChangeView } from '@/features/platform/institution-admin/types';
 
 export { USE_MOCKS } from '@/features/platform/live/request';
@@ -27,8 +27,6 @@ export { USE_MOCKS } from '@/features/platform/live/request';
 
 const API = ENDPOINTS.platform.institutionAdmin;
 
-/** Backend writes notify this so open screens reload, as the mock store does. */
-const backendChanges = createEmitter();
 export const subscribeToBackend = backendChanges.subscribe;
 
 const NOT_SELECTED = 'No institution workspace is selected for this tab.';

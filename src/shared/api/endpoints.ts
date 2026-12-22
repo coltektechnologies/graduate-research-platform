@@ -70,6 +70,18 @@ export const ENDPOINTS = {
       profileChange: (id: string) => `/profile-change-requests/${encodeURIComponent(id)}`,
       profileChangeAction: (id: string, action: string) => `/profile-change-requests/${encodeURIComponent(id)}/${action}`,
     },
+    support: {
+      tickets: '/support/tickets',
+      ticket: (id: string) => `/support/tickets/${encodeURIComponent(id)}`,
+      ticketAction: (id: string, action: string) => `/support/tickets/${encodeURIComponent(id)}/${action}`,
+      accessRequests: '/support-access/requests',
+      accessRequest: (id: string) => `/support-access/requests/${encodeURIComponent(id)}`,
+      accessAction: (id: string, action: string) => `/support-access/requests/${encodeURIComponent(id)}/${action}`,
+      sessionAction: (id: string, action: string) => `/support-access/sessions/${encodeURIComponent(id)}/${action}`,
+      sessionActivity: (id: string) => `/support-access/sessions/${encodeURIComponent(id)}/activity`,
+      audit: '/audit',
+      auditEvent: (id: string) => `/audit/${encodeURIComponent(id)}`,
+    },
   },
   lifecycle: {
     students: {

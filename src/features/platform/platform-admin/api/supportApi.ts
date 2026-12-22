@@ -2,6 +2,8 @@ import { roleLabel } from '@/shared/config/roles';
 import type { SessionUser, SupportAccessRequest, SupportTicket } from '@/shared/types/platform';
 import { compareTickets, isTicketOpen, isUrgentTicket } from '@/shared/utils/platform';
 import { accessRequestsTable, createId, institutionsTable, MOCK_NOW, mockMutation, mockQuery, nowIso, recordAudit, staffTable, ticketsTable } from '@/mocks';
+import * as live from '@/features/platform/live/support';
+import { USE_MOCKS } from '@/features/platform/live/request';
 
 export interface TicketView extends SupportTicket {
   institutionShortName: string;
@@ -52,8 +54,34 @@ const platformQueue = () =>
     .sort(compareTickets)
     .map(toTicketView);
 
+const liveViews = async () => {
+  const [tickets, access] = await Promise.all([live.listTickets('platform'), live.listAccess('platform')]);
+  const latest = (ticketId: string) => access.find((request) => request.ticketId === ticketId) ?? null;
+  const reference = (ticketId: string) => tickets.find((ticket) => ticket.id === ticketId)?.reference ?? '—';
+  return {
+    tickets: tickets.map<TicketView>((ticket) => ({ ...ticket, institutionShortName: live.UNKNOWN_INSTITUTION, access: latest(ticket.id) })),
+    access: access.map<AccessRequestView>((request) => ({ ...request, institutionShortName: live.UNKNOWN_INSTITUTION, ticketReference: reference(request.ticketId) })),
+  };
+};
+
+const liveOverview = async (): Promise<SupportOverview> => {
+  const { tickets, access } = await liveViews();
+  const queue = tickets.filter(isTicketOpen).sort(compareTickets);
+  const weekAgo = Date.now() - WEEK_MS;
+  return {
+    openTickets: queue.length,
+    highPriority: queue.filter(isUrgentTicket).length,
+    pendingAccess: access.filter((request) => request.status === 'pending').length,
+    expiredAccess: access.filter((request) => request.status === 'expired' && request.endedAt && new Date(request.endedAt).getTime() > weekAgo).length,
+    activeAccess: access.filter((request) => request.status === 'active'),
+    queue,
+  };
+};
+
 export const getSupportOverview = (): Promise<SupportOverview> =>
-  mockQuery(
+  !USE_MOCKS
+    ? liveOverview()
+    : mockQuery(
     () => {
       const queue = platformQueue();
       const requests = accessRequestsTable.list();
@@ -69,20 +97,34 @@ export const getSupportOverview = (): Promise<SupportOverview> =>
     { empty: () => ({ openTickets: 0, highPriority: 0, pendingAccess: 0, expiredAccess: 0, activeAccess: [], queue: [] }) },
   );
 
-export const getTicket = (id: string): Promise<TicketView> => mockQuery(() => toTicketView(ticketsTable.get(id)));
+export const getTicket = (id: string): Promise<TicketView> =>
+  USE_MOCKS
+    ? mockQuery(() => toTicketView(ticketsTable.get(id)))
+    : Promise.all([live.getTicket(id, 'platform'), live.listAccess('platform')]).then(([ticket, access]) => ({
+        ...ticket,
+        institutionShortName: live.UNKNOWN_INSTITUTION,
+        access: access.find((request) => request.ticketId === id) ?? null,
+      }));
 
 export const listAccessRequests = (): Promise<AccessRequestView[]> =>
-  mockQuery(() => accessRequestsTable.list().sort((a, b) => b.requestedAt.localeCompare(a.requestedAt)).map(toAccessView), { empty: () => [] });
+  !USE_MOCKS
+    ? liveViews().then(({ access }) => access)
+    : mockQuery(() => accessRequestsTable.list().sort((a, b) => b.requestedAt.localeCompare(a.requestedAt)).map(toAccessView), { empty: () => [] });
 
 /** Support staff who can own technical tickets. */
+/** The backend has no ticket assignment, so there are no owners to pick when live. */
 export const listSupportOwners = (): string[] =>
-  staffTable
+  !USE_MOCKS
+    ? []
+    : staffTable
     .list()
     .filter((staff) => staff.role === 'PLATFORM_SUPPORT' && staff.state === 'active')
     .map((staff) => staff.name);
 
 export const addInvestigationNote = (user: SessionUser, ticketId: string, text: string): Promise<SupportTicket> =>
-  mockMutation(() =>
+  !USE_MOCKS
+    ? live.withTicket(ticketId, 'platform', (ticket) => live.replyToTicket(ticket, text, 'platform'))
+    : mockMutation(() =>
     ticketsTable.update(ticketId, (ticket) => ({
       investigation: [...ticket.investigation, { id: createId('inv'), at: nowIso(), text: `${text} (${user.name})` }],
       status: ticket.status === 'new' || ticket.status === 'assigned' ? 'in_progress' : ticket.status,

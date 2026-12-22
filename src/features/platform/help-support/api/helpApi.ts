@@ -3,15 +3,18 @@ import { TICKET_AREA_LABELS } from '@/shared/components/platform';
 import type { SessionUser, SupportTicket, TicketCategory } from '@/shared/types/platform';
 import { createId, dataChanges, institutionsTable, MOCK_NOW, mockMutation, mockQuery, nowIso, policyStore, recordAudit, ticketsTable } from '@/mocks';
 import type { HelpContacts, HelpRequest, HelpRequestInput, HelpRoute } from '@/features/platform/help-support/types';
+import * as live from '@/features/platform/live/support';
+import { USE_MOCKS } from '@/features/platform/live/request';
+import { getPolicy as getLivePolicy } from '@/features/platform/institution-admin/api/live';
 
 const FIRST_REFERENCE = 232;
 
 let referenceSequence = FIRST_REFERENCE;
 
-export const subscribeToHelp = dataChanges.subscribe;
+export const subscribeToHelp = USE_MOCKS ? dataChanges.subscribe : live.subscribeToSupportBackend;
 
 /** Reference date for relative labels such as "Today". */
-export const helpNow = (): Date => MOCK_NOW;
+export const helpNow = (): Date => (USE_MOCKS ? MOCK_NOW : new Date());
 
 /** Who handles each category. Academic and record questions never leave the institution. */
 export const ROUTE_FOR_CATEGORY: Record<TicketCategory, HelpRoute> = {
@@ -28,7 +31,9 @@ const toRequest = (ticket: SupportTicket): HelpRequest => ({
 
 /** Requests raised by the signed-in user, newest first. */
 export const listMyRequests = (user: SessionUser): Promise<HelpRequest[]> =>
-  mockQuery(
+  !USE_MOCKS
+    ? live.listTickets('mine').then((tickets) => tickets.map(toRequest))
+    : mockQuery(
     () =>
       ticketsTable
         .list()
@@ -38,11 +43,25 @@ export const listMyRequests = (user: SessionUser): Promise<HelpRequest[]> =>
     { empty: () => [] },
   );
 
-export const getMyRequest = (id: string): Promise<HelpRequest> => mockQuery(() => toRequest(ticketsTable.get(id)));
+export const getMyRequest = (id: string): Promise<HelpRequest> => (USE_MOCKS ? mockQuery(() => toRequest(ticketsTable.get(id))) : live.getTicket(id, 'mine').then(toRequest));
 
 /** Institution contacts shown on the help page. */
+/** Live contacts come from the institution configuration when the user may read it. */
+const liveContacts = async (user: SessionUser): Promise<HelpContacts | null> => {
+  if (!user.institutionId) return null;
+  const policy = await getLivePolicy().catch(() => null);
+  return {
+    institutionName: policy?.branding.displayName ?? user.context,
+    graduateSchoolEmail: '',
+    supportEmail: policy?.branding.supportEmail ?? '',
+    phone: '',
+  };
+};
+
 export const getHelpContacts = (user: SessionUser): Promise<HelpContacts | null> =>
-  mockQuery(() => {
+  !USE_MOCKS
+    ? liveContacts(user)
+    : mockQuery(() => {
     if (!user.institutionId) return null;
     const institution = institutionsTable.find(user.institutionId);
     const branding = policyStore.get().branding;
@@ -57,7 +76,9 @@ export const getHelpContacts = (user: SessionUser): Promise<HelpContacts | null>
 
 /** Creates a request routed by category. Technical issues go straight to Platform Support. */
 export const createRequest = (user: SessionUser, input: HelpRequestInput): Promise<SupportTicket> =>
-  mockMutation(() => {
+  !USE_MOCKS
+    ? live.createTicket({ category: input.category, area: input.area, title: input.title, description: input.description }, user.institutionId ? 'mine' : 'platform')
+    : mockMutation(() => {
     const now = nowIso();
     const technical = ROUTE_FOR_CATEGORY[input.category] === 'platform_support';
     referenceSequence += 1;
@@ -101,7 +122,9 @@ export const createRequest = (user: SessionUser, input: HelpRequestInput): Promi
   });
 
 export const replyToRequest = (user: SessionUser, id: string, body: string): Promise<SupportTicket> =>
-  mockMutation(() =>
+  !USE_MOCKS
+    ? live.withTicket(id, 'mine', (ticket) => live.replyToTicket(ticket, body, 'mine'))
+    : mockMutation(() =>
     ticketsTable.update(id, (ticket) => ({
       messages: [...ticket.messages, { id: createId('msg'), at: nowIso(), author: user.name, authorRole: roleLabel(user.role), body }],
       status: ticket.status === 'resolved' || ticket.status === 'closed' || ticket.status === 'awaiting_institution' ? 'in_progress' : ticket.status,
@@ -111,7 +134,9 @@ export const replyToRequest = (user: SessionUser, id: string, body: string): Pro
 
 /** Sends a question from operations staff to the Platform Admin team. */
 export const sendPlatformQuestion = (user: SessionUser, subject: string): Promise<void> =>
-  mockMutation(() => {
+  !USE_MOCKS
+    ? live.createTicket({ category: 'technical', area: 'other', title: subject, description: subject }, 'platform').then(() => undefined)
+    : mockMutation(() => {
     recordAudit({
       actorName: user.name,
       actorRole: roleLabel(user.role),

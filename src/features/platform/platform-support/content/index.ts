@@ -53,7 +53,7 @@ export const QUEUE_TEXT = {
 } as const;
 
 export const TICKET_TEXT = {
-  subtitle: (institution: string, module: string) => `${institution} · ${module}`,
+  subtitle: (institution: string, module: string) => [institution, module].filter(Boolean).join(' · '),
   summaryTitle: 'Escalation summary',
   noSummary: 'No summary provided.',
   contentNotice: 'Academic content is not shown. Request scoped access if the investigation needs tenant data.',
@@ -67,6 +67,7 @@ export const TICKET_TEXT = {
   noInvestigation: 'No investigation notes yet.',
   noteLabel: 'Investigation note',
   notePlaceholder: 'Record what you checked or found',
+  sharedNotePlaceholder: 'Reply to the institution. They will see this message.',
   addNote: 'Add note',
   noteAdded: 'Note added',
   accessTitle: 'Tenant data access',
@@ -150,12 +151,15 @@ export const ACCESS_STATUS_TEXT = {
 
 export const SESSION_TEXT = {
   title: 'Scoped support session',
-  subtitle: (institution: string, reference: string) => `${institution} · ${reference}`,
+  subtitle: (institution: string, reference: string) => [institution, reference].filter(Boolean).join(' · '),
   scopeTitle: 'Approved scope',
   fields: { institution: 'Institution', ticket: 'Ticket', scope: 'Scope', approvedBy: 'Approved by', started: 'Started', expires: 'Expires' },
   toolsTitle: 'Diagnostics',
   tools: ['Open processing error logs', 'Check file metadata', 'Generate diagnostics bundle'],
   toolDone: (action: string) => `${action} recorded`,
+  readMessage: 'Read the approved message',
+  messageTitle: 'Approved message',
+  noMessage: 'The message is no longer available. The session may have ended.',
   activityTitle: 'Session activity',
   attributed: 'Every action is recorded under your own account and visible to the institution.',
   endEarly: 'End session early',
