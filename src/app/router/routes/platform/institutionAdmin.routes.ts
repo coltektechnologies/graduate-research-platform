@@ -1,6 +1,7 @@
 import type { RouteObject } from 'react-router-dom';
 import { PATHS } from '@/app/router/paths';
 import { platformPage, roleArea } from './helpers';
+import { withBackendErrors } from './withBackendErrors';
 
 const P = PATHS.institutionAdmin;
 
@@ -37,4 +38,4 @@ const pages: RouteObject[] = [
   platformPage(P.auditEvent, 'Audit event', () => import('@/app/pages/platform/institution-admin/AuditEventPage')),
 ];
 
-export const institutionAdminRoutes: RouteObject = roleArea('INSTITUTION_ADMIN', pages);
+export const institutionAdminRoutes: RouteObject = withBackendErrors(roleArea('INSTITUTION_ADMIN', pages));

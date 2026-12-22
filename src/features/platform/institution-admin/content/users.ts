@@ -122,7 +122,7 @@ export const SUSPENSION_TEXT = {
   title: 'Membership suspension',
   description: 'Temporary institution access control that preserves roles, assignments and history.',
   badge: 'Suspended',
-  summary: (date: string, by: string, reason: string) => `Suspended ${date} by ${by} · reason: ${reason}`,
+  summary: (date: string, by: string, reason: string) => `Suspended ${date}${by ? ` by ${by}` : ''} · reason: ${reason}`,
   effect: 'Current effect: institution sign-in and actions disabled for this membership; historical repository actions remain visible.',
   reactivateTitle: 'Reactivate membership',
   reactivateText: 'Restores access permitted by the membership’s current roles and scopes. Reactivation does not rewrite the suspension event.',

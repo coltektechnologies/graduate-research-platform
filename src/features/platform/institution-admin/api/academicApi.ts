@@ -11,6 +11,9 @@ import {
   recordAudit,
   schoolsTable,
 } from '@/mocks';
+import * as live from '@/features/platform/institution-admin/api/live';
+
+const USE_MOCKS = live.USE_MOCKS;
 
 export interface SchoolView extends School {
   departmentCount: number;
@@ -51,7 +54,9 @@ const departmentName = (id: string) => departmentsTable.find(id)?.name ?? '—';
 export const toProgrammeView = (programme: Programme): ProgrammeView => ({ ...programme, departmentName: departmentName(programme.departmentId) });
 
 export const getAcademicOverview = (): Promise<AcademicOverview> =>
-  mockQuery(() => {
+  !USE_MOCKS
+    ? live.getAcademicOverview()
+    : mockQuery(() => {
     const schools = schoolsTable.list();
     const programmes = programmesTable.list();
     return {
@@ -62,8 +67,19 @@ export const getAcademicOverview = (): Promise<AcademicOverview> =>
     };
   });
 
+/** Joins backend schools, departments and programmes into the views the screens use. */
+const liveStructure = async () => {
+  const [schools, departments, programmes] = await Promise.all([live.listSchools(), live.listDepartments(), live.listProgrammes()]);
+  const names = new Map([...schools, ...departments].map((item) => [item.id, item.name]));
+  return { schools, departments, programmes, nameOf: (id: string) => names.get(id) ?? '—' };
+};
+
 export const listSchools = (): Promise<SchoolView[]> =>
-  mockQuery(
+  !USE_MOCKS
+    ? liveStructure().then(({ schools, departments }) =>
+        schools.map((school) => ({ ...school, departmentCount: departments.filter((department) => department.schoolId === school.id).length })),
+      )
+    : mockQuery(
     () =>
       schoolsTable.list().map((school) => ({
         ...school,
@@ -73,7 +89,15 @@ export const listSchools = (): Promise<SchoolView[]> =>
   );
 
 export const listDepartments = (): Promise<DepartmentView[]> =>
-  mockQuery(
+  !USE_MOCKS
+    ? liveStructure().then(({ departments, programmes, nameOf }) =>
+        departments.map((department) => ({
+          ...department,
+          schoolName: nameOf(department.schoolId),
+          programmeCount: programmes.filter((programme) => programme.departmentId === department.id).length,
+        })),
+      )
+    : mockQuery(
     () =>
       departmentsTable.list().map((department) => ({
         ...department,
@@ -83,12 +107,23 @@ export const listDepartments = (): Promise<DepartmentView[]> =>
     { empty: () => [] },
   );
 
-export const listProgrammes = (): Promise<ProgrammeView[]> => mockQuery(() => programmesTable.list().map(toProgrammeView), { empty: () => [] });
+export const listProgrammes = (): Promise<ProgrammeView[]> =>
+  !USE_MOCKS
+    ? liveStructure().then(({ programmes, nameOf }) => programmes.map((programme) => ({ ...programme, departmentName: nameOf(programme.departmentId) })))
+    : mockQuery(() => programmesTable.list().map(toProgrammeView), { empty: () => [] });
 
-export const getProgramme = (id: string): Promise<ProgrammeView> => mockQuery(() => toProgrammeView(programmesTable.get(id)));
+export const getProgramme = (id: string): Promise<ProgrammeView> =>
+  !USE_MOCKS
+    ? Promise.all([live.getProgramme(id), live.listDepartments()]).then(([programme, departments]) => ({
+        ...programme,
+        departmentName: departments.find((department) => department.id === programme.departmentId)?.name ?? '—',
+      }))
+    : mockQuery(() => toProgrammeView(programmesTable.get(id)));
 
 export const listAcademicYears = (): Promise<AcademicYear[]> =>
-  mockQuery(() => academicYearsTable.list().sort((a, b) => b.start.localeCompare(a.start)), { empty: () => [] });
+  !USE_MOCKS
+    ? live.listAcademicYears()
+    : mockQuery(() => academicYearsTable.list().sort((a, b) => b.start.localeCompare(a.start)), { empty: () => [] });
 
 /** Department and school choices for forms. */
 export const academicOptions = () => ({
@@ -99,7 +134,9 @@ export const academicOptions = () => ({
 export type SchoolInput = Pick<School, 'name' | 'code' | 'active'>;
 
 export const saveSchool = (user: SessionUser, input: SchoolInput, id?: string): Promise<School> =>
-  mockMutation(() => {
+  !USE_MOCKS
+    ? live.listSchools().then((schools) => live.saveSchool(input, schools.find((school) => school.id === id)))
+    : mockMutation(() => {
     const saved = id ? schoolsTable.update(id, input) : schoolsTable.insert({ id: createId('sch'), ...input });
     auditConfig(user, id ? 'School updated' : 'School added', saved.name, `${saved.code} · ${saved.active ? 'active' : 'inactive'}`);
     return saved;
@@ -108,7 +145,9 @@ export const saveSchool = (user: SessionUser, input: SchoolInput, id?: string): 
 export type DepartmentInput = Pick<Department, 'name' | 'code' | 'schoolId' | 'active'>;
 
 export const saveDepartment = (user: SessionUser, input: DepartmentInput, id?: string): Promise<Department> =>
-  mockMutation(() => {
+  !USE_MOCKS
+    ? live.listDepartments().then((departments) => live.saveDepartment(input, departments.find((department) => department.id === id)))
+    : mockMutation(() => {
     const saved = id ? departmentsTable.update(id, input) : departmentsTable.insert({ id: createId('dep'), ...input });
     auditConfig(user, id ? 'Department updated' : 'Department added', saved.name, `${schoolName(saved.schoolId)} · ${saved.code}`);
     return saved;
@@ -117,7 +156,9 @@ export const saveDepartment = (user: SessionUser, input: DepartmentInput, id?: s
 export type ProgrammeInput = Pick<Programme, 'name' | 'code' | 'level' | 'departmentId'>;
 
 export const createProgramme = (user: SessionUser, input: ProgrammeInput): Promise<Programme> =>
-  mockMutation(() => {
+  !USE_MOCKS
+    ? live.createProgramme(input)
+    : mockMutation(() => {
     const created = programmesTable.insert({
       id: createId('prg'),
       ...input,
@@ -135,7 +176,9 @@ export const createProgramme = (user: SessionUser, input: ProgrammeInput): Promi
 export type ProgrammeConfig = Pick<Programme, 'active' | 'minimumSupervisors' | 'supervisorCategories' | 'internalReviewRequirement' | 'correctionReviewDays'>;
 
 export const saveProgrammeConfig = (user: SessionUser, id: string, config: ProgrammeConfig, expectedVersion: number): Promise<Programme> =>
-  mockMutation(
+  !USE_MOCKS
+    ? live.saveProgrammeConfig(id, config, expectedVersion)
+    : mockMutation(
     () => {
       const saved = programmesTable.update(id, (current) => ({ ...config, version: current.version + 1 }));
       auditConfig(user, 'Programme configuration changed', saved.name, `Supervisors: ${saved.minimumSupervisors} · review ${saved.correctionReviewDays} days`);
@@ -150,10 +193,13 @@ export interface AcademicYearInput {
   end: string;
 }
 
-export const isAcademicYearTaken = (name: string): boolean => academicYearsTable.list().some((year) => year.name === name.trim());
+/** The backend checks for duplicates on create, so this only checks the mock store. */
+export const isAcademicYearTaken = (name: string): boolean => USE_MOCKS && academicYearsTable.list().some((year) => year.name === name.trim());
 
 export const createAcademicYear = (user: SessionUser, input: AcademicYearInput): Promise<AcademicYear> =>
-  mockMutation(() => {
+  !USE_MOCKS
+    ? live.createAcademicYear(input)
+    : mockMutation(() => {
     const start = new Date(input.start);
     const end = new Date(input.end);
     const middle = new Date((start.getTime() + end.getTime()) / 2);

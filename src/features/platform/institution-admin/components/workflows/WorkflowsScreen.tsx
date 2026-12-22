@@ -4,6 +4,7 @@ import { Card, IconTile, PageHeader, Panel, QueryView, SkeletonCards } from '@/s
 import { staggerStyle } from '@/shared/utils/stagger';
 import { WORKFLOWS_TEXT } from '@/features/platform/institution-admin/content/workflows';
 import { usePolicy } from '@/features/platform/institution-admin/hooks';
+import { isPolicySectionAvailable } from '@/features/platform/institution-admin/api/policyApi';
 import type { InstitutionAdminLinks, LinksProps } from '@/features/platform/institution-admin/types';
 
 const TEXT = WORKFLOWS_TEXT;
@@ -30,7 +31,7 @@ export function WorkflowsScreen({ links }: LinksProps) {
         {(data) => (
           <div className="flex flex-col gap-5">
             <div className="stagger grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
-              {CARDS.map((card, index) => (
+              {CARDS.filter((card) => isPolicySectionAvailable(card.id)).map((card, index) => (
                 <Card
                   key={card.id}
                   as={Link}

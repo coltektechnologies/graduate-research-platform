@@ -10,6 +10,10 @@ import { MEMBERSHIP_TEXT, USERS_TEXT } from '@/features/platform/institution-adm
 import { useMembership } from '@/features/platform/institution-admin/hooks';
 import type { LinksProps, MembershipView } from '@/features/platform/institution-admin/types';
 import { MembershipStateBadge } from '../common/badges';
+import { APP_CONFIG } from '@/shared/config/app';
+
+/** The backend has no resend; the admin sends a new invitation instead. */
+const CAN_RESEND = APP_CONFIG.useMocks;
 
 const TEXT = MEMBERSHIP_TEXT;
 
@@ -29,7 +33,7 @@ function Controls({ member, links }: { member: MembershipView } & LinksProps) {
 
   return (
     <div className="flex flex-col gap-2 sm:max-w-xs">
-      {member.state === 'invited' && (
+      {member.state === 'invited' && CAN_RESEND && (
         <Button
           variant="secondary"
           leftIcon="send"
@@ -73,7 +77,7 @@ export function MembershipScreen({ membershipId, links }: MembershipScreenProps)
             <DescriptionList
               items={[
                 { label: TEXT.email, value: member.email },
-                { label: TEXT.since, value: formatDate(member.memberSince) },
+                { label: TEXT.since, value: member.memberSince ? formatDate(member.memberSince) : '' },
                 { label: TEXT.unit, value: member.unit },
                 {
                   label: TEXT.state,
@@ -82,7 +86,7 @@ export function MembershipScreen({ membershipId, links }: MembershipScreenProps)
                       ? TEXT.invitedNote(formatDate(member.invitationExpiresAt))
                       : MEMBERSHIP_STATE_LABELS[member.state],
                 },
-              ]}
+              ].filter((row) => row.value !== '')}
             />
           </Card>
           <div className="stagger grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
@@ -95,8 +99,8 @@ export function MembershipScreen({ membershipId, links }: MembershipScreenProps)
                   </StatusBadge>
                 ))}
               </div>
-              <p className="type-body text-fg">{TEXT.scope(member.scope)}</p>
-              <p className="type-caption text-fg-muted">{TEXT.rolesGranted(formatDate(member.rolesGrantedAt))}</p>
+              {member.scope && <p className="type-body text-fg">{TEXT.scope(member.scope)}</p>}
+              {member.rolesGrantedAt && <p className="type-caption text-fg-muted">{TEXT.rolesGranted(formatDate(member.rolesGrantedAt))}</p>}
               {member.state !== 'deactivated' && member.email !== user.email && (
                 <Link to={links.membershipRoles(member.id)} className={buttonClasses({ variant: 'secondary', size: 'sm', className: 'mt-auto self-start' })}>
                   {TEXT.manageRoles}

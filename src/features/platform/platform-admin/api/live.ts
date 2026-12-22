@@ -1,6 +1,6 @@
-import { createEmitter, MockConflictError, settingsStore } from '@/mocks';
-import { ApiError, ENDPOINTS, gale, type GaleRequestOptions } from '@/shared/api';
-import { APP_CONFIG } from '@/shared/config/app';
+import { createEmitter, settingsStore } from '@/mocks';
+import { ENDPOINTS } from '@/shared/api';
+import { call, humanise, oneLine, optional, readAll } from '@/features/platform/live/request';
 import type {
   AdminInvitationState,
   AuditEvent,
@@ -20,6 +20,8 @@ import { daysBetween, pilotDaysRemaining } from '@/shared/utils/platform';
 import { PLATFORM_ROLE_LABELS as ROLE_LABELS } from '@/features/platform/platform-admin/content/staff';
 import type { AttentionItem, AttentionLevel, DashboardSummary, InstitutionView, PilotPortfolio } from '@/features/platform/platform-admin/types';
 
+export { RECENT_VERIFICATION_MESSAGE, USE_MOCKS } from '@/features/platform/live/request';
+
 /*
  * Platform Admin on the Gale backend (VITE_ENABLE_MOCKS=false).
  * Backend records are converted here to the shapes the screens already use,
@@ -27,58 +29,17 @@ import type { AttentionItem, AttentionLevel, DashboardSummary, InstitutionView, 
  * empty and the view is marked `partial`, so screens can hide them.
  */
 
-export const USE_MOCKS = APP_CONFIG.useMocks;
-
 const API = ENDPOINTS.platform.admin;
 
 /** Backend writes notify this so open screens reload, as the mock store does. */
 const backendChanges = createEmitter();
 export const subscribeToBackend = backendChanges.subscribe;
 
-/** Shown when the backend asks for a recent authenticator sign-in before a sensitive change. */
-export const RECENT_VERIFICATION_MESSAGE = 'For security, sign out and sign in again, then repeat this action.';
-
-/**
- * Calls the backend. A changed record becomes the same conflict error the mock
- * store raises, so the existing "reload and retry" handling keeps working.
- */
-async function call<T>(path: string, options: GaleRequestOptions = {}, expectedVersion?: number): Promise<T> {
-  try {
-    return await gale<T>(path, options);
-  } catch (error) {
-    if (error instanceof ApiError && error.code === 'CONCURRENT_MODIFICATION' && expectedVersion !== undefined) {
-      throw new MockConflictError(expectedVersion, expectedVersion + 1);
-    }
-    if (error instanceof ApiError && error.code === 'RECENT_VERIFICATION_REQUIRED') {
-      throw new ApiError({ status: error.status, code: error.code, message: RECENT_VERIFICATION_MESSAGE, requestId: error.requestId });
-    }
-    throw error;
-  }
-}
-
 /** Sends a write with CSRF and a retry key, then tells open screens to reload. */
 async function write<T>(path: string, body: unknown, expectedVersion?: number): Promise<T> {
   const result = await call<T>(path, { method: 'POST', body, idempotent: true }, expectedVersion);
   backendChanges.notify();
   return result;
-}
-
-interface Page<T> {
-  items: T[];
-  page?: { nextCursor: string | null; hasNextPage: boolean };
-}
-
-/** Reads every page of a cursor list, up to a safe limit. */
-async function readAll<T>(path: string, query: GaleRequestOptions['query'] = {}): Promise<T[]> {
-  const items: T[] = [];
-  let cursor: string | undefined;
-  for (let pageIndex = 0; pageIndex < 20; pageIndex += 1) {
-    const page = await call<Page<T>>(path, { query: { ...query, limit: 100, cursor } });
-    items.push(...page.items);
-    if (!page.page?.hasNextPage || !page.page.nextCursor) break;
-    cursor = page.page.nextCursor;
-  }
-  return items;
 }
 
 // ---------------------------------------------------------------- institutions
@@ -122,12 +83,6 @@ const PHASE_TIMING: Record<PilotPhase, PilotTiming | null> = {
   ending_soon: 'ending_soon',
   expired: 'expired',
   ended: null,
-};
-
-/** "convert_pilot" → "Convert pilot". */
-const humanise = (value: string) => {
-  const text = value.replace(/[._-]+/g, ' ').trim();
-  return text.charAt(0).toUpperCase() + text.slice(1);
 };
 
 /** The first-administrator record keeps its own revision, separate from the institution's. */
@@ -224,8 +179,6 @@ export const toInstitutionView = (record: BackendInstitution, extra: Parameters<
     partial: true,
   };
 };
-
-const optional = <T>(request: Promise<T>): Promise<T | null> => request.catch(() => null);
 
 export const listInstitutions = async (): Promise<InstitutionView[]> =>
   (await readAll<BackendInstitution>(API.institutions)).map((record) => toInstitutionView(record));
@@ -514,10 +467,6 @@ export const saveSettings = async (next: PlatformSettings, changes: string[], ex
   return getSettings();
 };
 
-/** The backend accepts single-line reasons of up to 400 characters. */
-function oneLine(value: string): string {
-  return value.replace(/\s+/g, ' ').trim().slice(0, 400);
-}
 
 // ---------------------------------------------------------------- summaries built from backend lists
 

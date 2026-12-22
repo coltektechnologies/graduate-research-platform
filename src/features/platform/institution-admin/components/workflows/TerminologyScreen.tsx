@@ -3,11 +3,13 @@ import type { TenantPolicy } from '@/shared/types/platform';
 import { TERMINOLOGY_TEXT } from '@/features/platform/institution-admin/content/workflows';
 import type { LinksProps } from '@/features/platform/institution-admin/types';
 import { PolicyEditor } from './PolicyEditor';
+import { APP_CONFIG } from '@/shared/config/app';
 
 const TEXT = TERMINOLOGY_TEXT;
 type Terminology = TenantPolicy['terminology'];
 const FIELDS = Object.keys(TEXT.fields) as (keyof Terminology)[];
-const TEXT_FIELDS = FIELDS.filter((field) => field !== 'externalExaminer' && field !== 'school');
+/** The backend stores the school and external examiner labels only. */
+const TEXT_FIELDS = APP_CONFIG.useMocks ? FIELDS.filter((field) => field !== 'externalExaminer' && field !== 'school') : [];
 
 const toOptions = (values: readonly string[], current: string) =>
   [...new Set([...values, current])].map((value) => ({ value, label: value }));
