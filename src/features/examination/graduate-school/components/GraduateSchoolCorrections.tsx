@@ -1,6 +1,7 @@
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { PATHS, buildPath } from '@/app/router/paths';
-import { Button, Card, PageHeader, StatusBadge, buttonClasses } from '@/shared/components/ui';
+import { Button, Card, ConfirmDialog, PageHeader, StatusBadge, buttonClasses } from '@/shared/components/ui';
 import { useToast } from '@/shared/hooks/useToast';
 import { clearPostDefenseCorrections, grantAcademicFinalApproval } from '@/mocks/graduateSchoolWorkflows';
 import { useGraduateSchoolWorkflow } from '../hooks/useGraduateSchoolWorkflow';
@@ -9,7 +10,7 @@ import { WORKFLOW_TEXT as TEXT } from '../content/workflows';
 const notFound = () => (
   <Card padding="lg" className="flex flex-col items-start gap-4">
     <p className="text-body text-fg-muted">{TEXT.correction.description}</p>
-    <Link to={PATHS.lifecycle.researchCases} className={buttonClasses({ variant: 'secondary' })}>
+    <Link to={PATHS.graduateSchool.researchCases} className={buttonClasses({ variant: 'secondary' })}>
       {TEXT.cases.title}
     </Link>
   </Card>
@@ -33,8 +34,8 @@ export function GraduateSchoolCorrectionCycleOperations({
         title={TEXT.correction.title}
         description="Track requirements, route, owner, corrected submission and deadlines."
         breadcrumbs={[
-          { label: TEXT.cases.title, to: PATHS.lifecycle.researchCases },
-          { label: cycle.student, to: buildPath(PATHS.lifecycle.researchCase, { caseId }) },
+          { label: TEXT.cases.title, to: PATHS.graduateSchool.researchCases },
+          { label: cycle.student, to: buildPath(PATHS.graduateSchool.researchCase, { caseId }) },
           { label: `Correction cycle ${cycle.cycle}` },
         ]}
         actions={<StatusBadge tone="danger">{TEXT.dispatch.waiting === 'Waiting' ? 'Overdue' : TEXT.dispatch.waiting}</StatusBadge>}
@@ -107,8 +108,8 @@ export function GraduateSchoolPostDefenseCorrectionClearance({ caseId }: { caseI
         title={TEXT.correction.clearanceTitle}
         description={TEXT.correction.clearanceDescription}
         breadcrumbs={[
-          { label: TEXT.cases.title, to: PATHS.lifecycle.researchCases },
-          { label: record.student, to: buildPath(PATHS.lifecycle.researchCase, { caseId }) },
+          { label: TEXT.cases.title, to: PATHS.graduateSchool.researchCases },
+          { label: record.student, to: buildPath(PATHS.graduateSchool.researchCase, { caseId }) },
           { label: TEXT.correction.clearanceTitle },
         ]}
         actions={
@@ -161,6 +162,7 @@ export function GraduateSchoolAcademicFinalApproval({ caseId }: { caseId: string
   const { finalApprovals } = useGraduateSchoolWorkflow();
   const record = finalApprovals.find((item) => item.caseId === caseId);
   const toast = useToast();
+  const [confirmOpen, setConfirmOpen] = useState(false);
   if (!record) return notFound();
 
   const handleGrant = () => {
@@ -178,8 +180,8 @@ export function GraduateSchoolAcademicFinalApproval({ caseId }: { caseId: string
         title={TEXT.finalApproval.title}
         description={TEXT.finalApproval.description}
         breadcrumbs={[
-          { label: TEXT.cases.title, to: PATHS.lifecycle.researchCases },
-          { label: record.student, to: buildPath(PATHS.lifecycle.researchCase, { caseId }) },
+          { label: TEXT.cases.title, to: PATHS.graduateSchool.researchCases },
+          { label: record.student, to: buildPath(PATHS.graduateSchool.researchCase, { caseId }) },
           { label: TEXT.finalApproval.title },
         ]}
         actions={<StatusBadge tone="success">{record.granted ? TEXT.finalApproval.granted : TEXT.finalApproval.ready}</StatusBadge>}
@@ -203,10 +205,25 @@ export function GraduateSchoolAcademicFinalApproval({ caseId }: { caseId: string
       </Card>
       <Card padding="lg" className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <p className="text-caption text-fg-muted">{TEXT.finalApproval.grantDescription}</p>
-        <Button onClick={handleGrant} disabled={record.granted || record.items.some((item) => !item.complete)}>
+        <Button onClick={() => setConfirmOpen(true)} disabled={record.granted || record.items.some((item) => !item.complete)}>
           {record.granted ? TEXT.finalApproval.granted : TEXT.finalApproval.grant}
         </Button>
       </Card>
+      <ConfirmDialog
+        open={confirmOpen}
+        onClose={() => setConfirmOpen(false)}
+        onConfirm={() => {
+          handleGrant();
+          setConfirmOpen(false);
+        }}
+        title="Grant academic final approval?"
+        description={`This closes the academic research workflow for ${record.student} against the authoritative final thesis. It does not publish the repository record or graduate the student.`}
+        tone="warning"
+        icon="warning"
+        summary="Next stage after approval: Repository processing · Graduation remains a separate explicit institutional action."
+        summaryTone="info"
+        confirmLabel="Approve"
+      />
     </div>
   );
 }

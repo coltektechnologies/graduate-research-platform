@@ -1,4 +1,5 @@
-import { Button, Card, PageHeader, StatusBadge } from '@/shared/components/ui';
+import { useState } from 'react';
+import { Button, Card, ConfirmDialog, PageHeader, StatusBadge } from '@/shared/components/ui';
 import { useToast } from '@/shared/hooks/useToast';
 
 const students = [
@@ -10,6 +11,10 @@ const students = [
 
 export function GraduationQueue() {
   const toast = useToast();
+  const [reviewingId, setReviewingId] = useState<string | null>(null);
+  const [confirmBulk, setConfirmBulk] = useState(false);
+  const reviewing = students.find((student) => student.id === reviewingId);
+
   return (
     <div className="flex animate-rise flex-col gap-6">
       <PageHeader
@@ -29,7 +34,10 @@ export function GraduationQueue() {
               <Button
                 size="sm"
                 variant="secondary"
-                onClick={() => toast.info(student.name, student.status === 'Eligible' ? 'Review the student graduation criteria.' : 'Blocked criteria cannot be overridden here.')}
+                onClick={() => {
+                  if (student.status === 'Eligible') setReviewingId(student.id);
+                  else toast.warning(student.name, `Graduation is blocked: ${student.note}.`);
+                }}
               >
                 {student.status === 'Eligible' ? 'Review' : 'View blockers'}
               </Button>
@@ -43,10 +51,39 @@ export function GraduationQueue() {
         </p>
       </Card>
       <div className="flex justify-end">
-        <Button onClick={() => toast.success('Bulk graduation', 'Bulk eligibility and award-year validation would begin here.')}>
+        <Button onClick={() => setConfirmBulk(true)}>
           Start bulk graduation
         </Button>
       </div>
+      <ConfirmDialog
+        open={Boolean(reviewing)}
+        onClose={() => setReviewingId(null)}
+        onConfirm={() => {
+          if (reviewing) toast.success('Graduation confirmed', `${reviewing.name} is ready for the mock graduation action.`);
+          setReviewingId(null);
+        }}
+        title="Confirm graduation action"
+        description={reviewing ? `Review the eligibility checks for ${reviewing.name} before proceeding.` : undefined}
+        tone="success"
+        icon="check"
+        summary={reviewing ? `${reviewing.programme} · ${reviewing.note}` : undefined}
+        summaryTone="success"
+        confirmLabel="Confirm graduation"
+      />
+      <ConfirmDialog
+        open={confirmBulk}
+        onClose={() => setConfirmBulk(false)}
+        onConfirm={() => {
+          toast.success('Mock bulk graduation prepared', '2 eligible students passed the local eligibility check.');
+          setConfirmBulk(false);
+        }}
+        title="Review bulk graduation"
+        description="The mock check will include eligible students and leave blocked records unchanged."
+        tone="warning"
+        icon="check"
+        summary="2 eligible · 2 blocked · award-year validation required"
+        confirmLabel="Run mock eligibility check"
+      />
     </div>
   );
 }

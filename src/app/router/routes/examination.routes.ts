@@ -4,6 +4,8 @@ import { lazyPage } from '../lazyPage';
 import { PATHS } from '../paths';
 import type { RouteMeta } from '../types';
 import { toModuleRoutes } from './moduleRoutes';
+import { examinerRoutes } from './examination/examiner.routes';
+import { graduateSchoolRoutes } from './examination/graduateSchool.routes';
 
 /** Examination routes: reviews, external examiners, defenses, repository. */
 const BUILT = [PATHS.examination.reviews];
@@ -27,6 +29,8 @@ const repositoryProcessingPage = lazyPage(() => import('@/app/pages/examination/
 const repositoryRecordProcessingPage = lazyPage(() => import('@/app/pages/examination/RepositoryRecordProcessingPage'));
 
 export const examinationRoutes: RouteObject[] = [
+  graduateSchoolRoutes,
+  examinerRoutes,
   {
     path: PATHS.examination.reviews,
     lazy: lazyPage(() =>

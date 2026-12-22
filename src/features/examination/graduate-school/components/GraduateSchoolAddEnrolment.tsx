@@ -38,8 +38,8 @@ export function GraduateSchoolAddEnrolment({ studentId }: GraduateSchoolAddEnrol
   const [formError, setFormError] = useState('');
   const selectedStudent = students.find((student) => student.id === (studentId ?? selectedStudentId));
   const cancelPath = selectedStudent
-    ? buildPath(PATHS.lifecycle.studentProfile, { studentId: selectedStudent.id })
-    : PATHS.lifecycle.students;
+    ? buildPath(PATHS.graduateSchool.student, { studentId: selectedStudent.id })
+    : PATHS.graduateSchool.students;
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -69,7 +69,7 @@ export function GraduateSchoolAddEnrolment({ studentId }: GraduateSchoolAddEnrol
     };
     const updatedStudent = addGraduateSchoolEnrolment(selectedStudent.id, newEnrolment);
     toast.success(TEXT.createdTitle, TEXT.createdDescription(updatedStudent.name));
-    void navigate(buildPath(PATHS.lifecycle.studentProfile, { studentId: updatedStudent.id }));
+    void navigate(buildPath(PATHS.graduateSchool.student, { studentId: updatedStudent.id }));
   };
 
   return (
@@ -78,9 +78,9 @@ export function GraduateSchoolAddEnrolment({ studentId }: GraduateSchoolAddEnrol
         title={TEXT.addEnrolmentTitle}
         description={TEXT.addEnrolmentDescription}
         breadcrumbs={[
-          { label: TEXT.title, to: PATHS.lifecycle.students },
+          { label: TEXT.title, to: PATHS.graduateSchool.students },
           ...(selectedStudent
-            ? [{ label: selectedStudent.name, to: buildPath(PATHS.lifecycle.studentProfile, { studentId: selectedStudent.id }) }]
+            ? [{ label: selectedStudent.name, to: buildPath(PATHS.graduateSchool.student, { studentId: selectedStudent.id }) }]
             : []),
           { label: TEXT.addEnrolmentTitle },
         ]}

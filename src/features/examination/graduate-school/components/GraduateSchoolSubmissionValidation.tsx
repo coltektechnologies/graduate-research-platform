@@ -26,6 +26,7 @@ export function GraduateSchoolSubmissionValidation() {
       item.status === status &&
       `${item.caseId} ${item.student} ${item.thesisVersion}`.toLowerCase().includes(query.trim().toLowerCase()),
   );
+  const statusItems = validations.filter((item) => item.status === status);
 
   return (
     <div className="flex animate-rise flex-col gap-6">
@@ -69,7 +70,19 @@ export function GraduateSchoolSubmissionValidation() {
         </ul>
       ) : (
         <Card padding="lg">
-          <p className="text-body text-fg-muted">{TEXT.validation.empty}</p>
+          <div className="flex flex-col items-start gap-3">
+            <h2 className="text-body font-semibold text-fg">
+              {statusItems.length ? 'No cases match these filters' : 'No submissions awaiting validation'}
+            </h2>
+            <p className="text-caption text-fg-muted">
+              {statusItems.length
+                ? 'Clear the search text to see the existing queue items.'
+                : 'There is no backlog in this queue for the selected status.'}
+            </p>
+            {statusItems.length > 0 && (
+              <Button variant="secondary" size="sm" onClick={() => setQuery('')}>Clear filters</Button>
+            )}
+          </div>
         </Card>
       )}
       <Card padding="lg" muted>
@@ -93,7 +106,7 @@ function ValidationQueueRow({ item }: { item: SubmissionValidation }) {
       </div>
       <StatusBadge tone={tone}>{item.status}</StatusBadge>
       <Link
-        to={buildPath(PATHS.examination.submissionValidationDetail, { caseId: item.caseId })}
+        to={buildPath(PATHS.graduateSchool.vettingCase, { caseId: item.caseId })}
         className={buttonClasses({ variant: 'secondary', size: 'sm', className: 'w-full' })}
       >
         {TEXT.validation.validate}
@@ -109,7 +122,7 @@ export function GraduateSchoolSubmissionValidationDetail({ caseId }: { caseId: s
   const [reason, setReason] = useState('Missing Form 3E — upload required before external dispatch.');
   const [pending, setPending] = useState(false);
   if (query.status === 'loading') return <Card padding="lg"><p className="text-body text-fg-muted">Loading submission…</p></Card>;
-  if (query.status === 'error' || !record) return <Card padding="lg" className="flex flex-col items-start gap-3"><p role="alert" className="text-body text-danger">{query.error?.message ?? TEXT.validation.empty}</p><div className="flex gap-2"><Button variant="secondary" onClick={query.refetch}>Retry</Button><Link to={PATHS.examination.submissionValidation} className={buttonClasses({ variant: 'secondary' })}>{TEXT.validation.title}</Link></div></Card>;
+  if (query.status === 'error' || !record) return <Card padding="lg" className="flex flex-col items-start gap-3"><p role="alert" className="text-body text-danger">{query.error?.message ?? TEXT.validation.empty}</p><div className="flex gap-2"><Button variant="secondary" onClick={query.refetch}>Retry</Button><Link to={PATHS.graduateSchool.vetting} className={buttonClasses({ variant: 'secondary' })}>{TEXT.validation.title}</Link></div></Card>;
 
   const handleDecision = async (decision: 'validated' | 'blocked') => {
     setPending(true);
@@ -137,8 +150,8 @@ export function GraduateSchoolSubmissionValidationDetail({ caseId }: { caseId: s
         title={`Validate ${record.thesisVersion}`}
         description={`${record.student} · submitted ${record.submitted.replace('Submitted ', '')}`}
         breadcrumbs={[
-          { label: TEXT.cases.title, to: PATHS.lifecycle.researchCases },
-          { label: record.caseId, to: buildPath(PATHS.lifecycle.researchCase, { caseId: record.caseId }) },
+          { label: TEXT.cases.title, to: PATHS.graduateSchool.researchCases },
+          { label: record.caseId, to: buildPath(PATHS.graduateSchool.researchCase, { caseId: record.caseId }) },
           { label: TEXT.validation.title },
         ]}
         actions={<StatusBadge tone={validationTone[record.status]}>{record.status === 'New' ? TEXT.validation.awaiting : record.status}</StatusBadge>}

@@ -14,6 +14,7 @@ const ITEMS = {
   repository: { icon: 'repository', title: 'Repository', to: PATHS.graduateSchool.repository, domain: 'examination', description: 'Final deposits and case closure.' },
   administration: { icon: 'administration', title: 'Administration', to: PATHS.graduateSchool.administration, domain: 'examination', description: 'Intake, vetting, examiner approvals and closure.' },
   ...SHARED_ITEMS,
+  support: { icon: 'support', title: 'Support', to: PATHS.help.home, domain: 'platform', description: 'Guides, request routing and support requests.' },
 } as const satisfies NavCatalogue;
 
 export const GRADUATE_SCHOOL_MENU: NavSection[] = flat(

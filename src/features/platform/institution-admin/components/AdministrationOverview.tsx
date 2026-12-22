@@ -2,7 +2,20 @@ import { Link } from 'react-router-dom';
 import { PATHS } from '@/app/router/paths';
 import { Card, PageHeader, buttonClasses } from '@/shared/components/ui';
 
-export function AdministrationOverview() {
+export interface AdministrationOverviewLinks {
+  reports: string;
+  escalations: string;
+  exports: string;
+  support: string;
+}
+
+export function AdministrationOverview({ links }: { links?: AdministrationOverviewLinks } = {}) {
+  const destinations: AdministrationOverviewLinks = links ?? {
+    reports: '/app/admin/reports',
+    escalations: '/app/admin/escalations',
+    exports: '/app/admin/exports',
+    support: PATHS.platform.support,
+  };
   return (
     <div className="flex animate-rise flex-col gap-6">
       <PageHeader
@@ -14,27 +27,27 @@ export function AdministrationOverview() {
           title="Operational reports"
           description="Stage distribution, turnaround, overdue reviews and defense/completion metrics."
           action="Open reports"
-          to="/app/admin/reports"
+          to={destinations.reports}
         />
         <AdminCard
           title="Deadlines & escalations"
           description="Review deadlines, invitation expiry, overdue correction and escalation visibility."
           action="View escalations"
-          to="/app/admin/escalations"
+          to={destinations.escalations}
           secondary
         />
         <AdminCard
           title="Exports"
           description="Scoped CSV/PDF operational exports with actor and context controls."
           action="Create export"
-          to="/app/admin/exports"
+          to={destinations.exports}
           secondary
         />
         <AdminCard
           title="Help & support"
           description="Academic/process guidance, official records and technical issue routing."
           action="Open support"
-          to={PATHS.platform.support}
+          to={destinations.support}
           secondary
         />
       </div>
