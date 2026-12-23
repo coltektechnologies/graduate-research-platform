@@ -1,5 +1,1 @@
-import { GraduationQueue } from '@/features/platform/institution-admin';
-
-export default function GraduationQueuePage() {
-  return <GraduationQueue />;
-}
+export { default } from '@/app/pages/examination/graduate-school/GraduationPage';

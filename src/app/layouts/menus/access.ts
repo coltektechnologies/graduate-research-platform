@@ -1,28 +1,38 @@
 /*
- * Backend role keys that use each Graduate School area. The Graduate School
- * workspace is shared by every institution officer role, so the menu shows
- * each person only the areas their roles work in. The backend still checks
- * every request; this only keeps menus relevant.
+ * Which backend roles work on each Graduate School page.
  *
- * Interim: the backend has not yet published its full capability list, so
- * items are matched on role keys. Switch to capabilities once it is shared.
+ * Every institution officer role opens the Graduate School workspace; this
+ * table decides which pages each person sees there. It follows the role
+ * descriptions in the Gale OpenAPI spec (docs/api/openapi.json). The backend
+ * still authorises every request: this only keeps each menu to the work the
+ * person can actually do.
+ *
+ * Interim: switch to capability codes once the backend publishes the full list.
  */
 
-const CORE = ['graduate_school_admin', 'graduate_school_staff', 'graduate_school_management'] as const;
+const ADMIN = 'graduate_school_admin';
+const STAFF = 'graduate_school_staff';
+const MANAGEMENT = 'graduate_school_management';
 
 export const GS_ACCESS = {
-  students: [...CORE, 'academic_coordinator', 'hold_manager', 'graduation_officer'],
-  researchCases: [...CORE, 'academic_coordinator', 'academic_final_approver', 'title_amendment_finalizer'],
-  supervisors: ['graduate_school_admin', 'graduate_school_management', 'academic_coordinator', 'academic_directory_reader'],
-  defenses: [...CORE, 'academic_coordinator'],
-  repository: ['repository_officer', 'graduate_school_admin', 'graduate_school_management'],
-  administration: [
-    ...CORE,
-    'academic_final_approver',
-    'graduation_officer',
-    'hold_manager',
-    'report_exporter',
-    'submission_validation_queue_reader',
-    'title_amendment_finalizer',
-  ],
+  /** GET /students: Graduate School readers; holds and graduation work per enrolment. */
+  students: [ADMIN, STAFF, MANAGEMENT, 'academic_coordinator', 'hold_manager', 'graduation_officer'],
+  /** GET /research-cases: scoped Graduate School readers, title finalizers and final approvers. */
+  researchCases: [ADMIN, STAFF, MANAGEMENT, 'academic_coordinator', 'title_amendment_finalizer', 'academic_final_approver'],
+  /** GET /academics: Graduate School Administrator grant or directory-reader delegation. */
+  supervisors: [ADMIN, MANAGEMENT, 'academic_coordinator', 'academic_directory_reader'],
+  /** GET /graduate-school/submission-validation: staff and the queue-reader grant. */
+  submissionValidation: [ADMIN, STAFF, 'submission_validation_queue_reader'],
+  /** External dispatch, invitations, reports and reminders: scoped Graduate School Staff. */
+  externalExamination: [ADMIN, STAFF],
+  /** GET /defense/eligibility and sessions: defence office (defense.clear / defense.schedule). */
+  defenses: [ADMIN, STAFF, MANAGEMENT],
+  /** POST /research-cases/{id}/academic-final-approval. */
+  finalApproval: ['academic_final_approver'],
+  /** GET /graduation/queue, holds and graduation records. */
+  graduation: ['graduation_officer', 'hold_manager'],
+  /** GET /repository/processing-queue and record processing. */
+  repository: ['repository_officer'],
+  /** GET /reports/operational and /reports/management; POST /exports needs report_exporter. */
+  reports: [ADMIN, MANAGEMENT, 'academic_coordinator', 'report_exporter'],
 } as const satisfies Record<string, readonly string[]>;

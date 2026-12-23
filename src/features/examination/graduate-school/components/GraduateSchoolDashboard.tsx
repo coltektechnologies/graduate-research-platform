@@ -8,7 +8,8 @@ import { useDashboardCounts } from '../hooks/useCases';
 type QueueDestination = (typeof GRADUATE_SCHOOL_QUEUES)[number]['destination'];
 
 interface GraduateSchoolDashboardProps {
-  destinations: Record<QueueDestination, string>;
+  /** Where each queue opens; null hides the link for people who cannot open that page. */
+  destinations: Record<QueueDestination, string | null>;
 }
 
 const ATTENTION_STATES = ['needs_attention', 'due_soon', 'overdue', 'blocked', 'manual_attention_required'];
@@ -82,12 +83,16 @@ export function GraduateSchoolDashboard({ destinations }: GraduateSchoolDashboar
                             {sum(stages, queue.stages)}
                           </StatusBadge>
                           <p className="col-span-2 text-caption text-fg-muted md:col-span-1">{queue.description}</p>
-                          <Link
-                            to={destinations[queue.destination]}
-                            className="col-span-2 justify-self-end text-caption font-medium text-primary hover:text-primary-hover md:col-span-1 md:justify-self-start"
-                          >
-                            {TEXT.openQueue}
-                          </Link>
+                          {destinations[queue.destination] ? (
+                            <Link
+                              to={destinations[queue.destination] ?? ''}
+                              className="col-span-2 justify-self-end text-caption font-medium text-primary hover:text-primary-hover md:col-span-1 md:justify-self-start"
+                            >
+                              {TEXT.openQueue}
+                            </Link>
+                          ) : (
+                            <span aria-hidden="true" />
+                          )}
                         </Card>
                       </li>
                     ))}

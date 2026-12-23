@@ -1,5 +1,4 @@
 // Public API for the institution-admin feature. Export only what other modules may consume.
-export { GraduationQueue } from './components/GraduationQueue';
 export { AdministrationOverview } from './components/AdministrationOverview';
 // Institution Admin feature: memberships, academic setup, workflow policy, support and audit.
 export { AcademicSetupScreen } from './components/academic/AcademicSetupScreen';

@@ -19,6 +19,7 @@ const pages: RouteObject[] = [
   platformPage(P.externalInvitations, 'External invitation tracking', () => import('@/app/pages/examination/graduate-school/ExternalInvitationsPage')),
   platformPage(P.externalInvitationRecovery, 'Recover external assignment', () => import('@/app/pages/examination/graduate-school/ExternalInvitationRecoveryPage')),
   platformPage(P.examinerNomination, 'Nominate examiner', () => import('@/app/pages/examination/graduate-school/AssignExternalExaminerPage')),
+  platformPage(P.finalApprovals, 'Final approval', () => import('@/app/pages/examination/graduate-school/FinalApprovalQueuePage')),
   platformPage(P.finalApproval, 'Academic final approval', () => import('@/app/pages/lifecycle/FinalApprovalPage')),
   platformPage(P.students, 'Students', () => import('@/app/pages/lifecycle/StudentsPage')),
   platformPage(P.student, 'Student', () => import('@/app/pages/lifecycle/StudentProfilePage')),
@@ -48,7 +49,7 @@ const pages: RouteObject[] = [
   platformPage(P.repository, 'Repository', () => import('@/app/pages/examination/RepositoryProcessingPage')),
   platformPage(P.record, 'Repository record', () => import('@/app/pages/examination/RepositoryRecordProcessingPage')),
   platformPage(P.publish, 'Publish repository record', () => import('@/app/pages/examination/RepositoryRecordProcessingPage')),
-  platformPage(P.graduation, 'Graduation queue', () => import('@/app/pages/platform/GraduationQueuePage')),
+  platformPage(P.graduation, 'Graduation queue', () => import('@/app/pages/examination/graduate-school/GraduationPage')),
 ];
 
 /** Screens outside the menu. Each shows "not built yet" until it is added to `pages`. */

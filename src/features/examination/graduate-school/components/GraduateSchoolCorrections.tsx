@@ -1,9 +1,8 @@
-import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { PATHS, buildPath } from '@/app/router/paths';
-import { Button, Card, ConfirmDialog, PageHeader, StatusBadge, buttonClasses } from '@/shared/components/ui';
+import { Button, Card, PageHeader, StatusBadge, buttonClasses } from '@/shared/components/ui';
 import { useToast } from '@/shared/hooks/useToast';
-import { clearPostDefenseCorrections, grantAcademicFinalApproval } from '@/mocks/graduateSchoolWorkflows';
+import { clearPostDefenseCorrections } from '@/mocks/graduateSchoolWorkflows';
 import { useGraduateSchoolWorkflow } from '../hooks/useGraduateSchoolWorkflow';
 import { WORKFLOW_TEXT as TEXT } from '../content/workflows';
 
@@ -154,76 +153,6 @@ export function GraduateSchoolPostDefenseCorrectionClearance({ caseId }: { caseI
           {record.cleared ? TEXT.correction.cleared : TEXT.correction.clear}
         </Button>
       </div>
-    </div>
-  );
-}
-
-export function GraduateSchoolAcademicFinalApproval({ caseId }: { caseId: string }) {
-  const { finalApprovals } = useGraduateSchoolWorkflow();
-  const record = finalApprovals.find((item) => item.caseId === caseId);
-  const toast = useToast();
-  const [confirmOpen, setConfirmOpen] = useState(false);
-  if (!record) return notFound();
-
-  const handleGrant = () => {
-    const result = grantAcademicFinalApproval(caseId);
-    if (!result.ok) {
-      toast.warning(TEXT.finalApproval.title, result.message);
-      return;
-    }
-    toast.success(TEXT.finalApproval.granted);
-  };
-
-  return (
-    <div className="flex animate-rise flex-col gap-6">
-      <PageHeader
-        title={TEXT.finalApproval.title}
-        description={TEXT.finalApproval.description}
-        breadcrumbs={[
-          { label: TEXT.cases.title, to: PATHS.graduateSchool.researchCases },
-          { label: record.student, to: buildPath(PATHS.graduateSchool.researchCase, { caseId }) },
-          { label: TEXT.finalApproval.title },
-        ]}
-        actions={<StatusBadge tone="success">{record.granted ? TEXT.finalApproval.granted : TEXT.finalApproval.ready}</StatusBadge>}
-      />
-      <Card padding="lg">
-        <h2 className="mb-5 text-body font-semibold text-fg">{TEXT.finalApproval.checklist}</h2>
-        <ul className="flex flex-col gap-4">
-          {record.items.map((item) => (
-            <li key={item.label} className="grid gap-2 sm:grid-cols-[minmax(0,1fr)_minmax(10rem,auto)] sm:items-center">
-              <span className="text-body text-fg">{item.label}</span>
-              <StatusBadge tone={item.complete ? (item.label === 'Authoritative final thesis' ? 'info' : 'success') : 'danger'}>
-                {item.value}
-              </StatusBadge>
-            </li>
-          ))}
-        </ul>
-      </Card>
-      <Card padding="lg" className="border-info/20 bg-info-soft">
-        <h2 className="text-body font-semibold text-info">{TEXT.finalApproval.boundary}</h2>
-        <p className="mt-3 text-body text-fg">{TEXT.finalApproval.boundaryDescription}</p>
-      </Card>
-      <Card padding="lg" className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <p className="text-caption text-fg-muted">{TEXT.finalApproval.grantDescription}</p>
-        <Button onClick={() => setConfirmOpen(true)} disabled={record.granted || record.items.some((item) => !item.complete)}>
-          {record.granted ? TEXT.finalApproval.granted : TEXT.finalApproval.grant}
-        </Button>
-      </Card>
-      <ConfirmDialog
-        open={confirmOpen}
-        onClose={() => setConfirmOpen(false)}
-        onConfirm={() => {
-          handleGrant();
-          setConfirmOpen(false);
-        }}
-        title="Grant academic final approval?"
-        description={`This closes the academic research workflow for ${record.student} against the authoritative final thesis. It does not publish the repository record or graduate the student.`}
-        tone="warning"
-        icon="warning"
-        summary="Next stage after approval: Repository processing · Graduation remains a separate explicit institutional action."
-        summaryTone="info"
-        confirmLabel="Approve"
-      />
     </div>
   );
 }
