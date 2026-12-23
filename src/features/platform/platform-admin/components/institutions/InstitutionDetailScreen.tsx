@@ -63,13 +63,15 @@ function LifecyclePanel({ institution, links }: { institution: InstitutionView }
       ? TEXT.suspendedSince(formatDate(institution.suspension.at))
       : institution.lifecycle === 'closed' && institution.closure
         ? TEXT.closedOn(formatDate(institution.closure.effectiveDate))
-        : TEXT.activeSince(formatDate(institution.pilot?.decidedAt ?? institution.createdAt));
+        : institution.pilot?.decidedAt || institution.createdAt
+          ? TEXT.activeSince(formatDate(institution.pilot?.decidedAt || institution.createdAt))
+          : '';
 
   return (
     <Panel tone={institution.lifecycle === 'suspended' ? 'danger' : institution.lifecycle === 'closed' ? 'neutral' : 'success'} title={TEXT.lifecycleTitle}>
       <div className="flex flex-wrap items-center gap-3">
         <LifecycleBadge lifecycle={institution.lifecycle} />
-        <span>{note}</span>
+        {note && <span>{note}</span>}
       </div>
     </Panel>
   );
@@ -98,8 +100,8 @@ export function InstitutionDetailScreen({ institutionId, links }: InstitutionDet
             <Card className="flex flex-col gap-4">
               <CardHeader className="mb-0" title={TEXT.adminTitle} />
               <div className="flex flex-col gap-0.5">
-                <p className="type-card-heading text-fg">{item.primaryAdmin.name}</p>
-                <p className="type-caption text-fg-muted">{item.primaryAdmin.email}</p>
+                {item.primaryAdmin.name && <p className="type-card-heading text-fg">{item.primaryAdmin.name}</p>}
+                {item.primaryAdmin.email && <p className="type-caption text-fg-muted">{item.primaryAdmin.email}</p>}
                 {item.primaryAdmin.title && <p className="type-caption text-fg-muted">{item.primaryAdmin.title}</p>}
               </div>
               <div className="mt-auto flex flex-wrap items-center justify-between gap-3">
@@ -117,7 +119,7 @@ export function InstitutionDetailScreen({ institutionId, links }: InstitutionDet
             <Card className="flex flex-col gap-4">
               <CardHeader className="mb-0" title={TEXT.readinessTitle} />
               <dl className="flex flex-col gap-3">
-                {(Object.keys(TEXT.readiness) as (keyof typeof TEXT.readiness)[]).map((key) => (
+                {(Object.keys(TEXT.readiness) as (keyof typeof TEXT.readiness)[]).filter((key) => !item.partial || key === 'academicStructure').map((key) => (
                   <div key={key} className="flex items-center justify-between gap-3">
                     <dt className="type-caption text-fg-muted">{TEXT.readiness[key]}</dt>
                     <dd>
@@ -126,6 +128,7 @@ export function InstitutionDetailScreen({ institutionId, links }: InstitutionDet
                   </div>
                 ))}
               </dl>
+              {!item.partial && (
               <div className="mt-auto grid grid-cols-2 gap-3 border-t border-border pt-3 type-caption">
                 <p className="flex flex-col">
                   <span className="text-fg-muted">{TEXT.users}</span>
@@ -136,6 +139,7 @@ export function InstitutionDetailScreen({ institutionId, links }: InstitutionDet
                   <span className="type-card-heading text-fg tabular-nums">{formatNumber(item.researchCases)}</span>
                 </p>
               </div>
+              )}
             </Card>
           </div>
 

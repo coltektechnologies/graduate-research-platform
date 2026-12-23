@@ -1,16 +1,15 @@
 import { Link } from 'react-router-dom';
-import { Icon } from '@/shared/components/icons';
 import { buttonClasses } from '@/shared/components/ui';
-import type { JourneyStage, PageHeroContent, WebsiteLink } from '@/features/platform/website/types';
+import type { JourneyNode, PageHeroContent, WebsiteLink } from '@/features/platform/website/types';
 import { PageHero } from '../common/PageHero';
-import { GraduateJourney } from './GraduateJourney';
+import { JourneyMap } from '../visuals/JourneyMap';
 import { HighlightStrip } from './HighlightStrip';
 
 export interface HomeHeroProps {
   content: PageHeroContent;
   primaryAction: WebsiteLink;
   secondaryAction: WebsiteLink;
-  journey: { title: string; recordLabel: string; stages: JourneyStage[] };
+  journey: { title: string; nodes: JourneyNode[]; record: { title: string; text: string; badge: string } };
   highlights: string[];
 }
 
@@ -18,20 +17,21 @@ export interface HomeHeroProps {
 export function HomeHero({ content, primaryAction, secondaryAction, journey, highlights }: HomeHeroProps) {
   return (
     <PageHero
-      panel
       content={content}
       actions={
         <>
-          <Link to={primaryAction.to} className={buttonClasses({ variant: 'primary', size: 'lg', className: 'group' })}>
+          <Link
+            to={primaryAction.to}
+            className={buttonClasses({ variant: 'primary', size: 'lg', className: 'transition-transform hover:-translate-y-0.5' })}
+          >
             {primaryAction.label}
-            <Icon name="arrowRight" size="md" className="transition-transform group-hover:translate-x-1" />
           </Link>
-          <Link to={secondaryAction.to} className={buttonClasses({ variant: 'secondary', size: 'lg' })}>
+          <Link to={secondaryAction.to} className={buttonClasses({ variant: 'secondary', size: 'lg', className: 'sm:min-w-28' })}>
             {secondaryAction.label}
           </Link>
         </>
       }
-      visual={<GraduateJourney title={journey.title} recordLabel={journey.recordLabel} stages={journey.stages} />}
+      visual={<JourneyMap {...journey} />}
       footer={<HighlightStrip items={highlights} />}
     />
   );

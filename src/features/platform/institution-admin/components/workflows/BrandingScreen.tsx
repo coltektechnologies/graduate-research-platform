@@ -6,14 +6,18 @@ import { BRANDING_TEXT } from '@/features/platform/institution-admin/content/wor
 import type { LinksProps } from '@/features/platform/institution-admin/types';
 import { PolicyEditor } from './PolicyEditor';
 import { isEmail } from '@/shared/utils/email';
+import { APP_CONFIG } from '@/shared/config/app';
 
 const TEXT = BRANDING_TEXT;
+
+/** The backend stores the short name and contact email; other details show in preview only. */
+const MOCK_ONLY = APP_CONFIG.useMocks;
 type Branding = TenantPolicy['branding'];
 type BrandingField = Exclude<keyof Branding, 'logoInitials' | 'logoUrl'>;
 const LOGO_TYPES = 'image/png,image/svg+xml';
 
-const IDENTITY_FIELDS: BrandingField[] = ['displayName', 'shortName'];
-const CONTACT_FIELDS: BrandingField[] = ['graduateSchoolEmail', 'supportEmail', 'phone', 'address'];
+const IDENTITY_FIELDS: BrandingField[] = MOCK_ONLY ? ['displayName', 'shortName'] : ['shortName'];
+const CONTACT_FIELDS: BrandingField[] = MOCK_ONLY ? ['graduateSchoolEmail', 'supportEmail', 'phone', 'address'] : ['supportEmail'];
 const EMAIL_FIELDS: BrandingField[] = ['graduateSchoolEmail', 'supportEmail'];
 const ALL_FIELDS = [...IDENTITY_FIELDS, ...CONTACT_FIELDS];
 
@@ -67,6 +71,7 @@ export function BrandingScreen({ links }: LinksProps) {
           <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
             <Card className="flex flex-col gap-4">
               <CardHeader className="mb-0" title={TEXT.brandingTitle} />
+              {MOCK_ONLY && (
               <div className="flex items-center gap-4">
                 <span
                   key={draft.logoUrl ?? draft.logoInitials}
@@ -100,6 +105,7 @@ export function BrandingScreen({ links }: LinksProps) {
                   }}
                 />
               </div>
+              )}
               <Fields fields={IDENTITY_FIELDS} draft={draft} setDraft={setDraft} />
             </Card>
             <Card className="flex flex-col gap-4">

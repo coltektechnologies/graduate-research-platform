@@ -1,10 +1,10 @@
-import { AboutIntro, ContactSection, JourneyStrip, PageHero } from '@/features/platform/website';
+import { AboutIntro, ContactSection, MissionCard, PageHero } from '@/features/platform/website';
 import { ABOUT } from './content/pages';
 
 export default function AboutPage() {
   return (
     <>
-      <PageHero content={ABOUT.hero} visual={<JourneyStrip {...ABOUT.strip} dark />} />
+      <PageHero overlap content={ABOUT.hero} visual={<MissionCard {...ABOUT.mission} />} />
       <AboutIntro why={ABOUT.why} goal={ABOUT.goal} />
       <ContactSection {...ABOUT.contact} />
     </>

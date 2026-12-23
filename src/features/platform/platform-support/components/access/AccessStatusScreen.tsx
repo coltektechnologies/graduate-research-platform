@@ -12,6 +12,7 @@ import { withdrawAccess } from '@/features/platform/platform-support/api/support
 import { ACCESS_STATUS_TEXT, PS_COMMON, QUEUE_TEXT } from '@/features/platform/platform-support/content';
 import { useAccessRequest } from '@/features/platform/platform-support/hooks';
 import type { LinksProps, SupportAccessView } from '@/features/platform/platform-support/types';
+import { APP_CONFIG } from '@/shared/config/app';
 
 const TEXT = ACCESS_STATUS_TEXT;
 
@@ -81,7 +82,8 @@ function Withdraw({ request }: { request: SupportAccessView }) {
 }
 
 function StateActions({ request, links }: { request: SupportAccessView } & LinksProps) {
-  if (request.status === 'pending') return <Withdraw request={request} />;
+  // The backend has no withdraw step; a pending request is left to the institution.
+  if (request.status === 'pending') return APP_CONFIG.useMocks ? <Withdraw request={request} /> : null;
   if (request.status === 'active') {
     return (
       <Link to={links.session(request.id)} className={buttonClasses({ size: 'sm' })}>

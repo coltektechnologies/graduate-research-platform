@@ -17,10 +17,12 @@ export interface InvitationScreenProps {
   token: string | null;
   onActivated: (role: RoleKey) => void;
   onExpired: () => void;
+  /** Platform staff invitations continue to authenticator setup. */
+  onSetupRequired: () => void;
 }
 
 /** Activate an account from an institution invitation. */
-export function InvitationScreen({ token, onActivated, onExpired }: InvitationScreenProps) {
+export function InvitationScreen({ token, onActivated, onExpired, onSetupRequired }: InvitationScreenProps) {
   const invitation = useInvitation(token);
   const toast = useToast();
   const activate = useMutation(activateInvitation);
@@ -43,9 +45,17 @@ export function InvitationScreen({ token, onActivated, onExpired }: InvitationSc
     if (message) return;
     try {
       const result = await activate.mutate(details.token, password);
+      if ('next' in result) {
+        onSetupRequired();
+        return;
+      }
       toast.success(TEXT.success, TEXT.successDetail);
       onActivated(result.role);
     } catch (caught) {
+      if (isAuthError(caught) && caught.code === 'invitation_expired') {
+        onExpired();
+        return;
+      }
       setError(authErrorMessage(caught));
     }
   };
@@ -75,12 +85,20 @@ export function InvitationScreen({ token, onActivated, onExpired }: InvitationSc
           </div>
         ) : (
           <form noValidate onSubmit={(event) => void onSubmit(event)} className="flex flex-col gap-4">
-            <div className="flex animate-rise flex-col gap-1 rounded-md border border-success/20 bg-success-soft p-4">
-              <p className="type-label text-success uppercase">{TEXT.validLabel}</p>
-              <p className="type-card-heading text-fg">{details.institutionName}</p>
-              <p className="text-caption text-fg-muted">{joinMeta(details.roleLabel, details.scope)}</p>
-            </div>
-            <Input label={TEXT.emailLabel} value={details.email} readOnly leftIcon="mail" hint={TEXT.emailHint} />
+            {details.email ? (
+              <>
+                <div className="flex animate-rise flex-col gap-1 rounded-md border border-success/20 bg-success-soft p-4">
+                  <p className="type-label text-success uppercase">{TEXT.validLabel}</p>
+                  <p className="type-card-heading text-fg">{details.institutionName}</p>
+                  <p className="text-caption text-fg-muted">{joinMeta(details.roleLabel, details.scope)}</p>
+                </div>
+                <Input label={TEXT.emailLabel} value={details.email} readOnly leftIcon="mail" hint={TEXT.emailHint} />
+              </>
+            ) : (
+              <Panel tone="info" size="sm" className="animate-rise">
+                {TEXT.unknown.note}
+              </Panel>
+            )}
             <PasswordInput
               label={TEXT.passwordLabel}
               autoComplete="new-password"

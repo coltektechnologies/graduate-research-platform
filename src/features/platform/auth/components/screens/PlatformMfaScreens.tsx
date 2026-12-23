@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from 'react';
+import { useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
 import { Icon } from '@/shared/components/icons';
 import { Button, buttonClasses, ChoiceCard, Input, Panel, StateMessage, StatusBadge } from '@/shared/components/ui';
@@ -7,16 +7,21 @@ import { useToast } from '@/shared/hooks/useToast';
 import type { RoleKey } from '@/shared/types/platform';
 import { staggerStyle } from '@/shared/utils/stagger';
 import {
+  confirmAuthenticatorSetup,
   createRecoveryCodes,
   formatRecoveryCode,
   getPendingPlatformEmail,
+  hasPendingSetup,
   isAuthError,
   remainingCodeAttempts,
   sendPlatformEmailCode,
+  startAuthenticatorSetup,
   verifyPlatformCode,
 } from '@/features/platform/auth/api/authApi';
+import { AUTH_FEATURES } from '@/features/platform/auth/config';
 import { AUTH_TEXT, PLATFORM_PANEL } from '@/features/platform/auth/content/auth';
-import { authErrorMessage } from '@/features/platform/auth/hooks';
+import { authErrorMessage, useCountdown } from '@/features/platform/auth/hooks';
+import { useQuery } from '@/shared/hooks/useQuery';
 import type { MfaMethod } from '@/features/platform/auth/types';
 import { AuthCard, AuthLayout } from '../AuthLayout';
 import { CodeInput } from '../CodeInput';
@@ -27,11 +32,15 @@ const VERIFY = AUTH_TEXT.mfaVerify;
 const CODE_LENGTH = 6;
 const RECOVERY_LENGTH = 9;
 const RESEND_SECONDS = 30;
-const METHODS: readonly { id: MfaMethod; icon: 'smartphone' | 'mail' | 'key' }[] = [
-  { id: 'app', icon: 'smartphone' },
-  { id: 'email', icon: 'mail' },
-  { id: 'recovery', icon: 'key' },
-];
+/** Ways to verify. Email and recovery codes appear only once the backend supports them. */
+const METHODS: readonly { id: MfaMethod; icon: 'smartphone' | 'mail' | 'key' }[] = (
+  [
+    { id: 'app', icon: 'smartphone', enabled: true },
+    { id: 'email', icon: 'mail', enabled: AUTH_FEATURES.platformEmailCode },
+    { id: 'recovery', icon: 'key', enabled: AUTH_FEATURES.recoveryCodes },
+  ] as const
+).filter((item) => item.enabled);
+const HAS_OTHER_METHODS = METHODS.length > 1;
 
 export interface PlatformMfaScreenProps {
   links: { platformSignIn: string };
@@ -39,8 +48,12 @@ export interface PlatformMfaScreenProps {
 }
 
 /** Shared code entry state: the value, errors, attempts and submission. */
-function useCodeForm(method: MfaMethod, onVerified: (role: RoleKey) => void | Promise<void>) {
-  const verify = useMutation(verifyPlatformCode);
+function useCodeForm(
+  method: MfaMethod,
+  onVerified: (role: RoleKey) => void | Promise<void>,
+  check: (code: string, method: MfaMethod) => Promise<{ role: RoleKey }> = verifyPlatformCode,
+) {
+  const verify = useMutation(check);
   const [code, setCode] = useState('');
   const [error, setError] = useState<string>();
   const [attempts, setAttempts] = useState(0);
@@ -71,17 +84,6 @@ function useCodeForm(method: MfaMethod, onVerified: (role: RoleKey) => void | Pr
   };
 
   return { code, setCode, error, attempts, locked, pending: verify.pending, onSubmit, reset };
-}
-
-/** Counts down once a value is set, e.g. before a code can be resent. */
-function useCountdown() {
-  const [seconds, setSeconds] = useState(0);
-  useEffect(() => {
-    if (seconds <= 0) return;
-    const timer = window.setTimeout(() => setSeconds((value) => value - 1), 1000);
-    return () => window.clearTimeout(timer);
-  }, [seconds]);
-  return { seconds, start: (value: number) => setSeconds(value) };
 }
 
 /** Message shown when the password step has not been completed. */
@@ -172,25 +174,32 @@ function RecoveryCodes({ codes, onContinue }: { codes: string[]; onContinue: () 
 /** First-time authenticator setup for platform accounts, followed by recovery codes. */
 export function PlatformMfaSetupScreen({ links, onSignedIn }: PlatformMfaScreenProps) {
   const toast = useToast();
-  // Read once: the pending sign-in is cleared as soon as the code is accepted.
-  const [email] = useState(getPendingPlatformEmail);
+  // Read once: the pending step is cleared as soon as the code is accepted.
+  const [ready] = useState(hasPendingSetup);
+  const setup = useQuery('auth:authenticator-setup', () => (ready ? startAuthenticatorSetup() : Promise.resolve(null)));
+  const manualKey = setup.data?.manualKey ?? '';
   const [result, setResult] = useState<{ role: RoleKey; codes: string[] } | null>(null);
-  const form = useCodeForm('app', async (role) => {
-    setResult({ role, codes: await createRecoveryCodes() });
-  });
+
+  const finish = (role: RoleKey) => {
+    toast.success(SETUP.success, SETUP.successDetail);
+    onSignedIn(role);
+  };
+
+  const form = useCodeForm(
+    'app',
+    async (role) => {
+      if (AUTH_FEATURES.recoveryCodes) setResult({ role, codes: await createRecoveryCodes() });
+      else finish(role);
+    },
+    (code) => confirmAuthenticatorSetup(code),
+  );
 
   const copyKey = async () => {
     try {
-      await navigator.clipboard.writeText(SETUP.manualKey.replace(/\s/g, ''));
+      await navigator.clipboard.writeText(manualKey.replace(/\s/g, ''));
     } finally {
       toast.info(SETUP.copied);
     }
-  };
-
-  const finish = () => {
-    if (!result) return;
-    toast.success(SETUP.success, SETUP.successDetail);
-    onSignedIn(result.role);
   };
 
   return (
@@ -204,22 +213,16 @@ export function PlatformMfaSetupScreen({ links, onSignedIn }: PlatformMfaScreenP
     >
       {result ? (
         <AuthCard key="codes" eyebrow={SETUP.eyebrow} title={SETUP.recoveryTitle} description={SETUP.recoveryDescription}>
-          <RecoveryCodes codes={result.codes} onContinue={finish} />
+          <RecoveryCodes codes={result.codes} onContinue={() => finish(result.role)} />
         </AuthCard>
       ) : (
         <AuthCard key="scan" eyebrow={SETUP.eyebrow} title={SETUP.title} description={SETUP.description} shakeKey={form.attempts}>
-          {!email ? (
+          {!ready || setup.status === 'error' ? (
             <NoPendingSignIn to={links.platformSignIn} />
           ) : (
             <>
               <StatusBadge tone="info">{SETUP.step}</StatusBadge>
-              <div className="grid gap-4 rounded-md border border-border bg-surface-muted p-4 sm:grid-cols-[auto_1fr]">
-                <div
-                  aria-hidden="true"
-                  className="flex size-28 animate-pop-in items-center justify-center rounded-sm border-2 border-dashed border-border-strong bg-surface text-fg-subtle"
-                >
-                  <Icon name="qrCode" size="xl" />
-                </div>
+              <div className="grid gap-4 rounded-md border border-border bg-surface-muted p-4">
                 <div className="flex flex-col gap-2">
                   <p className="type-card-heading text-fg">{SETUP.appTitle}</p>
                   <ol className="flex list-decimal flex-col gap-1 pl-4 type-caption text-fg-muted">
@@ -227,18 +230,24 @@ export function PlatformMfaSetupScreen({ links, onSignedIn }: PlatformMfaScreenP
                       <li key={step}>{step}</li>
                     ))}
                   </ol>
-                  <button
-                    type="button"
-                    onClick={() => void copyKey()}
-                    className="mt-1 flex w-fit flex-col items-start gap-0.5 rounded-xs bg-surface px-2.5 py-1.5 text-left transition-colors hover:bg-primary-soft"
-                  >
-                    <span className="type-label text-fg-muted">{SETUP.manualKeyLabel}</span>
-                    <span className="inline-flex items-center gap-2 font-mono type-caption whitespace-nowrap text-fg">
-                      {SETUP.manualKey}
-                      <Icon name="copy" size="xs" />
-                    </span>
-                    <span className="sr-only">{SETUP.copyKey}</span>
-                  </button>
+                  {manualKey ? (
+                    <button
+                      type="button"
+                      onClick={() => void copyKey()}
+                      className="mt-1 flex w-fit max-w-full animate-pop-in flex-col items-start gap-0.5 rounded-xs bg-surface px-2.5 py-1.5 text-left transition-colors hover:bg-primary-soft"
+                    >
+                      <span className="type-label text-fg-muted">{SETUP.manualKeyLabel}</span>
+                      <span className="inline-flex items-center gap-2 font-mono type-caption break-all text-fg">
+                        {manualKey}
+                        <Icon name="copy" size="xs" />
+                      </span>
+                      <span className="sr-only">{SETUP.copyKey}</span>
+                    </button>
+                  ) : (
+                    <p role="status" className="type-caption text-fg-muted">
+                      {SETUP.loadingKey}
+                    </p>
+                  )}
                 </div>
               </div>
               <form noValidate onSubmit={(event) => void form.onSubmit(event)} className="flex flex-col gap-4">
@@ -247,9 +256,11 @@ export function PlatformMfaSetupScreen({ links, onSignedIn }: PlatformMfaScreenP
                   {SETUP.submit}
                 </Button>
               </form>
-              <Panel tone="info" size="sm">
-                {SETUP.recoveryNote}
-              </Panel>
+              {AUTH_FEATURES.recoveryCodes && (
+                <Panel tone="info" size="sm">
+                  {SETUP.recoveryNote}
+                </Panel>
+              )}
             </>
           )}
         </AuthCard>
@@ -365,6 +376,8 @@ export function PlatformMfaVerifyScreen({ links, onSignedIn }: PlatformMfaScreen
               <Link to={links.platformSignIn} className={buttonClasses({ variant: 'secondary', fullWidth: true })}>
                 {VERIFY.startAgain}
               </Link>
+            ) : !HAS_OTHER_METHODS ? (
+              <p className="type-caption text-fg-muted">{VERIFY.lostDevice}</p>
             ) : (
               <button
                 type="button"

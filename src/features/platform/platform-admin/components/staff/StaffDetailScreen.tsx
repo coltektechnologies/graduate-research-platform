@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom';
 import { buttonClasses, Card, CardHeader, DescriptionList, PageHeader, Panel, QueryView, SkeletonDetail, Timeline } from '@/shared/components/ui';
 import { useCurrentUser } from '@/shared/hooks/useSession';
-import { formatDate, formatDateTime, formatTime } from '@/shared/utils/format';
+import { formatDate, formatDateTime, formatTime, joinMeta } from '@/shared/utils/format';
 import { MFA_LABELS, PLATFORM_ROLE_LABELS, STAFF_DETAIL_TEXT, STAFF_STATE_LABELS, STAFF_TEXT } from '@/features/platform/platform-admin/content/staff';
 import { useStaffMember } from '@/features/platform/platform-admin/hooks';
 import type { LinksProps } from '@/features/platform/platform-admin/types';
@@ -38,8 +38,8 @@ export function StaffDetailScreen({ staffId, links }: StaffDetailScreenProps) {
                   { label: TEXT.state, value: STAFF_STATE_LABELS[member.state] },
                   { label: TEXT.mfa, value: MFA_LABELS[member.mfa] },
                   { label: TEXT.lastAccess, value: member.lastActiveAt ? formatDateTime(member.lastActiveAt) : TEXT.never },
-                  { label: TEXT.createdBy, value: `${member.createdBy} · ${formatDate(member.createdAt)}` },
-                ]}
+                  { label: TEXT.createdBy, value: member.createdAt ? joinMeta(member.createdBy, formatDate(member.createdAt)) : '' },
+                ].filter((row) => row.value !== '')}
               />
             </Card>
             <div className="stagger grid grid-cols-1 gap-4 lg:grid-cols-2">

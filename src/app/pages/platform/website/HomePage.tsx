@@ -1,6 +1,6 @@
 import {
   ArchiveFlowSection,
-  BoundariesBanner,
+  DarkBanner,
   HomeHero,
   OutcomesSection,
   RolesSection,
@@ -30,7 +30,7 @@ export default function HomePage() {
       <OutcomesSection title={HOME_OUTCOMES.title} items={HOME_OUTCOMES.items} />
       <ArchiveFlowSection {...HOME_ARCHIVE_FLOW} />
       <RolesSection title={HOME_ROLES.title} items={HOME_ROLES.items} />
-      <BoundariesBanner {...HOME_BOUNDARIES} />
+      <DarkBanner {...HOME_BOUNDARIES} />
     </>
   );
 }

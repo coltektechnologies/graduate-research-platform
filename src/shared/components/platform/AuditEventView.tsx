@@ -36,7 +36,7 @@ export function AuditEventView({ event, aside }: AuditEventViewProps) {
               { label: TEXT.fields.target, value: event.targetLabel },
               { label: TEXT.fields.reason, value: event.reason ?? '—' },
               { label: TEXT.fields.result, value: event.summary || event.result },
-            ]}
+            ].filter((row) => row.value !== '')}
           />
         </Card>
         {aside}

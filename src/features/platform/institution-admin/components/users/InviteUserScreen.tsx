@@ -10,6 +10,10 @@ import { INVITE_TEXT, USERS_TEXT } from '@/features/platform/institution-admin/c
 import { useDepartments, useSchools } from '@/features/platform/institution-admin/hooks';
 import type { InviteMemberInput, LinksProps } from '@/features/platform/institution-admin/types';
 import { isEmail } from '@/shared/utils/email';
+import { APP_CONFIG } from '@/shared/config/app';
+
+/** The backend sets its own invitation expiry and does not store a welcome note. */
+const MOCK_ONLY = APP_CONFIG.useMocks;
 
 const TEXT = INVITE_TEXT;
 /** Invite a person into the institution with one starting role. */
@@ -24,7 +28,7 @@ export function InviteUserScreen({ links }: LinksProps) {
   const [values, setValues] = useState<InviteMemberInput>({
     name: '',
     email: '',
-    roleId: roles.find((role) => role.id === 'r_gs_staff')?.id ?? roles[0]?.id ?? '',
+    roleId: roles.find((role) => role.id === 'r_gs_staff' || role.id === 'graduate_school_staff')?.id ?? roles[0]?.id ?? '',
     unit: TEXT.offices[0],
     scope: TEXT.offices[0],
     expiryDays: TEXT.expiryOptions[1],
@@ -45,7 +49,7 @@ export function InviteUserScreen({ links }: LinksProps) {
     if (next.email || next.name) return;
     const created = await invite.mutate(user, values);
     toast.success(TEXT.sent(created.name));
-    void navigate(links.membership(created.id));
+    void navigate(created.id ? links.membership(created.id) : links.users);
   };
 
   return (
@@ -73,13 +77,17 @@ export function InviteUserScreen({ links }: LinksProps) {
             </div>
           )}
           <Input label={TEXT.state} value={TEXT.stateValue} readOnly />
+          {MOCK_ONLY && (
           <Select
             label={TEXT.expiry}
             options={TEXT.expiryOptions.map((days) => ({ value: String(days), label: TEXT.days(days) }))}
             value={String(values.expiryDays)}
             onChange={(e) => setValues({ ...values, expiryDays: Number(e.target.value) })}
           />
-          <Textarea label={TEXT.welcome} rows={2} placeholder={TEXT.welcomePlaceholder} value={values.welcomeNote} onChange={(e) => setValues({ ...values, welcomeNote: e.target.value })} />
+          )}
+          {MOCK_ONLY && (
+            <Textarea label={TEXT.welcome} rows={2} placeholder={TEXT.welcomePlaceholder} value={values.welcomeNote} onChange={(e) => setValues({ ...values, welcomeNote: e.target.value })} />
+          )}
         </Card>
         <div className="flex flex-col gap-4 md:flex-row md:items-center">
           <Panel tone="info" size="sm" className="flex-1">

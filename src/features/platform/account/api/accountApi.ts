@@ -22,6 +22,8 @@ import {
   profileChangeRequestsTable,
   sessionStore,
 } from '@/mocks';
+import * as live from '@/features/platform/account/api/live';
+import { USE_MOCKS } from '@/features/platform/live/request';
 
 const PLATFORM_ORGANISATION = 'COLTEK Technologies';
 const NOT_SET = 'Not set';
@@ -54,17 +56,21 @@ export interface AccountOverview {
 }
 
 /** Subscribe to account data changes. */
-export const subscribeToAccount = dataChanges.subscribe;
+export const subscribeToAccount = USE_MOCKS ? dataChanges.subscribe : live.subscribeToAccountBackend;
 
 export const getAccountOverview = (user: SessionUser): Promise<AccountOverview> =>
-  mockQuery(() => ({
+  !USE_MOCKS
+    ? live.getOverview(user)
+    : mockQuery(() => ({
     profile: accountProfilesTable.find(user.id) ?? defaultProfile(user),
     device: MOCK_SESSION_DEVICE,
     pendingRequests: profileChangeRequestsTable.list().filter((request) => request.userId === user.id && request.status === 'pending'),
   }));
 
 export const updatePersonalDetails = (user: SessionUser, personal: PersonalDetails): Promise<AccountProfile> =>
-  mockMutation(() => {
+  !USE_MOCKS
+    ? live.updatePersonal(user, personal)
+    : mockMutation(() => {
     ensureProfile(user);
     const profile = accountProfilesTable.update(user.id, { personal });
     sessionStore.setUser({ ...user, name: personal.displayName });
@@ -72,7 +78,9 @@ export const updatePersonalDetails = (user: SessionUser, personal: PersonalDetai
   });
 
 export const changePassword = (current: string, next: string): Promise<void> =>
-  mockMutation(() => {
+  !USE_MOCKS
+    ? live.changePassword(current, next)
+    : mockMutation(() => {
     if (current.length < MOCK_CONFIG.minPasswordLength || next.length < 12) throw new Error('invalid_password');
   });
 
@@ -98,7 +106,9 @@ const homeContext = (user: SessionUser): AcademicContext[] => {
 
 /** Institution roles the user is authorized for. Accounts in one institution get that one context. */
 export const getAcademicContexts = (user: SessionUser): Promise<AcademicContext[]> =>
-  mockQuery(() => MOCK_ACADEMIC_CONTEXTS[user.id] ?? homeContext(user), { empty: () => [] });
+  !USE_MOCKS
+    ? live.listContexts(user)
+    : mockQuery(() => MOCK_ACADEMIC_CONTEXTS[user.id] ?? homeContext(user), { empty: () => [] });
 
 /** True when this context is the one the session is using. */
 export const isCurrentContext = (user: SessionUser, context: AcademicContext): boolean =>
@@ -108,7 +118,9 @@ export const isCurrentContext = (user: SessionUser, context: AcademicContext): b
 
 /** Moves the session into another authorized institution context. */
 export const switchAcademicContext = (user: SessionUser, context: AcademicContext): Promise<SessionUser> =>
-  mockMutation(() => {
+  !USE_MOCKS
+    ? live.switchContext(user, context)
+    : mockMutation(() => {
     const next: SessionUser = {
       ...user,
       institutionId: context.institutionId,
@@ -136,7 +148,9 @@ export interface OfficialChangeInput {
 
 /** Sends an official-detail change to the institution for review. */
 export const submitOfficialChange = (user: SessionUser, input: OfficialChangeInput): Promise<ProfileChangeRequest> =>
-  mockMutation(() => {
+  !USE_MOCKS
+    ? live.submitOfficialChange(user, input.field, input.requestedValue, input.reason)
+    : mockMutation(() => {
     const profile = ensureProfile(user);
     return profileChangeRequestsTable.insert({
       id: createId('pcr'),
@@ -157,3 +171,18 @@ export const submitOfficialChange = (user: SessionUser, input: OfficialChangeInp
       supportingNote: null,
     });
   });
+
+// ---------------------------------------------------------------- signed-in devices and email two-step (backend only)
+
+/** True when the account pages talk to the backend, which adds device and email two-step controls. */
+export const hasLiveSecurity = !USE_MOCKS;
+
+export const listSessions = live.listSessions;
+export const signOutSession = live.signOutSession;
+export const signOutEverywhere = live.signOutEverywhere;
+export const getEmailTwoStep = live.getEmailTwoStep;
+export const requestEmailTwoStep = live.requestEmailTwoStep;
+export const confirmEmailTwoStep = live.confirmEmailTwoStep;
+export const WRONG_PASSWORD = live.WRONG_PASSWORD;
+export const LIVE_REQUEST_FIELDS = live.LIVE_REQUEST_FIELDS;
+export type { BackendSession, EmailTwoStep } from '@/features/platform/account/api/live';

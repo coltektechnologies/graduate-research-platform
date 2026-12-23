@@ -5,9 +5,9 @@ import { useMutation } from '@/shared/hooks/useMutation';
 import { useCurrentUser } from '@/shared/hooks/useSession';
 import { useToast } from '@/shared/hooks/useToast';
 import { staggerStyle } from '@/shared/utils/stagger';
-import { academicOptions, createProgramme, type ProgrammeInput } from '@/features/platform/institution-admin/api/academicApi';
+import { createProgramme, type ProgrammeInput } from '@/features/platform/institution-admin/api/academicApi';
 import { ACADEMIC_TEXT, PROGRAMMES_TEXT, QUALIFICATION_LEVELS } from '@/features/platform/institution-admin/content/academic';
-import { useProgrammes } from '@/features/platform/institution-admin/hooks';
+import { useDepartments, useProgrammes } from '@/features/platform/institution-admin/hooks';
 import type { LinksProps } from '@/features/platform/institution-admin/types';
 
 const TEXT = PROGRAMMES_TEXT;
@@ -18,7 +18,7 @@ function ProgrammeDialog({ open, onClose, links }: { open: boolean; onClose: () 
   const toast = useToast();
   const navigate = useNavigate();
   const create = useMutation(createProgramme);
-  const { departments } = academicOptions();
+  const departments = useDepartments().data ?? [];
   const active = departments.filter((department) => department.active);
   const [values, setValues] = useState<ProgrammeInput>({ name: '', code: '', level: 'MPhil', departmentId: active[0]?.id ?? '' });
   const [errors, setErrors] = useState<{ name?: string; code?: string }>({});

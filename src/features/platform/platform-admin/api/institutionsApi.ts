@@ -25,6 +25,9 @@ import type {
   PilotPortfolio,
   ReplaceAdminInput,
 } from '@/features/platform/platform-admin/types';
+import * as live from '@/features/platform/platform-admin/api/live';
+
+const USE_MOCKS = live.USE_MOCKS;
 
 export class PlatformAdminError extends Error {
   readonly code: 'tenant_key_taken' | 'invalid_state';
@@ -62,7 +65,9 @@ const listViews = () => institutionsTable.list().map(toView);
 const QUARTER_START = new Date(Date.UTC(MOCK_NOW.getUTCFullYear(), Math.floor(MOCK_NOW.getUTCMonth() / 3) * 3, 1));
 
 export const getDashboard = (): Promise<DashboardSummary> =>
-  mockQuery(
+  !USE_MOCKS
+    ? live.getDashboard()
+    : mockQuery(
     () => {
       const institutions = listViews();
       const pilots = institutions.filter((item) => item.lifecycle === 'pilot');
@@ -115,12 +120,14 @@ export const getDashboard = (): Promise<DashboardSummary> =>
     },
   );
 
-export const listInstitutions = (): Promise<InstitutionView[]> => mockQuery(listViews, { empty: () => [] });
+export const listInstitutions = (): Promise<InstitutionView[]> => (USE_MOCKS ? mockQuery(listViews, { empty: () => [] }) : live.listInstitutions());
 
-export const getInstitution = (id: string): Promise<InstitutionView> => mockQuery(() => toView(institutionsTable.get(id)));
+export const getInstitution = (id: string): Promise<InstitutionView> => (USE_MOCKS ? mockQuery(() => toView(institutionsTable.get(id))) : live.getInstitution(id));
 
 export const getPilotPortfolio = (): Promise<PilotPortfolio> =>
-  mockQuery(
+  !USE_MOCKS
+    ? live.getPilotPortfolio()
+    : mockQuery(
     () => {
       const institutions = listViews();
       const pilots = institutions
@@ -174,10 +181,27 @@ const auditLifecycle = (user: SessionUser, institution: Institution, action: str
     context,
   });
 
-export const isTenantKeyTaken = (key: string): boolean => institutionsTable.list().some((item) => item.tenantKey === key.trim().toLowerCase());
+/** The backend checks keys on create, so this only checks the mock store. */
+export const isTenantKeyTaken = (key: string): boolean => USE_MOCKS && institutionsTable.list().some((item) => item.tenantKey === key.trim().toLowerCase());
 
 export const createInstitution = (user: SessionUser, input: CreateInstitutionInput): Promise<Institution> =>
-  mockMutation(() => {
+  !USE_MOCKS
+    ? live.createInstitution({
+        key: input.tenantKey.trim().toUpperCase(),
+        slug: input.tenantKey.trim().toLowerCase(),
+        displayName: input.name.trim(),
+        officialDomain: input.officialDomain.trim().toLowerCase(),
+        officialContactEmail: input.officialContactEmail.trim().toLowerCase(),
+        brandingName: input.shortName.trim() || undefined,
+        plannedPilot: input.lifecycle === 'pilot' ? { startsAt: new Date(input.pilotStart).toISOString(), endsAt: new Date(input.pilotEnd).toISOString() } : undefined,
+        initialAdmin: {
+          fullName: input.adminName.trim(),
+          email: input.adminEmail.trim().toLowerCase(),
+          office: input.adminTitle.trim() || undefined,
+          approvalReference: input.approvalReference.trim(),
+        },
+      })
+    : mockMutation(() => {
     if (isTenantKeyTaken(input.tenantKey)) throw new PlatformAdminError('tenant_key_taken');
     const now = nowIso();
     const isPilot = input.lifecycle === 'pilot';
@@ -221,7 +245,9 @@ export const createInstitution = (user: SessionUser, input: CreateInstitutionInp
   });
 
 export const resendAdminInvite = (user: SessionUser, id: string): Promise<Institution> =>
-  mockMutation(() => {
+  !USE_MOCKS
+    ? live.resendInitialAdmin(id)
+    : mockMutation(() => {
     const updated = applyLifecycle(id, user, 'Initial admin invitation resent', 'Fresh link issued', (current) => ({
       primaryAdmin: { ...current.primaryAdmin, state: 'invited', invitedAt: nowIso(), expiresAt: daysFromNow(3) },
     }));
@@ -230,7 +256,14 @@ export const resendAdminInvite = (user: SessionUser, id: string): Promise<Instit
   });
 
 export const replaceAdmin = (user: SessionUser, id: string, input: ReplaceAdminInput, expectedVersion: number): Promise<Institution> =>
-  mockMutation(
+  !USE_MOCKS
+    ? live.replaceInitialAdmin(
+        id,
+        expectedVersion,
+        { fullName: input.name.trim(), email: input.email.trim().toLowerCase(), office: input.title.trim() || undefined, approvalReference: input.approvalReference?.trim() ?? '' },
+        input.reasonCode ?? 'nominee_changed',
+      )
+    : mockMutation(
     () => {
       const previous = institutionsTable.get(id).primaryAdmin.name;
       const updated = applyLifecycle(id, user, 'Institution admin replaced', `${previous} → ${input.name}. ${input.reason}`, (current) => ({
@@ -251,7 +284,9 @@ export const replaceAdmin = (user: SessionUser, id: string, input: ReplaceAdminI
   );
 
 export const convertPilot = (user: SessionUser, id: string, input: { effectiveDate: string; note: string }, expectedVersion: number): Promise<Institution> =>
-  mockMutation(
+  !USE_MOCKS
+    ? live.runInstitutionAction(id, 'convert-pilot', expectedVersion, input.note)
+    : mockMutation(
     () => {
       const current = institutionsTable.get(id);
       if (current.lifecycle !== 'pilot' || !current.pilot) throw new PlatformAdminError('invalid_state');
@@ -272,7 +307,9 @@ export const convertPilot = (user: SessionUser, id: string, input: { effectiveDa
   );
 
 export const extendPilot = (user: SessionUser, id: string, input: { newEnd: string; reason: string }, expectedVersion: number): Promise<Institution> =>
-  mockMutation(
+  !USE_MOCKS
+    ? live.extendPilot(id, input.newEnd, input.reason, expectedVersion)
+    : mockMutation(
     () => {
       const current = institutionsTable.get(id);
       if (!current.pilot) throw new PlatformAdminError('invalid_state');
@@ -296,7 +333,9 @@ export const extendPilot = (user: SessionUser, id: string, input: { newEnd: stri
   );
 
 export const suspendInstitution = (user: SessionUser, id: string, reason: string, expectedVersion: number): Promise<Institution> =>
-  mockMutation(
+  !USE_MOCKS
+    ? live.runInstitutionAction(id, 'suspend', expectedVersion, reason)
+    : mockMutation(
     () => {
       const updated = applyLifecycle(id, user, 'Institution suspended', reason, () => ({
         lifecycle: 'suspended',
@@ -311,7 +350,9 @@ export const suspendInstitution = (user: SessionUser, id: string, reason: string
   );
 
 export const reactivateInstitution = (user: SessionUser, id: string, note: string, expectedVersion: number): Promise<Institution> =>
-  mockMutation(
+  !USE_MOCKS
+    ? live.runInstitutionAction(id, 'reactivate', expectedVersion, note)
+    : mockMutation(
     () => {
       const updated = applyLifecycle(id, user, 'Institution reactivated', note, (current) => ({
         lifecycle: current.pilot?.decision === 'none' ? 'pilot' : 'active',
@@ -326,7 +367,9 @@ export const reactivateInstitution = (user: SessionUser, id: string, note: strin
   );
 
 export const closeInstitution = (user: SessionUser, id: string, input: ClosureInput, expectedVersion: number): Promise<Institution> =>
-  mockMutation(
+  !USE_MOCKS
+    ? live.runInstitutionAction(id, 'close', expectedVersion, input.reason)
+    : mockMutation(
     () => {
       const updated = applyLifecycle(id, user, 'Institution closed', `${input.reason}. ${input.retention}.`, (current) => ({
         lifecycle: 'closed',
@@ -340,3 +383,40 @@ export const closeInstitution = (user: SessionUser, id: string, input: ClosureIn
     },
     { expectedVersion, currentVersion: versionOf(id) },
   );
+
+/** Admits an onboarding institution, as a pilot when a window is given, otherwise straight to Active. */
+export const admitInstitution = (
+  user: SessionUser,
+  id: string,
+  input: { reason: string; pilot: { start: string; end: string } | null },
+  expectedVersion: number,
+): Promise<Institution> =>
+  !USE_MOCKS
+    ? live.admitInstitution(
+        id,
+        expectedVersion,
+        input.reason,
+        input.pilot ? { startsAt: new Date(input.pilot.start).toISOString(), endsAt: new Date(input.pilot.end).toISOString() } : undefined,
+      )
+    : mockMutation(
+        () => {
+          const pilot = input.pilot;
+          const title = pilot ? 'Admitted to pilot' : 'Admitted to Active';
+          const updated = applyLifecycle(id, user, title, input.reason, (current) => ({
+            lifecycle: pilot ? 'pilot' : 'active',
+            pilot: pilot
+              ? {
+                  start: new Date(pilot.start).toISOString(),
+                  end: new Date(pilot.end).toISOString(),
+                  originalEnd: new Date(pilot.end).toISOString(),
+                  decision: 'none',
+                  decidedAt: null,
+                  extensions: [],
+                }
+              : current.pilot,
+          }));
+          auditLifecycle(user, updated, title, `Lifecycle: Onboarding → ${pilot ? 'Pilot' : 'Active'}`, input.reason);
+          return updated;
+        },
+        { expectedVersion, currentVersion: versionOf(id) },
+      );

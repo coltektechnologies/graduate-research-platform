@@ -9,17 +9,17 @@ export { WebsiteHeader, type WebsiteHeaderProps } from './components/layout/Webs
 export { CardGridSection } from './components/common/CardGridSection';
 export { Container } from './components/common/Container';
 export { CtaCard } from './components/common/CtaCard';
+export { DarkBanner } from './components/common/DarkBanner';
 export { Eyebrow } from './components/common/Eyebrow';
 export { FeatureCard } from './components/common/FeatureCard';
 export { InfoPanel } from './components/common/InfoPanel';
 export { PageHero } from './components/common/PageHero';
 export { Reveal } from './components/common/Reveal';
 export { SectionHeading } from './components/common/SectionHeading';
+export { StepPills } from './components/common/StepPills';
 
 // Home page sections
 export { ArchiveFlowSection } from './components/home/ArchiveFlowSection';
-export { BoundariesBanner } from './components/home/BoundariesBanner';
-export { GraduateJourney } from './components/home/GraduateJourney';
 export { HighlightStrip } from './components/home/HighlightStrip';
 export { HomeHero } from './components/home/HomeHero';
 export { OutcomesSection } from './components/home/OutcomesSection';
@@ -30,11 +30,18 @@ export { AboutIntro } from './components/about/AboutIntro';
 export { ContactSection } from './components/about/ContactSection';
 export { type ContactFormContent } from './components/about/ContactForm';
 export { StageTimeline } from './components/how-it-works/StageTimeline';
+export { HandoffSection } from './components/product/HandoffSection';
+export { SearchPreview } from './components/repository/SearchPreview';
+export { QueuePreview } from './components/universities/QueuePreview';
 
 // Illustrations
-export { HubVisual } from './components/visuals/HubVisual';
-export { IconNetwork } from './components/visuals/IconNetwork';
-export { JourneyStrip } from './components/visuals/JourneyStrip';
-export { RepositoryVisual } from './components/visuals/RepositoryVisual';
+export { ControlPlane } from './components/visuals/ControlPlane';
+export { DiscoverVisual } from './components/visuals/DiscoverVisual';
+export { HubPoints } from './components/visuals/HubPoints';
+export { JourneyIcons } from './components/visuals/JourneyIcons';
+export { JourneyMap } from './components/visuals/JourneyMap';
+export { MissionCard } from './components/visuals/MissionCard';
+export { PeopleFlow } from './components/visuals/PeopleFlow';
+export { ShieldVisual } from './components/visuals/ShieldVisual';
 
 export type * from './types';

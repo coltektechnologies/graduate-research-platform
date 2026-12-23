@@ -9,4 +9,7 @@ export { InvitationScreen, type InvitationScreenProps } from './components/scree
 export { PlatformMfaSetupScreen, PlatformMfaVerifyScreen, type PlatformMfaScreenProps } from './components/screens/PlatformMfaScreens';
 export { PlatformSignInScreen, type PlatformSignInScreenProps } from './components/screens/PlatformSignInScreen';
 export { ResetLinkSentScreen, type ResetLinkSentScreenProps } from './components/screens/ResetLinkSentScreen';
+export { recoveryUsesCode } from './api/authApi';
+export { restoreLiveSession, signOutLive } from './api/session';
+export { isAuthLive } from './config';
 export type { PlatformNextStep, TenantBranding } from './types';

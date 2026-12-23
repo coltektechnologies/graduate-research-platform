@@ -43,14 +43,15 @@ export function InstitutionScreen({ institutionId, links }: InstitutionScreenPro
                 items={[
                   { label: TEXT.fields.tenantKey, value: item.tenantKey },
                   { label: TEXT.fields.region, value: item.region },
-                  { label: TEXT.fields.created, value: formatDate(item.createdAt) },
+                  { label: TEXT.fields.created, value: item.createdAt ? formatDate(item.createdAt) : '' },
                   { label: TEXT.fields.admin, value: item.adminActive ? TEXT.adminActive : TEXT.adminPending },
-                  { label: TEXT.fields.users, value: item.users.toLocaleString() },
-                  { label: TEXT.fields.cases, value: item.researchCases.toLocaleString() },
-                  { label: TEXT.fields.tickets, value: item.openTickets },
-                ]}
+                  { label: TEXT.fields.users, value: item.partial ? '' : item.users.toLocaleString() },
+                  { label: TEXT.fields.cases, value: item.partial ? '' : item.researchCases.toLocaleString() },
+                  { label: TEXT.fields.tickets, value: item.partial ? '' : item.openTickets },
+                ].filter((row) => row.value !== '')}
               />
             </Card>
+            {!item.partial && (
             <div className="flex flex-col gap-4">
               <Card className="flex flex-col gap-3">
                 <CardHeader className="mb-0" title={TEXT.healthTitle} actions={<HealthSignalBadge signal={item.health} />} />
@@ -70,6 +71,7 @@ export function InstitutionScreen({ institutionId, links }: InstitutionScreenPro
                 </ul>
               </Card>
             </div>
+            )}
           </div>
           {item.pilot && (
             <Card className="animate-rise">

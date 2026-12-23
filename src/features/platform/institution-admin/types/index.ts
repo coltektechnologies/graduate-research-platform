@@ -24,6 +24,9 @@ export interface InstitutionAdminLinks {
   defenseOutcomes: string;
   repositoryDefaults: string;
   branding: string;
+  reminders: string;
+  reports: string;
+  exports: string;
   support: string;
   supportTicket: (ticketId: string) => string;
   supportAccess: string;

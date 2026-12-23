@@ -1,6 +1,7 @@
 import type { RouteObject } from 'react-router-dom';
 import { PATHS } from '@/app/router/paths';
 import { platformPage, roleArea } from './helpers';
+import { withBackendErrors } from './withBackendErrors';
 
 const P = PATHS.institutionAdmin;
 
@@ -28,6 +29,9 @@ const pages: RouteObject[] = [
   platformPage(P.defenseOutcomes, 'Defense outcome labels', () => import('@/app/pages/platform/institution-admin/DefenseOutcomesPage')),
   platformPage(P.repositoryDefaults, 'Repository visibility defaults', () => import('@/app/pages/platform/institution-admin/RepositoryDefaultsPage')),
   platformPage(P.branding, 'Branding & contacts', () => import('@/app/pages/platform/institution-admin/BrandingPage')),
+  platformPage(P.reminders, 'Reminder rules', () => import('@/app/pages/platform/institution-admin/RemindersPage')),
+  platformPage(P.reports, 'Reports', () => import('@/app/pages/platform/institution-admin/ReportsPage')),
+  platformPage(P.exports, 'Exports', () => import('@/app/pages/platform/institution-admin/ExportsPage')),
   platformPage(P.support, 'Support inbox', () => import('@/app/pages/platform/institution-admin/SupportInboxPage')),
   platformPage(P.supportTicket, 'Support ticket', () => import('@/app/pages/platform/institution-admin/TicketPage')),
   platformPage(P.supportAccess, 'Support access', () => import('@/app/pages/platform/institution-admin/AccessHubPage')),
@@ -37,4 +41,4 @@ const pages: RouteObject[] = [
   platformPage(P.auditEvent, 'Audit event', () => import('@/app/pages/platform/institution-admin/AuditEventPage')),
 ];
 
-export const institutionAdminRoutes: RouteObject = roleArea('INSTITUTION_ADMIN', pages);
+export const institutionAdminRoutes: RouteObject = withBackendErrors(roleArea('INSTITUTION_ADMIN', pages));

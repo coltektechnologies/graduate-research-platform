@@ -37,6 +37,7 @@ export const WORKFLOWS_TEXT = {
     defenseOutcomes: { title: 'Defense outcomes', text: 'Institution-approved outcome labels and meanings.' },
     repositoryDefaults: { title: 'Repository defaults', text: 'Visibility and embargo defaults.' },
     branding: { title: 'Branding & contacts', text: 'Institution-facing identity and support details.' },
+    reminders: { title: 'Reminder rules', text: 'When automatic reminders and escalations are sent for each stage.' },
   },
   configure: 'Configure',
   version: (version: number) => `Policy version ${version}`,

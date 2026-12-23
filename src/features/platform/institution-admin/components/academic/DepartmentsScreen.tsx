@@ -4,10 +4,10 @@ import { useMutation } from '@/shared/hooks/useMutation';
 import { useCurrentUser } from '@/shared/hooks/useSession';
 import { useToast } from '@/shared/hooks/useToast';
 import { staggerStyle } from '@/shared/utils/stagger';
-import { academicOptions, saveDepartment, type DepartmentInput, type DepartmentView } from '@/features/platform/institution-admin/api/academicApi';
+import { saveDepartment, type DepartmentInput, type DepartmentView } from '@/features/platform/institution-admin/api/academicApi';
 import { ACADEMIC_TEXT, DEPARTMENTS_TEXT } from '@/features/platform/institution-admin/content/academic';
 import { IA_COMMON } from '@/features/platform/institution-admin/content/common';
-import { useDepartments } from '@/features/platform/institution-admin/hooks';
+import { useDepartments, useSchools } from '@/features/platform/institution-admin/hooks';
 import type { LinksProps } from '@/features/platform/institution-admin/types';
 
 const TEXT = DEPARTMENTS_TEXT;
@@ -18,7 +18,7 @@ function DepartmentDialog({ open, department, onClose }: { open: boolean; depart
   const user = useCurrentUser();
   const toast = useToast();
   const save = useMutation(saveDepartment);
-  const { schools } = academicOptions();
+  const schools = useSchools().data ?? [];
   const [values, setValues] = useState<DepartmentInput>({
     name: department?.name ?? '',
     code: department?.code ?? '',
@@ -66,7 +66,7 @@ function DepartmentDialog({ open, department, onClose }: { open: boolean; depart
 /** Departments, filtered by school or faculty. */
 export function DepartmentsScreen({ links }: LinksProps) {
   const departments = useDepartments();
-  const { schools } = academicOptions();
+  const schools = useSchools().data ?? [];
   const [school, setSchool] = useState<string>(ALL);
   const [editing, setEditing] = useState<{ open: boolean; department: DepartmentView | null; key: number }>({ open: false, department: null, key: 0 });
   const open = (department: DepartmentView | null) => setEditing((current) => ({ open: true, department, key: current.key + 1 }));

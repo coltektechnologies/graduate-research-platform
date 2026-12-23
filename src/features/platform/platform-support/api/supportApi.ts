@@ -17,18 +17,21 @@ import {
   ticketsTable,
 } from '@/mocks';
 import type { AccessRequestInput, SupportAccessView, SupportDashboard, SupportTicketView } from '@/features/platform/platform-support/types';
+import * as live from '@/features/platform/live/support';
+import { USE_MOCKS } from '@/features/platform/live/request';
+import { getHealth as getLiveHealth } from '@/features/platform/platform-admin/api/live';
 
 const SEQUENCE_START = 48;
 
 let accessSequence = SEQUENCE_START;
 
-export const subscribeToSupport = dataChanges.subscribe;
+export const subscribeToSupport = USE_MOCKS ? dataChanges.subscribe : live.subscribeToSupportBackend;
 
 /** Reference date for relative labels such as "Today". */
-export const supportNow = (): Date => MOCK_NOW;
+export const supportNow = (): Date => (USE_MOCKS ? MOCK_NOW : new Date());
 
 /** Current time, used for live session countdowns. */
-export const supportClock = (): Date => new Date(nowIso());
+export const supportClock = (): Date => (USE_MOCKS ? new Date(nowIso()) : new Date());
 
 /** Longest session the platform allows, in minutes. */
 export const maxAccessMinutes = (): number => settingsStore.get().supportElevation.maxDurationHours * 60;
@@ -81,8 +84,58 @@ const touchTicket = (ticketId: string, text: string, waitingForAccess: boolean) 
     updatedAt: nowIso(),
   }));
 
+// ---------------------------------------------------------------- backend views
+
+/** Backend tickets with their access requests, in the view the screens use. The backend has no ticket owner. */
+const liveTicketView = (ticket: SupportTicket, access: SupportAccessRequest[]): SupportTicketView => ({
+  ...ticket,
+  institutionName: live.UNKNOWN_INSTITUTION,
+  institutionShortName: live.UNKNOWN_INSTITUTION,
+  access: access.filter((request) => request.ticketId === ticket.id),
+});
+
+const liveAccessView = (request: SupportAccessRequest, tickets: SupportTicket[]): SupportAccessView => {
+  const ticket = tickets.find((item) => item.id === request.ticketId);
+  return { ...request, institutionName: live.UNKNOWN_INSTITUTION, institutionShortName: live.UNKNOWN_INSTITUTION, ticketReference: ticket?.reference ?? '—', ticketTitle: ticket?.title ?? '—' };
+};
+
+const liveQueue = async () => {
+  const [tickets, access] = await Promise.all([live.listTickets('platform'), live.listAccess('platform')]);
+  return { tickets, access, views: tickets.map((ticket) => liveTicketView(ticket, access)).sort(sortQueue) };
+};
+
+const liveDashboard = async (): Promise<SupportDashboard> => {
+  const [{ tickets, access, views }, health] = await Promise.all([liveQueue(), getLiveHealth().catch(() => null)]);
+  const open = views.filter(isTicketOpen);
+  return {
+    assignedToMe: open.length,
+    unassigned: 0,
+    highPriority: open.filter(isUrgentTicket).length,
+    pendingAccess: access.filter((request) => request.status === 'pending').map((request) => liveAccessView(request, tickets)),
+    activeSessions: access.filter((request) => request.status === 'active').map((request) => liveAccessView(request, tickets)),
+    myQueue: open,
+    degradedServices: (health?.services ?? []).filter((service) => service.state !== 'operational').length,
+  };
+};
+
+const liveTicket = async (id: string): Promise<SupportTicketView> => {
+  const [ticket, access] = await Promise.all([live.getTicket(id, 'platform'), live.listAccess('platform')]);
+  return liveTicketView(ticket, access);
+};
+
+const liveAccess = async (id: string): Promise<SupportAccessView> => {
+  const request = await live.getAccess(id, 'platform');
+  const ticket = await live.getTicket(request.ticketId, 'platform').catch(() => null);
+  return liveAccessView(request, ticket ? [ticket] : []);
+};
+
+/** The backend has no ticket assignment or closing step; those buttons are hidden when live. */
+export const canAssignTickets = USE_MOCKS;
+
 export const getSupportDashboard = (user: SessionUser): Promise<SupportDashboard> =>
-  mockQuery(
+  !USE_MOCKS
+    ? liveDashboard()
+    : mockQuery(
     () => {
       const open = platformTickets().filter(isTicketOpen);
       const mine = open.filter((ticket) => ticket.assignee === user.name);
@@ -102,12 +155,15 @@ export const getSupportDashboard = (user: SessionUser): Promise<SupportDashboard
     },
   );
 
-export const listQueue = (): Promise<SupportTicketView[]> => mockQuery(() => platformTickets().sort(sortQueue).map(toTicketView), { empty: () => [] });
+export const listQueue = (): Promise<SupportTicketView[]> =>
+  USE_MOCKS ? mockQuery(() => platformTickets().sort(sortQueue).map(toTicketView), { empty: () => [] }) : liveQueue().then(({ views }) => views);
 
-export const getTicket = (id: string): Promise<SupportTicketView> => mockQuery(() => toTicketView(ticketsTable.get(id)));
+export const getTicket = (id: string): Promise<SupportTicketView> => (USE_MOCKS ? mockQuery(() => toTicketView(ticketsTable.get(id))) : liveTicket(id));
 
 export const takeTicket = (user: SessionUser, ticketId: string): Promise<SupportTicket> =>
-  mockMutation(() => {
+  !USE_MOCKS
+    ? live.getTicket(ticketId, 'platform')
+    : mockMutation(() => {
     const updated = ticketsTable.update(ticketId, (ticket) => ({
       assignee: user.name,
       status: ticket.status === 'new' ? 'assigned' : ticket.status,
@@ -118,8 +174,11 @@ export const takeTicket = (user: SessionUser, ticketId: string): Promise<Support
     return updated;
   });
 
+/** On the backend a note is a reply shared with the institution. */
 export const addInvestigationNote = (user: SessionUser, ticketId: string, text: string): Promise<SupportTicket> =>
-  mockMutation(() =>
+  !USE_MOCKS
+    ? live.withTicket(ticketId, 'platform', (ticket) => live.replyToTicket(ticket, text, 'platform'))
+    : mockMutation(() =>
     ticketsTable.update(ticketId, (ticket) => ({
       investigation: [...ticket.investigation, activity(`${text} (${user.name})`)],
       status: ticket.status === 'new' || ticket.status === 'assigned' ? 'in_progress' : ticket.status,
@@ -128,7 +187,9 @@ export const addInvestigationNote = (user: SessionUser, ticketId: string, text: 
   );
 
 export const resolveTicket = (user: SessionUser, ticketId: string, note: string): Promise<SupportTicket> =>
-  mockMutation(() => {
+  !USE_MOCKS
+    ? live.withTicket(ticketId, 'platform', (ticket) => live.resolveTicket(ticket, note, 'platform'))
+    : mockMutation(() => {
     const updated = ticketsTable.update(ticketId, (ticket) => ({
       status: 'resolved',
       resolutionNote: note,
@@ -141,7 +202,9 @@ export const resolveTicket = (user: SessionUser, ticketId: string, note: string)
 
 /** Closes a resolved ticket. Closed tickets cannot be reopened by support. */
 export const closeTicket = (user: SessionUser, ticketId: string): Promise<SupportTicket> =>
-  mockMutation(() => {
+  !USE_MOCKS
+    ? live.getTicket(ticketId, 'platform')
+    : mockMutation(() => {
     const updated = ticketsTable.update(ticketId, (ticket) => ({
       status: 'closed',
       updatedAt: nowIso(),
@@ -153,7 +216,9 @@ export const closeTicket = (user: SessionUser, ticketId: string): Promise<Suppor
 
 /** Sends a scoped, time-boxed access request to the institution for approval. */
 export const requestAccess = (user: SessionUser, ticketId: string, input: AccessRequestInput): Promise<SupportAccessRequest> =>
-  mockMutation(() => {
+  !USE_MOCKS
+    ? live.requestAccess(ticketId, input.reason, input.durationMinutes)
+    : mockMutation(() => {
     const ticket = ticketsTable.get(ticketId);
     accessSequence += 1;
     const request: SupportAccessRequest = {
@@ -186,11 +251,16 @@ export const requestAccess = (user: SessionUser, ticketId: string, input: Access
     return request;
   });
 
-export const getAccessRequest = (id: string): Promise<SupportAccessView> => mockQuery(() => toAccessView(accessRequestsTable.get(id)));
+export const getAccessRequest = (id: string): Promise<SupportAccessView> => (USE_MOCKS ? mockQuery(() => toAccessView(accessRequestsTable.get(id))) : liveAccess(id));
+
+/** The message an active session grants, read on the backend. Previews have none. */
+export const readSessionMessage = (requestId: string): Promise<string | null> => (USE_MOCKS ? Promise.resolve(null) : live.readGrantedMessage(requestId));
 
 /** Withdraws a request that the institution has not decided yet. */
 export const withdrawAccess = (user: SessionUser, requestId: string): Promise<SupportAccessRequest> =>
-  mockMutation(() => {
+  !USE_MOCKS
+    ? live.getAccess(requestId, 'platform')
+    : mockMutation(() => {
     const updated = accessRequestsTable.update(requestId, (request) => ({
       status: 'ended',
       endedAt: nowIso(),
@@ -203,7 +273,9 @@ export const withdrawAccess = (user: SessionUser, requestId: string): Promise<Su
 
 /** Records an action taken inside the scoped session. */
 export const logSessionAction = (user: SessionUser, requestId: string, text: string): Promise<SupportAccessRequest> =>
-  mockMutation(() => {
+  !USE_MOCKS
+    ? live.getAccess(requestId, 'platform')
+    : mockMutation(() => {
     const updated = accessRequestsTable.update(requestId, (request) => ({ activity: [...request.activity, activity(text)] }));
     audit(user, updated.institutionId, { action: 'Support session action', summary: text, targetLabel: updated.reference, category: 'session' });
     return updated;
@@ -211,7 +283,9 @@ export const logSessionAction = (user: SessionUser, requestId: string, text: str
 
 /** Ends an active session before it expires. */
 export const endSession = (user: SessionUser, requestId: string, note: string): Promise<SupportAccessRequest> =>
-  mockMutation(() => {
+  !USE_MOCKS
+    ? live.closeSession(requestId, note, 'platform')
+    : mockMutation(() => {
     const updated = accessRequestsTable.update(requestId, (request) => ({
       status: 'ended',
       endedAt: nowIso(),
@@ -224,7 +298,9 @@ export const endSession = (user: SessionUser, requestId: string, note: string): 
 
 /** Marks a session expired when its time runs out. */
 export const expireSession = (requestId: string): Promise<SupportAccessRequest> =>
-  mockMutation(() => {
+  !USE_MOCKS
+    ? live.getAccess(requestId, 'platform')
+    : mockMutation(() => {
     const current = accessRequestsTable.get(requestId);
     if (current.status !== 'active') return current;
     const updated = accessRequestsTable.update(requestId, (request) => ({
@@ -239,7 +315,10 @@ export const expireSession = (requestId: string): Promise<SupportAccessRequest> 
 /** Events Platform Support can see: support, session and incident activity. */
 const visibleToSupport = (event: AuditEvent) => event.category === 'support' || event.category === 'session' || event.category === 'incident';
 
+/** Platform Support has no audit list on the backend yet, so it is empty when live. */
 export const listSupportAudit = (): Promise<AuditEvent[]> =>
-  mockQuery(() => auditTable.list().filter(visibleToSupport).sort((a, b) => b.at.localeCompare(a.at)), { empty: () => [] });
+  !USE_MOCKS
+    ? Promise.resolve([])
+    : mockQuery(() => auditTable.list().filter(visibleToSupport).sort((a, b) => b.at.localeCompare(a.at)), { empty: () => [] });
 
 export const getAuditEvent = (id: string): Promise<AuditEvent> => mockQuery(() => auditTable.get(id));

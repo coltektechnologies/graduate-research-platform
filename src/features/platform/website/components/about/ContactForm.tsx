@@ -56,7 +56,7 @@ export function ContactForm({ content }: { content: ContactFormContent }) {
 
   return (
     <form noValidate onSubmit={onSubmit} className="flex flex-col gap-4">
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid gap-4">
         <Input label="Name" required value={values.name} error={errors.name} onChange={(e) => update('name')(e.target.value)} placeholder="Your full name" />
         <Input label="Institution" required value={values.institution} error={errors.institution} onChange={(e) => update('institution')(e.target.value)} placeholder="University or college" />
         <Input label="Email" type="email" required value={values.email} error={errors.email} onChange={(e) => update('email')(e.target.value)} placeholder="name@university.edu" />
@@ -72,7 +72,7 @@ export function ContactForm({ content }: { content: ContactFormContent }) {
           className={cn(controlClasses('lg', false), 'h-auto min-h-28 resize-y py-3')}
         />
       </Field>
-      <Button type="submit" size="lg" leftIcon="send" loading={sending} className="w-full sm:w-fit">
+      <Button type="submit" size="lg" loading={sending} className="w-full sm:w-fit">
         {content.submitLabel}
       </Button>
     </form>

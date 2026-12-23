@@ -4,7 +4,7 @@ import { useConflict } from '@/shared/hooks/useConflict';
 import { useMutation } from '@/shared/hooks/useMutation';
 import { useCurrentUser } from '@/shared/hooks/useSession';
 import { useToast } from '@/shared/hooks/useToast';
-import { formatDate } from '@/shared/utils/format';
+import { formatDate, joinMeta } from '@/shared/utils/format';
 import { reactivateInstitution, suspendInstitution } from '@/features/platform/platform-admin/api/institutionsApi';
 import { COMMON_TEXT, LIFECYCLE_LABELS } from '@/features/platform/platform-admin/content/common';
 import { SUSPENSION_TEXT } from '@/features/platform/platform-admin/content/institutions';
@@ -122,7 +122,7 @@ export function SuspensionScreen({ institutionId, links }: SuspensionScreenProps
             id: event.id,
             time: formatDate(event.at),
             title: event.title,
-            detail: `${event.actor} · ${event.note}`,
+            detail: joinMeta(event.actor, event.note),
             tone: /suspend/i.test(event.title) ? ('danger' as const) : ('success' as const),
           }));
 

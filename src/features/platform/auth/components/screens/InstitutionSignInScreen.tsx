@@ -4,14 +4,23 @@ import { Icon } from '@/shared/components/icons';
 import { Button, Input, Panel, PasswordInput } from '@/shared/components/ui';
 import { useMutation } from '@/shared/hooks/useMutation';
 import type { RoleKey } from '@/shared/types/platform';
-import { isAuthError, signInToInstitution } from '@/features/platform/auth/api/authApi';
+import {
+  isAuthError,
+  resendInstitutionEmailCode,
+  signInToInstitution,
+  verifyInstitutionEmailCode,
+} from '@/features/platform/auth/api/authApi';
 import { AUTH_TEXT } from '@/features/platform/auth/content/auth';
-import { authErrorMessage, useTenantBranding } from '@/features/platform/auth/hooks';
+import { authErrorMessage, useCountdown, useTenantBranding } from '@/features/platform/auth/hooks';
 import { isEmail } from '@/features/platform/auth/utils';
 import { AuthCard, AuthLayout } from '../AuthLayout';
+import { CodeInput } from '../CodeInput';
 import { institutionPanel, institutionTitle, secureSignInLabel } from '../panels';
 
 const TEXT = AUTH_TEXT.institutionSignIn;
+const STEP = TEXT.emailStep;
+const CODE_LENGTH = 6;
+const RESEND_SECONDS = 30;
 
 export interface InstitutionSignInScreenProps {
   tenantKey: string | null;
@@ -24,6 +33,13 @@ export interface InstitutionSignInScreenProps {
 export function InstitutionSignInScreen({ tenantKey, links, onSignedIn, onSuspended }: InstitutionSignInScreenProps) {
   const tenant = useTenantBranding(tenantKey);
   const signIn = useMutation(signInToInstitution);
+  const verify = useMutation(verifyInstitutionEmailCode);
+  const resend = useMutation(resendInstitutionEmailCode);
+  const countdown = useCountdown();
+  /** Set when the institution asks for an emailed code after the password. */
+  const [codeSentTo, setCodeSentTo] = useState<string | null>(null);
+  const [code, setCode] = useState('');
+  const [codeError, setCodeError] = useState<string>();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [fieldErrors, setFieldErrors] = useState<{ email?: string; password?: string }>({});
@@ -40,7 +56,12 @@ export function InstitutionSignInScreen({ tenantKey, links, onSignedIn, onSuspen
     setFormError(null);
     if (errors.email || errors.password) return;
     try {
-      const result = await signIn.mutate({ email, password });
+      const result = await signIn.mutate({ email, password, institutionKey: tenantKey });
+      if ('next' in result) {
+        setCodeSentTo(result.email);
+        countdown.start(RESEND_SECONDS);
+        return;
+      }
       onSignedIn(result.role);
     } catch (error) {
       if (isAuthError(error) && error.code === 'account_suspended') {
@@ -51,6 +72,67 @@ export function InstitutionSignInScreen({ tenantKey, links, onSignedIn, onSuspen
       setAttempts((value) => value + 1);
     }
   };
+
+  const onVerify = async (event: FormEvent) => {
+    event.preventDefault();
+    if (code.replace(/\s/g, '').length !== CODE_LENGTH) {
+      setCodeError(AUTH_TEXT.validation.codeInvalid);
+      return;
+    }
+    setCodeError(undefined);
+    try {
+      const result = await verify.mutate(code);
+      onSignedIn(result.role);
+    } catch (error) {
+      setCodeError(authErrorMessage(error));
+      setAttempts((value) => value + 1);
+      setCode('');
+    }
+  };
+
+  const onResend = async () => {
+    try {
+      await resend.mutate();
+    } finally {
+      countdown.start(RESEND_SECONDS);
+      setFormError(null);
+    }
+  };
+
+  const backToPassword = () => {
+    setCodeSentTo(null);
+    setCode('');
+    setCodeError(undefined);
+    setPassword('');
+  };
+
+  if (codeSentTo) {
+    return (
+      <AuthLayout panel={institutionPanel(institutionTitle(tenant))} contextLabel={secureSignInLabel(tenant.data?.shortName)}>
+        <AuthCard key="code" eyebrow={STEP.eyebrow} title={STEP.title} description={STEP.description(codeSentTo)} shakeKey={attempts}>
+          <form noValidate onSubmit={(event) => void onVerify(event)} className="flex animate-rise flex-col gap-4">
+            <CodeInput label={STEP.codeLabel} hint={STEP.codeHint} value={code} onChange={setCode} error={codeError} />
+            <Button type="submit" size="lg" fullWidth loading={verify.pending}>
+              {STEP.submit}
+            </Button>
+          </form>
+          <Button
+            variant="secondary"
+            fullWidth
+            leftIcon="send"
+            loading={resend.pending}
+            disabled={countdown.seconds > 0}
+            onClick={() => void onResend()}
+          >
+            {countdown.seconds > 0 ? STEP.resendIn(countdown.seconds) : STEP.resend}
+          </Button>
+          <button type="button" onClick={backToPassword} className="self-start type-button text-primary hover:underline">
+            {STEP.back}
+          </button>
+        </AuthCard>
+      </AuthLayout>
+    );
+  }
 
   return (
     <AuthLayout

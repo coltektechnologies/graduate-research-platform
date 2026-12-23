@@ -83,6 +83,11 @@ export const CREATE_TEXT = {
     country: 'Country',
     branding: 'Default branding',
     baseline: 'Baseline configuration',
+    officialDomain: 'Official domain',
+    officialDomainHint: 'The institution email domain, such as ug.edu.gh. Contact and admin emails must use it.',
+    officialContactEmail: 'Official contact email',
+    approvalReference: 'Approval reference',
+    approvalReferenceHint: 'The reference on the institution approval, such as APR-2026-014.',
   },
   lifecycleOptions: { pilot: 'Pilot', active: 'Active' },
   brandingOptions: ['Use institution basics', 'Use Gale default'],
@@ -97,6 +102,9 @@ export const CREATE_TEXT = {
     tenantKeyTaken: 'This tenant key is already in use.',
     email: 'Enter a valid email address.',
     dates: 'The pilot must end after it starts.',
+    domain: 'Enter a domain such as ug.edu.gh, without https://.',
+    onDomain: (domain: string) => `Use an address ending in @${domain}.`,
+    reference: 'Use letters, numbers and . / : - _ only.',
   },
   confirm: {
     title: 'Create this institution tenant?',
@@ -112,7 +120,7 @@ export const CREATE_TEXT = {
 } as const;
 
 export const DETAIL_TEXT = {
-  tenantKey: (key: string, country: string) => `Tenant key: ${key} · ${country}`,
+  tenantKey: (key: string, country: string) => `Tenant key: ${key}${country ? ` · ${country}` : ''}`,
   pilotTitle: 'Pilot lifecycle',
   pilotNote: 'Original pilot window preserved · decision not yet required',
   pilotDecisionNote: 'Pilot window ended · a lifecycle decision is required',
@@ -187,6 +195,14 @@ export const ADMIN_TEXT = {
     title: 'Title or office (optional)',
     reason: 'Reason',
     reasonPlaceholder: 'Why is the administrator changing?',
+    reasonCode: 'Reason for change',
+    approvalReference: 'Approval reference',
+  },
+  reasonCodes: {
+    nominee_changed: 'The institution named someone else',
+    nominee_declined: 'The nominee declined',
+    incorrect_details: 'The details were incorrect',
+    nominee_unavailable: 'The nominee is unavailable',
   },
   boundary: 'Institution Admin authority is tenant-scoped. Assigning this role does not give COLTEK staff equivalent tenant academic authority.',
   confirm: 'Confirm replacement',
@@ -194,7 +210,13 @@ export const ADMIN_TEXT = {
   confirmDescription: 'A new invitation is sent and the previous one stops working. The change is recorded in lifecycle history.',
   replaced: 'Administrator replaced',
   replacedDetail: (email: string) => `Invitation sent to ${email}.`,
-  errors: { name: 'Enter the new administrator name.', email: 'Enter a valid email address.', reason: 'A reason is required.', same: 'This is already the current administrator.' },
+  errors: {
+    name: 'Enter the new administrator name.',
+    email: 'Enter a valid email address.',
+    reason: 'A reason is required.',
+    same: 'This is already the current administrator.',
+    reference: 'Enter the approval reference, using letters, numbers and . / : - _ only.',
+  },
   states: { invited: 'Invitation pending', active: 'Admin active', expired: 'Invitation expired' },
 } as const;
 
@@ -355,4 +377,20 @@ export const HISTORY_TEXT = {
   description: 'Immutable platform-level tenant lifecycle events and decisions.',
   note: 'Conversions, extensions, suspension/reactivation and closure append new events. Earlier lifecycle records are not overwritten.',
   empty: 'No lifecycle events recorded.',
+} as const;
+
+export const ADMIT_TEXT = {
+  title: 'Admit institution',
+  description: 'Open access once the institution identity, first administrator and minimum academic structure are in place.',
+  mode: 'Admit as',
+  modes: { pilot: 'Pilot', active: 'Active' },
+  pilotStart: 'Pilot start',
+  pilotEnd: 'Pilot end',
+  reason: 'Reason',
+  reasonPlaceholder: 'Approval or agreement this admission is based on',
+  submit: 'Admit institution',
+  confirmTitle: 'Admit this institution?',
+  confirmDescription: 'Users of this institution can sign in once it is admitted. The change is recorded in lifecycle history.',
+  admitted: (shortName: string) => `${shortName} admitted`,
+  errors: { reason: 'A reason is required.', dates: 'The pilot must end after it starts.' },
 } as const;

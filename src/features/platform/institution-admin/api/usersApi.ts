@@ -18,6 +18,9 @@ import {
   TENANT_ROLES,
 } from '@/mocks';
 import type { InstitutionDashboard, InviteMemberInput, MembershipView, ProfileChangeView } from '@/features/platform/institution-admin/types';
+import * as live from '@/features/platform/institution-admin/api/live';
+
+const USE_MOCKS = live.USE_MOCKS;
 
 const DAY_MS = 86_400_000;
 const EXPIRING_SOON_DAYS = 2;
@@ -32,7 +35,7 @@ export const OFFICIAL_FIELD_NAMES: Record<OfficialField, string> = {
   staffTitle: 'Official title',
 };
 
-export const subscribeToTenant = dataChanges.subscribe;
+export const subscribeToTenant = USE_MOCKS ? dataChanges.subscribe : live.subscribeToBackend;
 
 const institutionIdOf = (user: SessionUser): string => user.institutionId ?? '';
 
@@ -43,7 +46,7 @@ export const toMembershipView = (membership: Membership): MembershipView => ({
   roles: TENANT_ROLES.filter((role) => membership.roleIds.includes(role.id)),
 });
 
-export const tenantRoles = () => TENANT_ROLES;
+export const tenantRoles = () => (USE_MOCKS ? TENANT_ROLES : live.LIVE_ROLES);
 
 const tenantMembers = (user: SessionUser) => membershipsTable.list().filter((item) => item.institutionId === institutionIdOf(user));
 
@@ -51,7 +54,9 @@ const tenantMembers = (user: SessionUser) => membershipsTable.list().filter((ite
 export const programmeConfigGaps = () => programmesTable.list().filter((programme) => programme.active && programme.minimumSupervisors === 0);
 
 export const getInstitutionDashboard = (user: SessionUser): Promise<InstitutionDashboard> =>
-  mockQuery(
+  !USE_MOCKS
+    ? live.getInstitutionDashboard(user.context)
+    : mockQuery(
     () => {
       const invited = tenantMembers(user).filter((item) => item.state === 'invited');
       const institutionId = institutionIdOf(user);
@@ -84,11 +89,13 @@ export const getInstitutionDashboard = (user: SessionUser): Promise<InstitutionD
   );
 
 export const listMemberships = (user: SessionUser): Promise<MembershipView[]> =>
-  mockQuery(() => tenantMembers(user).map(toMembershipView), { empty: () => [] });
+  USE_MOCKS ? mockQuery(() => tenantMembers(user).map(toMembershipView), { empty: () => [] }) : live.listMemberships();
 
-export const getMembership = (id: string): Promise<MembershipView> => mockQuery(() => toMembershipView(membershipsTable.get(id)));
+export const getMembership = (id: string): Promise<MembershipView> => (USE_MOCKS ? mockQuery(() => toMembershipView(membershipsTable.get(id))) : live.getMembership(id));
 
+/** The backend checks addresses on invite, so this only checks the mock store. */
 export const isMemberEmailTaken = (email: string): boolean =>
+  USE_MOCKS &&
   membershipsTable.list().some((item) => item.email === email.trim().toLowerCase() && item.state !== 'deactivated');
 
 const auditMember = (user: SessionUser, membership: Membership, action: string, summary: string, reason: string | null = null) =>
@@ -116,7 +123,9 @@ const applyChange = (id: string, text: string, patch: Partial<Membership>) =>
 const versionOf = (id: string) => () => membershipsTable.get(id).version;
 
 export const inviteMember = (user: SessionUser, input: InviteMemberInput): Promise<Membership> =>
-  mockMutation(() => {
+  !USE_MOCKS
+    ? live.inviteMember(input)
+    : mockMutation(() => {
     const now = nowIso();
     const created = membershipsTable.insert({
       id: createId('mem'),
@@ -148,7 +157,9 @@ export const resendInvitation = (user: SessionUser, id: string): Promise<Members
   });
 
 export const updateRoles = (user: SessionUser, id: string, roleIds: string[], summary: string, expectedVersion: number): Promise<Membership> =>
-  mockMutation(
+  !USE_MOCKS
+    ? live.updateRoles(id, roleIds, expectedVersion)
+    : mockMutation(
     () => {
       const updated = applyChange(id, summary, { roleIds, rolesGrantedAt: nowIso() });
       auditMember(user, updated, 'Roles and scopes changed', summary);
@@ -158,7 +169,9 @@ export const updateRoles = (user: SessionUser, id: string, roleIds: string[], su
   );
 
 export const suspendMember = (user: SessionUser, id: string, reason: string, expectedVersion: number): Promise<Membership> =>
-  mockMutation(
+  !USE_MOCKS
+    ? live.runMemberAction(id, 'suspend', reason, expectedVersion)
+    : mockMutation(
     () => {
       const updated = applyChange(id, `Suspended · ${reason}`, { state: 'suspended', suspension: { at: nowIso(), reason, by: user.name } });
       auditMember(user, updated, 'Membership suspended', reason, reason);
@@ -168,7 +181,9 @@ export const suspendMember = (user: SessionUser, id: string, reason: string, exp
   );
 
 export const reactivateMember = (user: SessionUser, id: string, note: string, expectedVersion: number): Promise<Membership> =>
-  mockMutation(
+  !USE_MOCKS
+    ? live.runMemberAction(id, 'reactivate', note, expectedVersion)
+    : mockMutation(
     () => {
       const updated = applyChange(id, `Reactivated · ${note}`, { state: 'active', suspension: null });
       auditMember(user, updated, 'Membership reactivated', note, note);
@@ -178,7 +193,9 @@ export const reactivateMember = (user: SessionUser, id: string, note: string, ex
   );
 
 export const deactivateMember = (user: SessionUser, id: string, reason: string, expectedVersion: number): Promise<Membership> =>
-  mockMutation(
+  !USE_MOCKS
+    ? live.runMemberAction(id, 'deactivate', reason, expectedVersion)
+    : mockMutation(
     () => {
       const updated = applyChange(id, `Deactivated · ${reason}`, { state: 'deactivated', deactivation: { at: nowIso(), reason, by: user.name }, suspension: null });
       auditMember(user, updated, 'Membership deactivated', reason, reason);
@@ -190,7 +207,9 @@ export const deactivateMember = (user: SessionUser, id: string, reason: string, 
 const toChangeView = (request: ProfileChangeRequest): ProfileChangeView => ({ ...request, fieldLabel: OFFICIAL_FIELD_NAMES[request.field] });
 
 export const listProfileChanges = (user: SessionUser): Promise<ProfileChangeView[]> =>
-  mockQuery(
+  !USE_MOCKS
+    ? live.listProfileChanges()
+    : mockQuery(
     () =>
       profileChangeRequestsTable
         .list()
@@ -200,11 +219,14 @@ export const listProfileChanges = (user: SessionUser): Promise<ProfileChangeView
     { empty: () => [] },
   );
 
-export const getProfileChange = (id: string): Promise<ProfileChangeView> => mockQuery(() => toChangeView(profileChangeRequestsTable.get(id)));
+export const getProfileChange = (id: string): Promise<ProfileChangeView> =>
+  USE_MOCKS ? mockQuery(() => toChangeView(profileChangeRequestsTable.get(id))) : live.getProfileChange(id);
 
 /** Approves or rejects a request. Approval updates the official value on the member's profile. */
 export const decideProfileChange = (user: SessionUser, id: string, approve: boolean, note: string): Promise<ProfileChangeRequest> =>
-  mockMutation(() => {
+  !USE_MOCKS
+    ? live.decideProfileChange(id, approve, note)
+    : mockMutation(() => {
     const request = profileChangeRequestsTable.update(id, {
       status: approve ? 'approved' : 'rejected',
       decisionNote: note,

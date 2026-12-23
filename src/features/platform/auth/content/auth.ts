@@ -47,6 +47,19 @@ export const AUTH_TEXT = {
     trouble: 'Having trouble accessing your account?',
     getHelp: 'Get help',
     platformLink: 'COLTEK staff? Use platform sign in',
+    /** Shown when the institution asks for an emailed code after the password. */
+    emailStep: {
+      eyebrow: 'Check your email',
+      title: 'Enter your sign-in code',
+      description: (email: string) => `We sent a 6-digit code to ${email}.`,
+      codeLabel: 'Sign-in code',
+      codeHint: 'The code expires after a few minutes.',
+      submit: 'Verify and sign in',
+      resend: 'Send a new code',
+      resendIn: (seconds: number) => `Send a new code in ${seconds}s`,
+      resent: 'If the account can receive codes, a new one is on its way.',
+      back: 'Use a different account',
+    },
   },
   forgotPassword: {
     badge: 'Reset password',
@@ -77,6 +90,16 @@ export const AUTH_TEXT = {
       'Check your spam folder. If the message still does not arrive, confirm you are using the email address your account was registered with.',
     fallbackEmail: 'your registered email address',
   },
+  /** Recovery by emailed code, used with the real backend. */
+  resetCode: {
+    description: (email: string) => `Enter the 6-digit code sent to ${email} and choose a new password.`,
+    descriptionNoEmail: 'Enter the 6-digit code from the recovery email and choose a new password.',
+    codeLabel: 'Recovery code',
+    codeHint: 'The code is valid for 20 minutes.',
+    noFlowTitle: 'Start recovery again',
+    noFlowText: 'This recovery step has expired or was opened in another tab.',
+    startAgain: 'Request a new code',
+  },
   createPassword: {
     badge: 'Create new password',
     eyebrow: 'Secure your account',
@@ -106,6 +129,11 @@ export const AUTH_TEXT = {
     scopeText: 'Activation grants only the institution membership or assignment authorized by this invitation.',
     success: 'Account activated',
     successDetail: 'Welcome to Gale.',
+    /** Used when the backend does not share invitation details before acceptance. */
+    unknown: {
+      institution: 'Your Gale invitation',
+      note: 'Your invitation link is ready. Create a password to finish.',
+    },
   },
   invitationExpired: {
     panelTitle: 'Invitation no longer active',
@@ -166,7 +194,8 @@ export const AUTH_TEXT = {
     step: 'Step 2 of 2',
     qrLabel: 'QR',
     appTitle: 'Authenticator app',
-    appSteps: ['Open your authenticator app.', 'Scan the code.', 'Enter the 6-digit code.', 'Keep your recovery codes stored offline.'],
+    appSteps: ['Open your authenticator app.', 'Add an account and enter the setup key below.', 'Enter the 6-digit code the app shows.'],
+    loadingKey: 'Preparing your setup key…',
     manualKeyLabel: 'Setup key',
     manualKey: 'GL7Q 4KLM 2XTR 9PWA',
     copyKey: 'Copy key',
@@ -218,6 +247,7 @@ export const AUTH_TEXT = {
     footnote: 'Repeated failed attempts may be rate-limited for account protection.',
     attemptsLeft: (count: number) => `${count} ${count === 1 ? 'attempt' : 'attempts'} left before a short lock.`,
     noPending: 'Your sign-in step has expired. Start again from platform sign in.',
+    lostDevice: 'Lost access to your authenticator app? Ask a Platform Admin to reset it.',
     startAgain: 'Back to platform sign in',
   },
   validation: {
@@ -246,4 +276,8 @@ export const AUTH_ERRORS: Record<AuthErrorCode, string> = {
   session_expired: 'Your sign-in step has expired. Start again.',
   code_not_sent: 'Send a code to your email first.',
   recovery_code_used: 'That recovery code has already been used.',
+  account_unavailable: 'This account cannot sign in right now. Contact your administrator.',
+  origin_not_allowed: 'Sign in is not available from this address. Contact support.',
+  no_workspace: 'Your account has no workspace you can open yet. Contact your administrator.',
+  service_unavailable: 'The service is not responding. Try again in a moment.',
 };

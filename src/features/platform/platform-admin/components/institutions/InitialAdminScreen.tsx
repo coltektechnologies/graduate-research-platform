@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Button, Card, CardHeader, ConfirmDialog, ConflictDialog, Input, PageHeader, Panel, QueryView, SkeletonDetail, StatusBadge, Textarea } from '@/shared/components/ui';
+import { Button, Card, CardHeader, ConfirmDialog, ConflictDialog, Input, PageHeader, Panel, QueryView, Select, SkeletonDetail, StatusBadge, Textarea } from '@/shared/components/ui';
 import { useConflict } from '@/shared/hooks/useConflict';
 import { useMutation } from '@/shared/hooks/useMutation';
 import { useCurrentUser } from '@/shared/hooks/useSession';
@@ -16,7 +16,10 @@ import type { InstitutionView, LinksProps, ReplaceAdminInput } from '@/features/
 import { isEmail } from '@/shared/utils/email';
 
 const TEXT = ADMIN_TEXT;
-const EMPTY: ReplaceAdminInput = { name: '', email: '', title: '', reason: '' };
+const EMPTY: ReplaceAdminInput = { name: '', email: '', title: '', reason: '', reasonCode: 'nominee_changed', approvalReference: '' };
+const REFERENCE = /^[\w./:-]+$/;
+type ReasonCode = NonNullable<ReplaceAdminInput['reasonCode']>;
+const REASON_OPTIONS = (Object.keys(TEXT.reasonCodes) as ReasonCode[]).map((value) => ({ value, label: TEXT.reasonCodes[value] }));
 const STATE_TONES = { invited: 'warning', active: 'success', expired: 'danger' } as const;
 
 export interface InitialAdminScreenProps extends LinksProps {
@@ -52,9 +55,10 @@ function AdminForm({ institution, links }: { institution: InstitutionView } & Li
           ? TEXT.errors.same
           : undefined,
       reason: values.reason.trim() ? undefined : TEXT.errors.reason,
+      approvalReference: REFERENCE.test(values.approvalReference?.trim() ?? '') ? undefined : TEXT.errors.reference,
     };
     setErrors(next);
-    if (next.name || next.email || next.reason) return;
+    if (next.name || next.email || next.reason || next.approvalReference) return;
     setConfirming(true);
   };
 
@@ -96,6 +100,18 @@ function AdminForm({ institution, links }: { institution: InstitutionView } & Li
             <Input type="email" leftIcon="mail" label={TEXT.fields.email} value={values.email} error={errors.email} onChange={(e) => setValues({ ...values, email: e.target.value })} />
             <Input label={TEXT.fields.role} value={TEXT.fields.roleValue} readOnly />
             <Input label={TEXT.fields.title} value={values.title} onChange={(e) => setValues({ ...values, title: e.target.value })} />
+            <Select
+              label={TEXT.fields.reasonCode}
+              options={REASON_OPTIONS}
+              value={values.reasonCode}
+              onChange={(e) => setValues({ ...values, reasonCode: e.target.value })}
+            />
+            <Input
+              label={TEXT.fields.approvalReference}
+              value={values.approvalReference}
+              error={errors.approvalReference}
+              onChange={(e) => setValues({ ...values, approvalReference: e.target.value })}
+            />
             <Textarea
               containerClassName="md:col-span-2"
               label={TEXT.fields.reason}

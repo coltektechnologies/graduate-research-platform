@@ -1,5 +1,4 @@
 import { Link } from 'react-router-dom';
-import { Icon } from '@/shared/components/icons';
 import { cn } from '@/shared/utils/cn';
 import type { LogoContent } from '@/features/platform/website/types';
 
@@ -11,14 +10,23 @@ export interface LogoProps {
   className?: string;
 }
 
-/** Logo image (or a placeholder until one is added) with the product name. */
+/** First letter of up to two words, e.g. "Gale" → "G". */
+const initials = (name: string) =>
+  name
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((word) => word.charAt(0).toUpperCase())
+    .join('');
+
+/** Logo image, or a monogram until one is added, followed by the product name. */
 export function Logo({ logo, to, inverse = false, className }: LogoProps) {
   return (
     <Link
       to={to}
       aria-label={`${logo.name} home`}
       className={cn(
-        'inline-flex items-center gap-2.5 rounded-xs transition-opacity hover:opacity-80',
+        'group inline-flex items-center gap-2.5 rounded-xs transition-opacity hover:opacity-90',
         inverse ? 'text-on-dark' : 'text-fg',
         className,
       )}
@@ -28,13 +36,15 @@ export function Logo({ logo, to, inverse = false, className }: LogoProps) {
       ) : (
         <span
           aria-hidden="true"
-          title="Logo placeholder"
-          className="inline-flex size-8 items-center justify-center rounded-sm border border-dashed border-current/40 opacity-70"
+          className={cn(
+            'inline-flex size-8 items-center justify-center rounded-sm type-label transition-transform duration-300 group-hover:rotate-[-6deg]',
+            inverse ? 'bg-on-dark text-brand-navy' : 'bg-brand-navy text-on-dark dark:bg-primary',
+          )}
         >
-          <Icon name="image" size="sm" />
+          {initials(logo.name)}
         </span>
       )}
-      <span className="text-section font-bold tracking-tight">{logo.name}</span>
+      <span className="type-section tracking-tight">{logo.name}</span>
     </Link>
   );
 }

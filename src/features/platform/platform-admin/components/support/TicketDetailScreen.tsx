@@ -88,6 +88,8 @@ function Assignment({ ticket }: { ticket: TicketView }) {
   const owners = listSupportOwners();
   const [owner, setOwner] = useState(ticket.assignee ?? owners[0] ?? '');
 
+  if (owners.length === 0) return null;
+
   const onAssign = async () => {
     await assign.mutate(user, ticket.id, owner);
     toast.success(TEXT.assigned(owner));

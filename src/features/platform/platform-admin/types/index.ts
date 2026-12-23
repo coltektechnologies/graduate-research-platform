@@ -1,8 +1,12 @@
-import type { BadgeTone } from '@/shared/components/ui';
-import type { Institution, PilotTiming } from '@/shared/types/platform';
+import type { BadgeTone } from "@/shared/components/ui";
+import type { Institution, PilotTiming } from "@/shared/types/platform";
 
 /** How urgently an institution needs Platform Admin attention. */
-export type AttentionLevel = 'normal' | 'review_soon' | 'decision_required' | 'suspended';
+export type AttentionLevel =
+  | "normal"
+  | "review_soon"
+  | "decision_required"
+  | "suspended";
 
 /** Institution with values derived from today's date. */
 export interface InstitutionView extends Institution {
@@ -12,6 +16,8 @@ export interface InstitutionView extends Institution {
   /** Days until an upcoming pilot starts. */
   pilotStartsIn: number | null;
   attention: AttentionLevel;
+  /** True when loaded from the backend, which does not return every field. Screens hide what is missing. */
+  partial?: boolean;
 }
 
 export interface AttentionItem {
@@ -22,12 +28,12 @@ export interface AttentionItem {
   area: string;
   /** Where "Open" goes. Built by the screen from `target`. */
   target:
-    | { kind: 'pilot'; institutionId: string }
-    | { kind: 'institution'; institutionId: string }
-    | { kind: 'suspension'; institutionId: string }
-    | { kind: 'staff'; staffId: string }
-    | { kind: 'incident'; incidentId: string }
-    | { kind: 'access' };
+    | { kind: "pilot"; institutionId: string }
+    | { kind: "institution"; institutionId: string }
+    | { kind: "suspension"; institutionId: string }
+    | { kind: "staff"; staffId: string }
+    | { kind: "incident"; incidentId: string }
+    | { kind: "access" };
 }
 
 export interface DashboardSummary {
@@ -36,7 +42,13 @@ export interface DashboardSummary {
   support: { open: number; urgent: number };
   health: { degraded: number };
   attention: AttentionItem[];
-  attentionCounts: { endingSoon: number; decisions: number; suspended: number; security: number; health: number };
+  attentionCounts: {
+    endingSoon: number;
+    decisions: number;
+    suspended: number;
+    security: number;
+    health: number;
+  };
 }
 
 export interface PilotPortfolio {
@@ -87,7 +99,7 @@ export interface CreateInstitutionInput {
   name: string;
   shortName: string;
   tenantKey: string;
-  lifecycle: 'pilot' | 'active';
+  lifecycle: "pilot" | "active";
   pilotStart: string;
   pilotEnd: string;
   adminName: string;
@@ -97,6 +109,11 @@ export interface CreateInstitutionInput {
   country: string;
   branding: string;
   baseline: string;
+  /** Approved institution domain, such as ug.edu.gh. */
+  officialDomain: string;
+  officialContactEmail: string;
+  /** Reference to the institution's written approval. */
+  approvalReference: string;
 }
 
 export interface ReplaceAdminInput {
@@ -104,6 +121,13 @@ export interface ReplaceAdminInput {
   email: string;
   title: string;
   reason: string;
+  /** Required by the backend: one of the fixed replacement reasons. */
+  reasonCode?:
+    | "nominee_changed"
+    | "nominee_declined"
+    | "incorrect_details"
+    | "nominee_unavailable";
+  approvalReference?: string;
 }
 
 export interface ClosureInput {

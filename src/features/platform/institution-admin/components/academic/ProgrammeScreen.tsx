@@ -11,6 +11,10 @@ import { ACADEMIC_TEXT, PROGRAMME_TEXT, PROGRAMMES_TEXT, REVIEW_REQUIREMENT_LABE
 import { IA_COMMON } from '@/features/platform/institution-admin/content/common';
 import { useProgramme } from '@/features/platform/institution-admin/hooks';
 import type { LinksProps } from '@/features/platform/institution-admin/types';
+import { APP_CONFIG } from '@/shared/config/app';
+
+/** Review rules and supervisor categories live in the institution configuration on the backend. */
+const MOCK_ONLY = APP_CONFIG.useMocks;
 
 const TEXT = PROGRAMME_TEXT;
 const CATEGORIES = Object.keys(SUPERVISOR_CATEGORY_LABELS) as Programme['supervisorCategories'];
@@ -80,9 +84,10 @@ function ConfigForm({ programme }: { programme: ProgrammeView }) {
         />
       </Card>
       <div className="stagger grid grid-cols-1 gap-4 lg:grid-cols-2">
-        <Card className="flex flex-col gap-4">
+        <Card className={cn('flex flex-col gap-4', !MOCK_ONLY && 'lg:col-span-2')}>
           <CardHeader className="mb-0" title={TEXT.supervisionTitle} />
           <Input label={TEXT.minimum} inputMode="numeric" size="md" value={minimum} error={errors.minimum} onChange={(e) => setMinimum(e.target.value.replace(/\D/g, ''))} containerClassName="max-w-48" />
+          {MOCK_ONLY && (
           <fieldset className="flex flex-col gap-2">
             <legend className="mb-2 type-label text-fg">{TEXT.categories}</legend>
             <div className="flex flex-wrap gap-2">
@@ -106,8 +111,10 @@ function ConfigForm({ programme }: { programme: ProgrammeView }) {
             </div>
             <p className={cn('type-caption', errors.categories ? 'text-danger' : 'text-fg-muted')}>{errors.categories ?? TEXT.categoriesHint}</p>
           </fieldset>
+          )}
           <p className="type-caption text-fg-muted">{TEXT.supervisionNote}</p>
         </Card>
+        {MOCK_ONLY && (
         <Card className="flex flex-col gap-4 border-info/20 bg-info-soft">
           <CardHeader className="mb-0" title={<span className="text-info">{TEXT.policyTitle}</span>} />
           <Select
@@ -120,6 +127,7 @@ function ConfigForm({ programme }: { programme: ProgrammeView }) {
           <Input label={TEXT.correctionDays} inputMode="numeric" size="md" value={days} error={errors.days} onChange={(e) => setDays(e.target.value.replace(/\D/g, ''))} containerClassName="max-w-48" />
           <p className="type-caption text-fg-muted">{TEXT.policyNote}</p>
         </Card>
+        )}
       </div>
       <div className="flex justify-end">
         <Button loading={save.pending} onClick={() => void submit(programme.version)}>

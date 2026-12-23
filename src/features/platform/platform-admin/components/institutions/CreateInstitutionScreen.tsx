@@ -11,11 +11,19 @@ import { COMMON_TEXT } from '@/features/platform/platform-admin/content/common';
 import { CREATE_TEXT } from '@/features/platform/platform-admin/content/institutions';
 import type { CreateInstitutionInput, LinksProps } from '@/features/platform/platform-admin/types';
 import { isEmail } from '@/shared/utils/email';
+import { APP_CONFIG } from '@/shared/config/app';
 
 const TEXT = CREATE_TEXT;
 const DAY_MS = 86_400_000;
 const TENANT_KEY = /^[a-z0-9]{2,12}$/;
 const DEFAULT_PILOT_DAYS = 30;
+const DOMAIN = /^(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z](?:[a-z0-9-]{0,61}[a-z0-9])$/;
+const REFERENCE = /^[\w./:-]+$/;
+
+/** Timezone, country and setup defaults are not stored by the backend yet. */
+const MOCK_ONLY = APP_CONFIG.useMocks;
+
+const onDomain = (email: string, domain: string) => email.trim().toLowerCase().endsWith(`@${domain.trim().toLowerCase()}`);
 
 const initialValues = (): CreateInstitutionInput => {
   const start = new Date(platformNow().getTime() + 5 * DAY_MS);
@@ -33,6 +41,9 @@ const initialValues = (): CreateInstitutionInput => {
     country: TEXT.countryOptions[0],
     branding: TEXT.brandingOptions[0],
     baseline: TEXT.baselineOptions[0],
+    officialDomain: '',
+    officialContactEmail: '',
+    approvalReference: '',
   };
 };
 
@@ -46,6 +57,11 @@ const validate = (values: CreateInstitutionInput): Errors => {
   else if (isTenantKeyTaken(values.tenantKey)) errors.tenantKey = TEXT.errors.tenantKeyTaken;
   if (!values.adminName.trim()) errors.adminName = TEXT.errors.required;
   if (!isEmail(values.adminEmail.trim())) errors.adminEmail = TEXT.errors.email;
+  if (!DOMAIN.test(values.officialDomain.trim().toLowerCase())) errors.officialDomain = TEXT.errors.domain;
+  if (!isEmail(values.officialContactEmail.trim())) errors.officialContactEmail = TEXT.errors.email;
+  else if (!errors.officialDomain && !onDomain(values.officialContactEmail, values.officialDomain)) errors.officialContactEmail = TEXT.errors.onDomain(values.officialDomain.trim());
+  if (!errors.adminEmail && !errors.officialDomain && !onDomain(values.adminEmail, values.officialDomain)) errors.adminEmail = TEXT.errors.onDomain(values.officialDomain.trim());
+  if (!REFERENCE.test(values.approvalReference.trim())) errors.approvalReference = TEXT.errors.reference;
   if (values.lifecycle === 'pilot' && values.pilotEnd <= values.pilotStart) errors.pilotEnd = TEXT.errors.dates;
   return errors;
 };
@@ -118,6 +134,23 @@ export function CreateInstitutionScreen({ links }: LinksProps) {
               <Input type="date" label={TEXT.fields.pilotEnd} value={values.pilotEnd} error={errors.pilotEnd} onChange={(e) => set('pilotEnd', e.target.value)} containerClassName="animate-rise" />
             </>
           )}
+          <Input
+            label={TEXT.fields.officialDomain}
+            hint={TEXT.fields.officialDomainHint}
+            value={values.officialDomain}
+            error={errors.officialDomain}
+            onChange={(e) => set('officialDomain', e.target.value)}
+            required
+          />
+          <Input
+            type="email"
+            label={TEXT.fields.officialContactEmail}
+            leftIcon="mail"
+            value={values.officialContactEmail}
+            error={errors.officialContactEmail}
+            onChange={(e) => set('officialContactEmail', e.target.value)}
+            required
+          />
           <Input label={TEXT.fields.adminName} value={values.adminName} error={errors.adminName} onChange={(e) => set('adminName', e.target.value)} required />
           <Input
             type="email"
@@ -129,10 +162,22 @@ export function CreateInstitutionScreen({ links }: LinksProps) {
             required
           />
           <Input label={TEXT.fields.adminTitle} value={values.adminTitle} onChange={(e) => set('adminTitle', e.target.value)} />
-          <Select label={TEXT.fields.timezone} options={toOptions(TEXT.timezoneOptions)} value={values.timezone} onChange={(e) => set('timezone', e.target.value)} />
-          <Select label={TEXT.fields.country} options={toOptions(TEXT.countryOptions)} value={values.country} onChange={(e) => set('country', e.target.value)} />
-          <Select label={TEXT.fields.branding} options={toOptions(TEXT.brandingOptions)} value={values.branding} onChange={(e) => set('branding', e.target.value)} />
-          <Select label={TEXT.fields.baseline} options={toOptions(TEXT.baselineOptions)} value={values.baseline} onChange={(e) => set('baseline', e.target.value)} />
+          <Input
+            label={TEXT.fields.approvalReference}
+            hint={TEXT.fields.approvalReferenceHint}
+            value={values.approvalReference}
+            error={errors.approvalReference}
+            onChange={(e) => set('approvalReference', e.target.value)}
+            required
+          />
+          {MOCK_ONLY && (
+            <>
+              <Select label={TEXT.fields.timezone} options={toOptions(TEXT.timezoneOptions)} value={values.timezone} onChange={(e) => set('timezone', e.target.value)} />
+              <Select label={TEXT.fields.country} options={toOptions(TEXT.countryOptions)} value={values.country} onChange={(e) => set('country', e.target.value)} />
+              <Select label={TEXT.fields.branding} options={toOptions(TEXT.brandingOptions)} value={values.branding} onChange={(e) => set('branding', e.target.value)} />
+              <Select label={TEXT.fields.baseline} options={toOptions(TEXT.baselineOptions)} value={values.baseline} onChange={(e) => set('baseline', e.target.value)} />
+            </>
+          )}
         </Card>
 
         <div className="flex flex-col gap-4 md:flex-row md:items-center">
