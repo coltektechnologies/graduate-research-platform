@@ -1,6 +1,6 @@
 export { apiClient, createApiClient, type ApiClient, type ApiClientOptions } from './client';
 export { ENDPOINTS } from './endpoints';
-export { gale, galeRequest, setAuthExpiredHandler, type GaleMeta, type GaleRequestOptions } from './gale';
+export { gale, galeAll, galeRequest, setAuthExpiredHandler, type GaleMeta, type GalePage, type GaleRequestOptions } from './gale';
 export { clearInstitutionId, getInstitutionId, resolveInstitutionId, setInstitutionId } from './institutionContext';
 export { authMiddleware, DEFAULT_MIDDLEWARE, jsonMiddleware, loggerMiddleware } from './middleware';
 export {

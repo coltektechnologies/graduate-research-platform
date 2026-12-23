@@ -99,6 +99,12 @@ export const ENDPOINTS = {
     },
   },
   lifecycle: {
+    academics: {
+      list: '/academics',
+      detail: (id: string) => `/academics/${encodeURIComponent(id)}`,
+      assignments: (id: string) => `/academics/${encodeURIComponent(id)}/assignments`,
+      externalAssignments: (identityId: string) => `/academics/external-examiners/${encodeURIComponent(identityId)}/assignments`,
+    },
     students: {
       list: '/students',
       detail: (id: string) => `/students/${encodeURIComponent(id)}`,

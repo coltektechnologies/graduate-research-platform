@@ -27,3 +27,16 @@ export {
 } from './content';
 export { downloadStoredFile, MAX_FILE_BYTES, validateThesisFile } from './filePicker';
 export { ThesisFilePicker, type ThesisFilePickerProps } from './ThesisFilePicker';
+export {
+  actionOwnerLabel,
+  attentionLabel,
+  attentionTone,
+  CASE_STAGES,
+  enrolmentStatusLabel,
+  humanise,
+  nextActionLabel,
+  stageLabel,
+  stageTone,
+  titleStateLabel,
+  type BackendCaseStage,
+} from './caseLabels';

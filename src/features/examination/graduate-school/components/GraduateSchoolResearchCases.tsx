@@ -1,36 +1,62 @@
-import { useRef, useState, type FormEvent } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { PATHS, buildPath } from '@/app/router/paths';
+import {
+  actionOwnerLabel,
+  attentionLabel,
+  attentionTone,
+  CASE_STAGES,
+  nextActionLabel,
+  stageLabel,
+  stageTone,
+  titleStateLabel,
+} from '@/shared/components/lifecycle';
+import { Button, Card, EmptyState, Input, PageHeader, QueryView, Select, StatusBadge, Textarea, buttonClasses, type BadgeTone } from '@/shared/components/ui';
+import { useAccess } from '@/shared/hooks/useAccess';
+import { useToast } from '@/shared/hooks/useToast';
+import { cn } from '@/shared/utils/cn';
+import type { CaseListItem } from '../api/casesApi';
 import {
   approveResearchTitleProposal,
   createResearchCase,
   requestResearchTitleChanges,
 } from '../api/researchCasesApi';
-import { Button, Card, Input, PageHeader, Select, StatusBadge, Textarea, buttonClasses, type BadgeTone } from '@/shared/components/ui';
-import { useToast } from '@/shared/hooks/useToast';
-import { useGraduateSchoolStudents } from '../hooks/useGraduateSchoolStudents';
-import { useGraduateSchoolWorkflow } from '../hooks/useGraduateSchoolWorkflow';
+import { CASES_TEXT } from '../content/cases';
 import { WORKFLOW_TEXT as TEXT } from '../content/workflows';
-import type { GraduateSchoolCase, WorkflowAttention } from '../types/workflows';
+import { useCaseSummary, useResearchCases } from '../hooks/useCases';
 import { useResearchCase } from '../hooks/useResearchCase';
 import { useResearchCaseTimeline } from '../hooks/useResearchCaseTimeline';
 import { useResearchCaseTitle } from '../hooks/useResearchCaseTitle';
 import { useResearchTitleHistory } from '../hooks/useResearchTitleHistory';
+import { useEnrolmentsWithoutCase } from '../hooks/useStudents';
+import { CaseSupervisorsPanel } from './CaseSupervisorsPanel';
 
-const attentionTone: Record<WorkflowAttention, BadgeTone> = {
-  Normal: 'neutral',
-  'Due soon': 'warning',
-  Overdue: 'danger',
-  'Manual attention': 'warning',
-  'Action required': 'info',
+const ACTION_OWNERS = [
+  'graduate_school',
+  'student',
+  'primary_supervisor',
+  'internal_supervisors',
+  'academic_final_approver',
+  'repository_officer',
+] as const;
+
+const DOT: Record<BadgeTone, string> = {
+  neutral: 'bg-neutral',
+  info: 'bg-info',
+  success: 'bg-success',
+  warning: 'bg-warning',
+  danger: 'bg-danger',
 };
 
-const apiAttentionTone: Record<string, BadgeTone> = {
-  normal: 'neutral',
-  due_soon: 'warning',
-  overdue: 'danger',
-  action_required: 'info',
-};
+/** Waits until typing pauses before searching. */
+function useDebounced(value: string, delay = 300): string {
+  const [debounced, setDebounced] = useState(value);
+  useEffect(() => {
+    const timer = window.setTimeout(() => setDebounced(value), delay);
+    return () => window.clearTimeout(timer);
+  }, [value, delay]);
+  return debounced;
+}
 
 const notFound = (message: string) => (
   <Card padding="lg" className="flex flex-col items-start gap-4">
@@ -42,66 +68,115 @@ const notFound = (message: string) => (
 );
 
 export function GraduateSchoolResearchCases() {
-  const { cases } = useGraduateSchoolWorkflow();
   const [query, setQuery] = useState('');
-  const filtered = cases.filter((item) =>
-    `${item.id} ${item.student} ${item.title}`.toLowerCase().includes(query.trim().toLowerCase()),
-  );
+  const [stage, setStage] = useState('');
+  const [attention, setAttention] = useState('');
+  const [owner, setOwner] = useState('');
+  const search = useDebounced(query);
+  const access = useAccess();
+  const canOpen = access.hasRole('graduate_school_admin', 'graduate_school_staff');
+  const cases = useResearchCases({ q: search, stage, attention, actionOwner: owner });
+  const filtered = Boolean(search || stage || attention || owner);
+
+  const clear = () => {
+    setQuery('');
+    setStage('');
+    setAttention('');
+    setOwner('');
+  };
 
   return (
     <div className="flex animate-rise flex-col gap-6">
-      <PageHeader title={TEXT.cases.title} description={TEXT.cases.description} />
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+      <PageHeader
+        title={CASES_TEXT.title}
+        description={CASES_TEXT.description}
+        actions={
+          canOpen ? (
+            <Link to={PATHS.graduateSchool.activateResearchCase} className={buttonClasses({ variant: 'primary', size: 'sm' })}>
+              {CASES_TEXT.activate}
+            </Link>
+          ) : undefined
+        }
+      />
+      <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-[minmax(16rem,1fr)_repeat(3,minmax(10rem,auto))]">
         <Input
-          aria-label={TEXT.cases.search}
-          placeholder={TEXT.cases.search}
+          aria-label={CASES_TEXT.search}
+          placeholder={CASES_TEXT.search}
           leftIcon="search"
           value={query}
           onChange={(event) => setQuery(event.target.value)}
-          containerClassName="flex-1"
         />
-        <Link
-          to={PATHS.graduateSchool.activateResearchCase}
-          className={buttonClasses({ variant: 'primary', size: 'sm' })}
-        >
-          {TEXT.cases.activate}
-        </Link>
+        <Select
+          aria-label={CASES_TEXT.stage}
+          options={[{ value: '', label: `${CASES_TEXT.stage} · ${CASES_TEXT.all}` }, ...CASE_STAGES.map((value) => ({ value, label: stageLabel(value) }))]}
+          value={stage}
+          onChange={(event) => setStage(event.target.value)}
+        />
+        <Select
+          aria-label={CASES_TEXT.attention}
+          options={[
+            { value: '', label: `${CASES_TEXT.attention} · ${CASES_TEXT.all}` },
+            { value: 'normal', label: attentionLabel('normal') },
+            { value: 'needs_attention', label: attentionLabel('needs_attention') },
+          ]}
+          value={attention}
+          onChange={(event) => setAttention(event.target.value)}
+        />
+        <Select
+          aria-label={CASES_TEXT.owner}
+          options={[
+            { value: '', label: `${CASES_TEXT.owner} · ${CASES_TEXT.all}` },
+            ...ACTION_OWNERS.map((value) => ({ value, label: actionOwnerLabel(value) })),
+          ]}
+          value={owner}
+          onChange={(event) => setOwner(event.target.value)}
+        />
       </div>
-      {filtered.length ? (
-        <ul className="flex flex-col gap-4">
-          {filtered.map((item) => (
-            <li key={item.id}>
-              <ResearchCaseRow item={item} />
-            </li>
-          ))}
-        </ul>
-      ) : (
-        <Card padding="lg">
-          <p className="text-body text-fg-muted">{TEXT.cases.empty}</p>
-        </Card>
-      )}
+      <QueryView
+        query={cases}
+        error={{ title: CASES_TEXT.errorTitle }}
+        isEmpty={(list) => list.length === 0}
+        empty={
+          filtered ? (
+            <EmptyState filtered title={CASES_TEXT.emptyTitle} description={CASES_TEXT.emptyText} onClearFilters={clear} />
+          ) : (
+            <EmptyState icon="researchCases" title={CASES_TEXT.noneTitle} description={CASES_TEXT.noneText} />
+          )
+        }
+      >
+        {(list) => (
+          <ul className="flex flex-col gap-4">
+            {list.map((item) => (
+              <li key={item.id}>
+                <ResearchCaseRow item={item} />
+              </li>
+            ))}
+          </ul>
+        )}
+      </QueryView>
     </div>
   );
 }
 
-function ResearchCaseRow({ item }: { item: GraduateSchoolCase }) {
+function ResearchCaseRow({ item }: { item: CaseListItem }) {
   return (
-    <Card padding="md" className="grid gap-3 md:grid-cols-[minmax(10rem,1fr)_minmax(10rem,1.15fr)_minmax(8rem,1fr)_minmax(8rem,auto)_7.5rem] md:items-center">
+    <Card padding="md" className="grid gap-3 md:grid-cols-[minmax(10rem,1fr)_minmax(10rem,1.15fr)_minmax(8rem,auto)_minmax(8rem,1fr)_7.5rem] md:items-center">
       <div className="min-w-0">
-        <p className="text-micro text-fg-muted">{item.id}</p>
-        <h2 className="mt-2 truncate text-body font-semibold text-fg">{item.student}</h2>
+        <p className="text-micro text-fg-muted">{CASES_TEXT.caseLabel(item.id)}</p>
+        <h2 className="mt-1 truncate text-body font-semibold text-fg">{item.studentName}</h2>
+        {item.currentApprovedTitle && <p className="mt-1 truncate text-caption text-fg-muted">{item.currentApprovedTitle}</p>}
       </div>
       <div className="min-w-0">
-        <p className="text-body text-fg">{item.stage}</p>
-        <p className="mt-1 text-caption text-fg-muted">Owner: {item.owner}</p>
+        <p className="text-body text-fg">{stageLabel(item.currentStage)}</p>
+        <p className="mt-1 text-caption text-fg-muted">{CASES_TEXT.ownerLine(actionOwnerLabel(item.actionOwner))}</p>
       </div>
-      <StatusBadge tone={attentionTone[item.attention]}>{item.attention}</StatusBadge>
+      <StatusBadge tone={attentionTone(item.attention)}>{attentionLabel(item.attention)}</StatusBadge>
       <p className="text-caption text-fg-muted">{item.programme}</p>
       <Link
         to={buildPath(PATHS.graduateSchool.researchCase, { caseId: item.id })}
         className={buttonClasses({ variant: 'secondary', size: 'sm', className: 'w-full' })}
       >
-        {TEXT.cases.open}
+        {CASES_TEXT.open}
       </Link>
     </Card>
   );
@@ -129,8 +204,8 @@ export function GraduateSchoolResearchCaseDetail({ caseId }: { caseId: string })
     : { caseId, cursors: [undefined], index: 0 };
   const historyCursor = activeHistoryPagination.cursors[activeHistoryPagination.index];
   const titleHistory = useResearchTitleHistory(caseId, historyCursor);
-  const { cases } = useGraduateSchoolWorkflow();
-  const item = cases.find((researchCase) => researchCase.id === caseId);
+  const summary = useCaseSummary(caseId);
+  const item = summary.data;
   const runTitleWrite = async (proposalId: string, comment?: string) => {
     if (!title.data || titleWritePending) return;
     const command = comment === undefined
@@ -188,10 +263,17 @@ export function GraduateSchoolResearchCaseDetail({ caseId }: { caseId: string })
   return (
     <div className="flex animate-rise flex-col gap-6">
       <PageHeader
-        title={item?.student ?? `Research case ${researchCase.id.slice(0, 8)}`}
-        description={item ? `${item.programme} · ${researchCase.id}` : `Enrolment ${researchCase.enrolmentId}`}
-        breadcrumbs={[{ label: TEXT.cases.title, to: PATHS.graduateSchool.researchCases }, { label: researchCase.id }]}
-        actions={<StatusBadge tone={apiAttentionTone[researchCase.attention] ?? 'neutral'}>{researchCase.currentStage}</StatusBadge>}
+        title={item?.studentName ?? CASES_TEXT.caseLabel(researchCase.id)}
+        description={item ? `${item.programme} · ${CASES_TEXT.caseLabel(researchCase.id)}` : CASES_TEXT.caseLabel(researchCase.id)}
+        breadcrumbs={[{ label: CASES_TEXT.title, to: PATHS.graduateSchool.researchCases }, { label: item?.studentName ?? CASES_TEXT.caseLabel(researchCase.id) }]}
+        actions={
+          <div className="flex flex-wrap gap-2">
+            <StatusBadge tone={stageTone(researchCase.currentStage)}>{stageLabel(researchCase.currentStage)}</StatusBadge>
+            {researchCase.attention !== 'normal' && (
+              <StatusBadge tone={attentionTone(researchCase.attention)}>{attentionLabel(researchCase.attention)}</StatusBadge>
+            )}
+          </div>
+        }
       />
       <Card padding="lg">
         <p className="text-micro font-medium text-fg-muted uppercase">Research title</p>
@@ -320,8 +402,6 @@ export function GraduateSchoolResearchCaseDetail({ caseId }: { caseId: string })
         ) : (
           <p className="mt-2 text-body text-fg-muted">No title information available.</p>
         )}
-        <p className="mt-4 text-body font-medium text-fg">Current action owner: {researchCase.actionOwner}</p>
-        <p className="mt-2 text-caption text-primary">Next action: {researchCase.nextAction}</p>
         <div className="mt-4 flex flex-wrap gap-2">
           <Link to={validationPath} className={buttonClasses({ variant: 'secondary', size: 'sm' })}>
             {TEXT.validation.title}
@@ -338,10 +418,11 @@ export function GraduateSchoolResearchCaseDetail({ caseId }: { caseId: string })
         </div>
       </Card>
       <div className="grid gap-4 md:grid-cols-3">
-        <StageCard label="Submission" value="Examination Copy v1" detail="Validated · dispatched 22 Oct" tone="success" />
-        <StageCard label="External review" value="Report received" detail="Submitted 6 Nov 2026" tone="success" />
-        <StageCard label="Corrections" value="Not started" detail="Route not yet selected" tone="warning" />
+        <StageCard label={CASES_TEXT.stageCard} value={stageLabel(researchCase.currentStage)} detail={CASES_TEXT.updated(new Date(researchCase.updatedAt).toLocaleDateString())} tone={stageTone(researchCase.currentStage)} />
+        <StageCard label={CASES_TEXT.ownerCard} value={actionOwnerLabel(researchCase.actionOwner)} detail={titleStateLabel(researchCase.titleState)} tone="info" />
+        <StageCard label={CASES_TEXT.nextCard} value={nextActionLabel(researchCase.nextAction)} detail={attentionLabel(researchCase.attention)} tone={attentionTone(researchCase.attention)} />
       </div>
+      <CaseSupervisorsPanel caseId={caseId} />
       <div className="grid gap-4 lg:grid-cols-[minmax(0,1.7fr)_minmax(16rem,0.9fr)]">
         <Card padding="lg">
           <h2 className="mb-5 text-body font-semibold text-fg">{TEXT.cases.overview}</h2>
@@ -395,7 +476,7 @@ function StageCard({ label, value, detail, tone }: { label: string; value: strin
     <Card padding="md" className="flex flex-col gap-3">
       <div className="flex items-center justify-between gap-2">
         <p className="text-caption text-fg-muted">{label}</p>
-        <StatusBadge tone={tone}>{tone === 'success' ? 'Complete' : 'Pending'}</StatusBadge>
+        <span aria-hidden="true" className={cn('size-2 rounded-full', DOT[tone])} />
       </div>
       <h2 className="text-body font-semibold text-fg">{value}</h2>
       <p className="text-caption text-fg-muted">{detail}</p>
@@ -404,49 +485,29 @@ function StageCard({ label, value, detail, tone }: { label: string; value: strin
 }
 
 export function GraduateSchoolActivateResearchCase() {
-  const students = useGraduateSchoolStudents();
-  const workflow = useGraduateSchoolWorkflow();
+  const enrolments = useEnrolmentsWithoutCase();
   const navigate = useNavigate();
   const toast = useToast();
-  const eligibleEnrolments = students.flatMap((student) =>
-    student.enrolments
-      .filter((enrolment) => enrolment.status === 'Active')
-      .map((enrolment) => ({
-        value: `${student.id}:${enrolment.id}`,
-        label: `${student.name} · ${student.studentIdentifier} · ${enrolment.programme}`,
-        student,
-        enrolment,
-      })),
-  );
-  const [selectedValue, setSelectedValue] = useState('');
-  const selected = eligibleEnrolments.find((item) => item.value === selectedValue);
-  const [startDate, setStartDate] = useState('2026-11-09');
-  const [academicYear, setAcademicYear] = useState('2026/2027');
-  const [stage, setStage] = useState('Research case active');
-  const [owner, setOwner] = useState('Student + internal supervisors');
-  const [note, setNote] = useState('');
+  const [params] = useSearchParams();
+  const [selectedId, setSelectedId] = useState(params.get('enrolmentId') ?? '');
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [retry, setRetry] = useState<{ enrolmentId: string; idempotencyKey: string } | null>(null);
+  const retry = useRef<{ enrolmentId: string; key: string } | null>(null);
+  const selected = enrolments.data?.find((item) => item.enrolmentId === selectedId);
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (!selected || isSubmitting) return;
-
-    const enrolmentId = selected.enrolment.id;
-    const idempotencyKey = retry?.enrolmentId === enrolmentId ? retry.idempotencyKey : crypto.randomUUID();
-    setRetry({ enrolmentId, idempotencyKey });
+    if (retry.current?.enrolmentId !== selected.enrolmentId) {
+      retry.current = { enrolmentId: selected.enrolmentId, key: crypto.randomUUID() };
+    }
     setIsSubmitting(true);
-
     try {
-      const result = await createResearchCase({ enrolmentId }, idempotencyKey);
-      setRetry(null);
-      toast.success(TEXT.activate.success, `${selected.student.name} · ${result.id}`);
+      const result = await createResearchCase({ enrolmentId: selected.enrolmentId }, retry.current.key);
+      retry.current = null;
+      toast.success(CASES_TEXT.activated, selected.studentName);
       void navigate(buildPath(PATHS.graduateSchool.researchCase, { caseId: result.id }));
     } catch (error) {
-      toast.error(
-        'Could not open research case',
-        error instanceof Error ? error.message : 'Please try again.',
-      );
+      toast.error(CASES_TEXT.activateFailed, error instanceof Error ? error.message : undefined);
     } finally {
       setIsSubmitting(false);
     }
@@ -454,68 +515,52 @@ export function GraduateSchoolActivateResearchCase() {
 
   return (
     <div className="flex animate-rise flex-col gap-6">
-      <PageHeader title={TEXT.activate.title} description={TEXT.activate.description} />
-      <Card padding="lg" className="border-info/20 bg-info-soft">
-        {selected ? (
-          <>
-            <h2 className="text-body font-semibold text-info">
-              {selected.enrolment.programme} · {academicYear}
-            </h2>
-            <p className="mt-2 text-body text-fg">
-              {selected.student.name} · {selected.enrolment.indexNumber} · enrolment active
-            </p>
-          </>
-        ) : (
-          <p className="text-body text-info">{TEXT.activate.context}</p>
-        )}
-      </Card>
-      <form onSubmit={handleSubmit} className="flex flex-col gap-6">
-        <Card padding="lg">
-          <div className="grid gap-5 sm:grid-cols-2">
-            <Select
-              label={TEXT.activate.enrolment}
-              options={[
-                { value: '', label: TEXT.activate.student },
-                ...eligibleEnrolments.map(({ value, label }) => ({ value, label })),
-              ]}
-              value={selectedValue}
-              onChange={(event) => setSelectedValue(event.target.value)}
-              required
+      <PageHeader
+        title={CASES_TEXT.activateTitle}
+        description={CASES_TEXT.activateDescription}
+        breadcrumbs={[{ label: CASES_TEXT.title, to: PATHS.graduateSchool.researchCases }, { label: CASES_TEXT.activateTitle }]}
+      />
+      <QueryView query={enrolments}>
+        {(list) =>
+          list.length === 0 ? (
+            <EmptyState
+              icon="researchCases"
+              title={CASES_TEXT.noEligible}
+              action={
+                <Link to={PATHS.graduateSchool.intake} className={buttonClasses({ variant: 'primary', size: 'sm' })}>
+                  {CASES_TEXT.addEnrolment}
+                </Link>
+              }
             />
-            <Input label={TEXT.activate.startDate} type="date" value={startDate} onChange={(event) => setStartDate(event.target.value)} required />
-            <Input label={TEXT.activate.academicYear} value={academicYear} onChange={(event) => setAcademicYear(event.target.value)} required />
-            <Select
-              label={TEXT.activate.stage}
-              options={[
-                { value: 'Research case active', label: 'Research case active' },
-                { value: 'Research title', label: 'Research title' },
-              ]}
-              value={stage}
-              onChange={(event) => setStage(event.target.value)}
-              required
-            />
-            <Select
-              label={TEXT.activate.owner}
-              options={[
-                { value: 'Student + internal supervisors', label: 'Student + internal supervisors' },
-                { value: 'Graduate School', label: 'Graduate School' },
-              ]}
-              value={owner}
-              onChange={(event) => setOwner(event.target.value)}
-              required
-            />
-            <Input label={TEXT.activate.note} placeholder="Optional operational note" value={note} onChange={(event) => setNote(event.target.value)} />
-          </div>
-        </Card>
-        <div className="flex flex-wrap justify-end gap-3">
-          <Link to={PATHS.graduateSchool.researchCases} className={buttonClasses({ variant: 'secondary' })}>
-            {TEXT.activate.cancel}
-          </Link>
-          <Button type="submit" disabled={!selected || !workflow.cases || isSubmitting}>
-            {TEXT.activate.activate}
-          </Button>
-        </div>
-      </form>
+          ) : (
+            <form onSubmit={(event) => void handleSubmit(event)} className="flex flex-col gap-6">
+              <Card padding="lg" className="flex flex-col gap-4">
+                <Select
+                  label={CASES_TEXT.enrolment}
+                  placeholder={CASES_TEXT.enrolmentPlaceholder}
+                  options={list.map((item) => ({
+                    value: item.enrolmentId,
+                    label: CASES_TEXT.selectedContext(item.studentName, item.programme, item.cohortYear),
+                  }))}
+                  value={selectedId}
+                  onChange={(event) => setSelectedId(event.target.value)}
+                  searchable
+                  required
+                />
+                <p className="text-caption text-fg-muted">{CASES_TEXT.activateHint}</p>
+              </Card>
+              <div className="flex flex-wrap justify-end gap-3">
+                <Link to={PATHS.graduateSchool.researchCases} className={buttonClasses({ variant: 'secondary' })}>
+                  {CASES_TEXT.cancel}
+                </Link>
+                <Button type="submit" disabled={!selected} loading={isSubmitting}>
+                  {CASES_TEXT.activateButton}
+                </Button>
+              </div>
+            </form>
+          )
+        }
+      </QueryView>
     </div>
   );
 }

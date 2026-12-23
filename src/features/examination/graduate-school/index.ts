@@ -6,6 +6,7 @@ export {
   GraduateSchoolPostDefenseCorrectionClearance,
 } from './components/GraduateSchoolCorrections';
 export { GraduateSchoolDashboard } from './components/GraduateSchoolDashboard';
+export { GraduateSchoolDefensesQueue } from './components/GraduateSchoolDefensesQueue';
 export {
   GraduateSchoolExternalDispatch,
   GraduateSchoolExternalDispatchDetail,
@@ -34,10 +35,4 @@ export {
   GraduateSchoolExternalInvitationRecovery,
   GraduateSchoolExternalInvitations,
 } from './components/GraduateSchoolExternalExaminer';
-export type {
-  EnrolmentStatus,
-  GraduateSchoolStudent,
-  NewStudentEnrolment,
-  StudentAttention,
-  StudentEnrolment,
-} from './types/students';
+export type { StudentListItem, StudentProfileView } from './api/studentsApi';
