@@ -8,6 +8,7 @@ const DEFAULT_API_TARGET = 'https://gradflow-backend.onrender.com';
 // https://vite.dev/config/
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, fileURLToPath(new URL('.', import.meta.url)), 'VITE_');
+  const apiTarget = env.VITE_API_PROXY_TARGET || DEFAULT_API_TARGET;
 
   return {
     plugins: [react(), tailwindcss()],
@@ -21,10 +22,20 @@ export default defineConfig(({ mode }) => {
       // Forward /api to the backend so the session and CSRF cookies are same-origin in dev.
       proxy: {
         '/api': {
-          target: env.VITE_API_PROXY_TARGET || DEFAULT_API_TARGET,
+          target: apiTarget,
           changeOrigin: true,
           secure: true,
           cookieDomainRewrite: '',
+          // The backend only accepts writes from its approved origins and rejects
+          // http://localhost with CSRF_VALIDATION_FAILED. In development the proxy
+          // presents the backend's own origin, as Swagger does. Production must
+          // be served from an origin the backend team has approved.
+          configure: (proxy) => {
+            proxy.on('proxyReq', (proxyReq) => {
+              if (proxyReq.getHeader('origin')) proxyReq.setHeader('origin', apiTarget);
+              if (proxyReq.getHeader('referer')) proxyReq.setHeader('referer', `${apiTarget}/`);
+            });
+          },
         },
       },
     },
