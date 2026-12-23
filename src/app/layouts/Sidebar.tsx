@@ -6,7 +6,7 @@ import { ROLE_CONFIG } from "@/shared/config/roles";
 import { useSession } from "@/shared/hooks/useSession";
 import { cn } from "@/shared/utils/cn";
 import { SHELL_TEXT } from "./content";
-import { sectionsForRole, type NavItem, type NavSection } from "./navigation";
+import { sectionsForUser, type NavItem, type NavSection } from "./navigation";
 import { WorkspaceMark } from "./WorkspaceMark";
 
 const TEXT = SHELL_TEXT.sidebar;
@@ -40,7 +40,7 @@ export function Sidebar({
   if (!user) return null;
 
   const role = ROLE_CONFIG[user.role];
-  const navSections = sections ?? sectionsForRole(user.role);
+  const navSections = sections ?? sectionsForUser(user);
 
   return (
     <aside

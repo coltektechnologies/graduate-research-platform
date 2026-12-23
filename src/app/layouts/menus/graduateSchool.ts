@@ -6,6 +6,7 @@ import {
   type NavCatalogue,
   type NavSection,
 } from "./core";
+import { GS_ACCESS } from "./access";
 
 /**
  * Graduate School menu.
@@ -22,6 +23,7 @@ const ITEMS = {
     description: "Examination pipeline at a glance.",
   },
   students: {
+    access: GS_ACCESS.students,
     icon: "students",
     title: "Students",
     to: PATHS.graduateSchool.students,
@@ -30,6 +32,7 @@ const ITEMS = {
     description: "Graduate students across the institution.",
   },
   researchCases: {
+    access: GS_ACCESS.researchCases,
     icon: "researchCases",
     title: "Research cases",
     to: PATHS.graduateSchool.researchCases,
@@ -38,6 +41,7 @@ const ITEMS = {
     description: "Every active research case and its stage.",
   },
   supervisors: {
+    access: GS_ACCESS.supervisors,
     icon: "supervisors",
     title: "Supervisors",
     to: PATHS.graduateSchool.supervisors,
@@ -45,6 +49,7 @@ const ITEMS = {
     description: "Supervisory teams and workload.",
   },
   defenses: {
+    access: GS_ACCESS.defenses,
     icon: "defenses",
     title: "Defenses",
     to: PATHS.graduateSchool.defenses,
@@ -52,6 +57,7 @@ const ITEMS = {
     description: "Scheduled viva voce sessions and outcomes.",
   },
   repository: {
+    access: GS_ACCESS.repository,
     icon: "repository",
     title: "Repository",
     to: PATHS.graduateSchool.repository,
@@ -59,6 +65,7 @@ const ITEMS = {
     description: "Final deposits and case closure.",
   },
   administration: {
+    access: GS_ACCESS.administration,
     icon: "administration",
     title: "Administration",
     to: PATHS.graduateSchool.administration,

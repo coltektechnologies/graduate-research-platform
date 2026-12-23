@@ -14,6 +14,11 @@ export interface NavItem extends Required<Pick<RouteMeta, "title" | "domain">> {
   end?: boolean;
   /** Other paths that also mark this item as active. */
   alsoActiveOn?: string[];
+  /**
+   * Backend role keys that use this item. Leave out to show it to everyone in
+   * the workspace. Only applied when the session carries backend access.
+   */
+  access?: readonly string[];
 }
 
 /** A group of sidebar links, with an optional heading. */

@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { Navigate } from 'react-router-dom';
+import { Navigate, useNavigate } from 'react-router-dom';
+import { ROLE_HOME } from '@/app/layouts/navigation';
 import { PATHS } from '@/app/router/paths';
 import { Button, Card, EmptyState, Panel, QueryView, StatusBadge } from '@/shared/components/ui';
 import { isPlatformRole } from '@/shared/config/roles';
@@ -26,6 +27,7 @@ export function AcademicContextScreen() {
   const toast = useToast();
   const switcher = useMutation(switchAcademicContext);
   const [switchingId, setSwitchingId] = useState<string | null>(null);
+  const navigate = useNavigate();
 
   if (isPlatformRole(user.role)) return <Navigate to={PATHS.account.profile} replace />;
 
@@ -34,8 +36,9 @@ export function AcademicContextScreen() {
   const onSwitch = async (context: AcademicContext) => {
     setSwitchingId(context.id);
     try {
-      await switcher.mutate(user, context);
+      const next = await switcher.mutate(user, context);
       toast.success(TEXT.switched(context.institutionShortName), TEXT.switchedDetail);
+      if (next.role !== user.role) void navigate(ROLE_HOME[next.role]);
     } finally {
       setSwitchingId(null);
     }

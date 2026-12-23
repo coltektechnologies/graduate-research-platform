@@ -7,6 +7,8 @@ export interface SessionContextValue {
   signOut: () => void;
   /** Local development only: switch to the sample account for a role. */
   switchRole: (role: RoleKey) => void;
+  /** Opens another workspace from user.workspaces in this tab. */
+  switchWorkspace: (workspaceId: string) => Promise<void>;
 }
 
 export const SessionContext = createContext<SessionContextValue | null>(null);

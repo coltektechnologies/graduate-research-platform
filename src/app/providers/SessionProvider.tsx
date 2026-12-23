@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState, useSyncExternalStore, type ReactNode } from 'react';
-import { isAuthLive, restoreLiveSession, signOutLive } from '@/features/platform/auth';
+import { isAuthLive, restoreLiveSession, signOutLive, switchLiveWorkspace } from '@/features/platform/auth';
 import { SessionContext } from '@/shared/hooks/useSession';
 import { sessionStore } from '@/mocks';
 
@@ -27,6 +27,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       user,
       signOut: live ? () => void signOutLive() : sessionStore.signOut,
       switchRole: sessionStore.signInAs,
+      switchWorkspace: live ? switchLiveWorkspace : () => Promise.resolve(),
     }),
     [user, live],
   );

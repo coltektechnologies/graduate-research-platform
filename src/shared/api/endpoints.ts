@@ -167,6 +167,15 @@ export const ENDPOINTS = {
       dispatchCase: (caseId: string) => `/graduate-school/external-dispatch/${encodeURIComponent(caseId)}/dispatch`,
     },
     externalExaminers: { search: '/external-examiners/search' },
+    externalInvitations: {
+      list: '/external-invitations',
+      detail: (id: string) => `/external-invitations/${encodeURIComponent(id)}`,
+      cancel: (id: string) => `/external-invitations/${encodeURIComponent(id)}/cancel`,
+      resend: (id: string) => `/external-invitations/${encodeURIComponent(id)}/resend`,
+      replace: (id: string) => `/external-invitations/${encodeURIComponent(id)}/replace`,
+      accept: (id: string) => `/external-invitations/${encodeURIComponent(id)}/accept`,
+      decline: (id: string) => `/external-invitations/${encodeURIComponent(id)}/decline`,
+    },
     externalAssignments: {
       list: '/external-assignments',
       detail: (id: string) => `/external-assignments/${encodeURIComponent(id)}`,
@@ -176,6 +185,7 @@ export const ENDPOINTS = {
       submitReport: (id: string) => `/external-assignments/${encodeURIComponent(id)}/submit-report`,
       dispatchCorrection: (id: string) => `/external-assignments/${encodeURIComponent(id)}/dispatch-correction`,
       replaceCorrection: (id: string) => `/external-assignments/${encodeURIComponent(id)}/replace-correction`,
+      declineContinuation: (id: string) => `/external-assignments/${encodeURIComponent(id)}/decline-continuation`,
     },
     externalReports: {
       detail: (id: string) => `/external-reports/${encodeURIComponent(id)}`,

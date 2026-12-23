@@ -1,3 +1,5 @@
+import type { Capability } from '@/shared/types/platform';
+
 /* Backend shapes used by sign-in, as published in the API contract. */
 
 export type AssuranceProfile = 'ordinary' | 'platform_privileged';
@@ -31,16 +33,19 @@ export interface InstitutionContext {
   membershipId: string;
   displayName: string;
   roles: RoleRef[];
+  capabilities?: Capability[];
 }
 
 export interface PlatformContext {
   kind: 'platform';
   roles: RoleRef[];
+  capabilities?: string[];
 }
 
 export interface ContextsResponse {
   contexts: InstitutionContext[];
   platformContext: PlatformContext | null;
+  page?: { count: number; hasNextPage: boolean; nextCursor: string | null };
 }
 
 export interface MeResponse {
