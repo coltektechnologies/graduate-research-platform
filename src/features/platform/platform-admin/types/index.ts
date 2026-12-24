@@ -18,6 +18,10 @@ export interface InstitutionView extends Institution {
   attention: AttentionLevel;
   /** True when loaded from the backend, which does not return every field. Screens hide what is missing. */
   partial?: boolean;
+  /** The backend's own readiness checks, when loaded. */
+  onboardingChecks?: { identity: boolean; administrator: boolean; academicStructure: boolean };
+  /** The institution's recorded policy attestation, needed to admit it. */
+  attestation?: { recordedAt: string; policyReference: string } | null;
 }
 
 export interface AttentionItem {

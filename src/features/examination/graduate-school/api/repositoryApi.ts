@@ -1,4 +1,4 @@
-import { ENDPOINTS, gale, galeAll } from '@/shared/api';
+import { ENDPOINTS, gale, galeAll, uploadFile } from '@/shared/api';
 import { dataChanges } from '@/mocks';
 
 const R = ENDPOINTS.examination.repository;
@@ -151,15 +151,12 @@ export const reinstateRecord = (institutionId: string, record: ProcessingRecord,
 
 /** Uploads a corrected PDF (reserve, send the bytes, verify) and returns the upload id for correct-file. */
 export async function uploadCorrectedFile(institutionId: string, recordId: string, file: File): Promise<string> {
-  const reservation = await gale<{ uploadId: string; uploadUrl: string; requiredHeaders: Record<string, string> }>(R.fileUpload(recordId), {
-    method: 'POST',
+  return uploadFile({
     institutionId,
-    body: { filename: file.name, sizeBytes: file.size, contentType: 'application/pdf' },
+    file,
+    reservePath: R.fileUpload(recordId),
+    completePath: (uploadId) => R.completeFileUpload(recordId, uploadId),
   });
-  const sent = await fetch(reservation.uploadUrl, { method: 'PUT', headers: reservation.requiredHeaders, body: file });
-  if (!sent.ok) throw new Error(`The file could not be uploaded (${sent.status}).`);
-  await gale(R.completeFileUpload(recordId, reservation.uploadId), { method: 'POST', institutionId });
-  return reservation.uploadId;
 }
 
 /** Activates the corrected PDF. The previous file and the academic approval stay unchanged. */
