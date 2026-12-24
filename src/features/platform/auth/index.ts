@@ -10,6 +10,6 @@ export { PlatformMfaSetupScreen, PlatformMfaVerifyScreen, type PlatformMfaScreen
 export { PlatformSignInScreen, type PlatformSignInScreenProps } from './components/screens/PlatformSignInScreen';
 export { ResetLinkSentScreen, type ResetLinkSentScreenProps } from './components/screens/ResetLinkSentScreen';
 export { recoveryUsesCode } from './api/authApi';
-export { restoreLiveSession, signOutLive } from './api/session';
+export { restoreLiveSession, signOutLive, switchLiveWorkspace } from './api/session';
 export { isAuthLive } from './config';
 export type { PlatformNextStep, TenantBranding } from './types';

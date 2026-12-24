@@ -2,7 +2,7 @@ import { NavLink } from 'react-router-dom';
 import { Icon } from '@/shared/components/icons';
 import { useSession } from '@/shared/hooks/useSession';
 import { cn } from '@/shared/utils/cn';
-import { primaryItemsForRole, type NavItem } from './navigation';
+import { primaryItemsForUser, type NavItem } from './navigation';
 
 export interface BottomNavProps {
   /** Override the items for the signed-in role. */
@@ -16,7 +16,7 @@ const itemClasses = 'flex min-w-0 flex-1 flex-col items-center justify-center ga
 export function BottomNav({ items, onOpenMore }: BottomNavProps) {
   const { user } = useSession();
   if (!user) return null;
-  const navItems = (items ?? primaryItemsForRole(user.role)).slice(0, 4);
+  const navItems = (items ?? primaryItemsForUser(user)).slice(0, 4);
 
   return (
     <nav

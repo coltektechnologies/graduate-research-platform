@@ -1,9 +1,11 @@
 import type { RoleKey } from '@/shared/types/platform';
 
 /*
- * Backend role keys mapped to the workspace each one opens. When a person
- * holds several roles, the first match in ROLE_PRIORITY decides the workspace.
- * Keys not listed here open no workspace of their own.
+ * Backend role keys (GET /me/contexts roles[].key) mapped to the workspace each
+ * one opens. The keys come from the published contract. Students, supervisors
+ * and external examiners have no membership role: the backend recognises them
+ * through their research case, supervision or examination relationship, so
+ * they are resolved separately in session.ts.
  */
 
 const PLATFORM_ROLES: Record<string, RoleKey> = {
@@ -12,22 +14,29 @@ const PLATFORM_ROLES: Record<string, RoleKey> = {
   operations_viewer: 'OPERATIONS_VIEWER',
 };
 
+/**
+ * Institution roles. Every officer role opens the Graduate School workspace;
+ * its menu then shows only the areas that role works in (see menus/access.ts).
+ */
 const INSTITUTION_ROLES: Record<string, RoleKey> = {
   institution_admin: 'INSTITUTION_ADMIN',
   graduate_school_admin: 'GRADUATE_SCHOOL_OFFICER',
   graduate_school_staff: 'GRADUATE_SCHOOL_OFFICER',
   graduate_school_management: 'GRADUATE_SCHOOL_OFFICER',
-  head_of_department: 'HOD',
-  hod: 'HOD',
-  supervisor: 'SUPERVISOR',
-  supervisor_primary: 'SUPERVISOR',
-  supervisor_co_supervisor: 'SUPERVISOR',
-  external_examiner: 'EXAMINER',
-  examiner: 'EXAMINER',
-  student: 'STUDENT',
+  academic_coordinator: 'GRADUATE_SCHOOL_OFFICER',
+  title_amendment_finalizer: 'GRADUATE_SCHOOL_OFFICER',
+  academic_final_approver: 'GRADUATE_SCHOOL_OFFICER',
+  repository_officer: 'GRADUATE_SCHOOL_OFFICER',
+  hold_manager: 'GRADUATE_SCHOOL_OFFICER',
+  graduation_officer: 'GRADUATE_SCHOOL_OFFICER',
+  report_exporter: 'GRADUATE_SCHOOL_OFFICER',
+  support_handler: 'GRADUATE_SCHOOL_OFFICER',
+  academic_directory_reader: 'GRADUATE_SCHOOL_OFFICER',
+  submission_validation_queue_reader: 'GRADUATE_SCHOOL_OFFICER',
 };
 
-const ROLE_PRIORITY: readonly RoleKey[] = [
+/** Order used to pick the default workspace when several are available. */
+export const ROLE_PRIORITY: readonly RoleKey[] = [
   'PLATFORM_ADMIN',
   'PLATFORM_SUPPORT',
   'OPERATIONS_VIEWER',
@@ -39,11 +48,13 @@ const ROLE_PRIORITY: readonly RoleKey[] = [
   'STUDENT',
 ];
 
-const pick = (keys: readonly string[], table: Record<string, RoleKey>): RoleKey | null => {
+const distinct = (keys: readonly string[], table: Record<string, RoleKey>): RoleKey[] => {
   const roles = new Set(keys.map((key) => table[key]).filter((role): role is RoleKey => Boolean(role)));
-  return ROLE_PRIORITY.find((role) => roles.has(role)) ?? null;
+  return ROLE_PRIORITY.filter((role) => roles.has(role));
 };
 
-export const platformRoleFor = (keys: readonly string[]): RoleKey | null => pick(keys, PLATFORM_ROLES);
+/** The platform workspace for these platform role keys, or null. */
+export const platformRoleFor = (keys: readonly string[]): RoleKey | null => distinct(keys, PLATFORM_ROLES)[0] ?? null;
 
-export const institutionRoleFor = (keys: readonly string[]): RoleKey | null => pick(keys, INSTITUTION_ROLES);
+/** Every institution workspace these membership role keys open, highest priority first. */
+export const institutionWorkspacesFor = (keys: readonly string[]): RoleKey[] => distinct(keys, INSTITUTION_ROLES);

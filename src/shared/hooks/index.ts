@@ -14,3 +14,4 @@ export { useQuery, type ChangeSubscription, type QueryResult, type QueryStatus }
 export { useMutation, type MutationResult } from './useMutation';
 export { useCountUp } from './useCountUp';
 export { useConflict, type ConflictState } from './useConflict';
+export { accessFor, useAccess, type Access } from './useAccess';

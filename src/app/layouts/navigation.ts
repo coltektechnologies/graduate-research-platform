@@ -1,5 +1,5 @@
 import { PATHS } from '@/app/router/paths';
-import type { RoleKey } from '@/shared/types/platform';
+import type { RoleKey, SessionUser } from '@/shared/types/platform';
 import {
   ACADEMIC_MENU,
   EXAMINER_MENU,
@@ -132,6 +132,22 @@ export const sectionsForRole = (role: RoleKey): NavSection[] => ROLE_SECTIONS[ro
 
 export const primaryItemsForRole = (role: RoleKey): NavItem[] =>
   sectionsForRole(role)
+    .flatMap((section) => section.items)
+    .filter((item) => item.primary);
+
+/** True when the person's backend roles use this item. Mock sessions carry no access and see everything. */
+export const canSeeItem = (user: SessionUser, item: NavItem): boolean =>
+  !item.access || !user.access || item.access.some((key) => user.access?.roles.includes(key));
+
+/** The role's menu, without items the person's backend roles do not use. */
+export const sectionsForUser = (user: SessionUser): NavSection[] =>
+  sectionsForRole(user.role)
+    .map((section) => ({ ...section, items: section.items.filter((item) => canSeeItem(user, item)) }))
+    .filter((section) => section.items.length > 0);
+
+/** Bottom-navigation items for the person. */
+export const primaryItemsForUser = (user: SessionUser): NavItem[] =>
+  sectionsForUser(user)
     .flatMap((section) => section.items)
     .filter((item) => item.primary);
 

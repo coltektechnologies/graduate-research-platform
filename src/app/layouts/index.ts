@@ -14,6 +14,9 @@ export {
   ROLE_HOME,
   ROLE_NAV_ITEMS,
   sectionsForRole,
+  sectionsForUser,
+  primaryItemsForUser,
+  canSeeItem,
   type NavItem,
   type NavSection,
 } from './navigation';

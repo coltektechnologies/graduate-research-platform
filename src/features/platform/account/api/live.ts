@@ -1,9 +1,8 @@
-import { ApiError, ENDPOINTS, setInstitutionId } from '@/shared/api';
+import { ApiError, ENDPOINTS } from '@/shared/api';
 import { isPlatformRole, roleLabel } from '@/shared/config/roles';
 import type { AcademicContext, AccountProfile, OfficialField, PersonalDetails, ProfileChangeRequest, SessionDevice, SessionUser } from '@/shared/types/platform';
 import { sessionStore } from '@/mocks';
-import { institutionRoleFor } from '@/features/platform/auth/api/live/roles';
-import type { ContextsResponse } from '@/features/platform/auth/api/live/types';
+import { switchWorkspace } from '@/features/platform/auth/api/live/session';
 import { backendChanges, call, oneLine, optional } from '@/features/platform/live/request';
 
 /*
@@ -219,33 +218,29 @@ export const confirmEmailTwoStep = async (flow: string, code: string): Promise<b
 
 // ---------------------------------------------------------------- workspaces
 
-export const listContexts = async (user: SessionUser): Promise<AcademicContext[]> => {
-  if (isPlatformRole(user.role)) return [];
-  const contexts = await call<ContextsResponse>(API.contexts);
-  return contexts.contexts.flatMap((context) => {
-    const role = institutionRoleFor(context.roles.map((item) => item.key));
-    if (!role) return [];
-    const label = roleLabel(role);
-    return [
-      {
-        id: context.institutionId,
-        institutionId: context.institutionId,
-        institutionName: context.displayName,
-        institutionShortName: context.displayName,
-        role,
-        roleLabel: label,
-        scope: context.displayName,
-        note: context.roles.map((item) => item.label).join(' · ') || label,
-      },
-    ];
-  });
-};
+/** Every workspace the signed-in person may open, as discovered at sign-in. */
+export const listContexts = (user: SessionUser): Promise<AcademicContext[]> =>
+  Promise.resolve(
+    (user.workspaces ?? [])
+      .filter((option) => !isPlatformRole(option.role))
+      .map((option) => ({
+        id: option.id,
+        institutionId: option.institutionId ?? '',
+        institutionName: option.label,
+        institutionShortName: option.label,
+        role: option.role,
+        roleLabel: roleLabel(option.role),
+        scope: option.label,
+        note: roleLabel(option.role),
+      })),
+  );
 
-/** Confirms the workspace with the backend, then moves this tab into it. */
+/** Confirms the workspace with the backend, then reloads this tab into it. */
 export const switchContext = async (user: SessionUser, context: AcademicContext): Promise<SessionUser> => {
-  await call(API.selectContext, { method: 'POST', body: { kind: 'institution', institutionId: context.institutionId } });
-  setInstitutionId(context.institutionId);
-  const next: SessionUser = { ...user, institutionId: context.institutionId, context: context.institutionShortName, role: context.role, activeContextId: context.id };
+  const option = user.workspaces?.find((item) => item.id === context.id);
+  if (!option) throw new Error('This workspace is no longer available.');
+  const next = await switchWorkspace(option);
+  if (!next) throw new Error('Your session has ended. Sign in again.');
   sessionStore.setUser(next);
   backendChanges.notify();
   return next;

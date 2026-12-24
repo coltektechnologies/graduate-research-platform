@@ -35,6 +35,18 @@ type Envelope<T> =
 
 const WRITE_METHODS: readonly HttpMethod[] = ['POST', 'PUT', 'PATCH', 'DELETE'];
 
+const EXPIRED_CODES = new Set(['AUTHENTICATION_REQUIRED', 'SESSION_EXPIRED']);
+
+let onAuthExpired: (() => void) | null = null;
+
+/**
+ * Called when a request outside /auth reports that the session has ended,
+ * so the app can return to sign-in. The session provider registers it.
+ */
+export const setAuthExpiredHandler = (handler: (() => void) | null): void => {
+  onAuthExpired = handler;
+};
+
 /**
  * The backend issues a readable CSRF cookie next to the HttpOnly session cookie.
  * Its exact name is not documented, so take the first cookie whose name mentions csrf.
@@ -106,6 +118,7 @@ export async function galeRequest<T>(
 
   if (!response.ok || !json?.success) {
     const error = json?.success === false ? json.error : undefined;
+    if (response.status === 401 && !path.startsWith('/auth/') && EXPIRED_CODES.has(error?.code ?? '')) onAuthExpired?.();
     throw new ApiError({
       status: response.status,
       code: error?.code ?? 'UNKNOWN_ERROR',

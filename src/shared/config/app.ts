@@ -32,6 +32,8 @@ export const APP_CONFIG = {
     authToken: 'rts.auth.token',
     /** Per-tab institution workspace sent as X-Institution-Id. */
     institutionId: 'rts.institution.id',
+    /** Per-tab workspace choice (platform, examiner or institution + role). */
+    workspace: 'rts.workspace',
     sidebarCollapsed: 'rts.sidebar.collapsed',
   },
 } as const;
