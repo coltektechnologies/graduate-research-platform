@@ -5,6 +5,7 @@ import { IdentityBlock, SidebarNavItem } from "@/shared/components/ui";
 import { ROLE_CONFIG } from "@/shared/config/roles";
 import { useSession } from "@/shared/hooks/useSession";
 import { cn } from "@/shared/utils/cn";
+import { useUnreadNotificationCount } from "@/features/platform/notifications";
 import { SHELL_TEXT } from "./content";
 import { sectionsForUser, type NavItem, type NavSection } from "./navigation";
 import { WorkspaceMark } from "./WorkspaceMark";
@@ -37,6 +38,7 @@ export function Sidebar({
 }: SidebarProps) {
   const { user } = useSession();
   const { pathname } = useLocation();
+  const unread = useUnreadNotificationCount();
   if (!user) return null;
 
   const role = ROLE_CONFIG[user.role];
@@ -114,7 +116,7 @@ export function Sidebar({
                     active={isAlsoActive(item, pathname)}
                     count={
                       item.icon === "notifications"
-                        ? user.unreadNotifications
+                        ? unread
                         : undefined
                     }
                     collapsed={collapsed}

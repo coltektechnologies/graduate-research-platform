@@ -1,4 +1,5 @@
 import { APP_CONFIG } from '@/shared/config/app';
+import { messageForCode } from './errors';
 import { ApiError, type HttpMethod, type QueryParams } from './types';
 
 /**
@@ -119,10 +120,11 @@ export async function galeRequest<T>(
   if (!response.ok || !json?.success) {
     const error = json?.success === false ? json.error : undefined;
     if (response.status === 401 && !path.startsWith('/auth/') && EXPIRED_CODES.has(error?.code ?? '')) onAuthExpired?.();
+    const code = error?.code ?? 'UNKNOWN_ERROR';
     throw new ApiError({
       status: response.status,
-      code: error?.code ?? 'UNKNOWN_ERROR',
-      message: error?.message ?? `Request failed with status ${response.status}.`,
+      code,
+      message: messageForCode(code, response.status, error?.message),
       details: error?.details,
       requestId: error?.requestId ?? response.headers.get('X-Request-Id') ?? undefined,
     });

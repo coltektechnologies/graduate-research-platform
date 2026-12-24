@@ -74,6 +74,8 @@ export const SETTINGS_TEXT = {
 } as const;
 
 export const DEFAULTS_TEXT = {
+  unavailableTitle: 'Set by the platform',
+  unavailableText: 'The backend applies these security and support-elevation guardrails itself and does not let them be changed here. The only adjustable platform default is the pilot warning window, on the Settings page.',
   title: 'Security & support defaults',
   description: 'Platform-wide guardrails for COLTEK operators and temporary support elevation.',
   badge: 'Platform owned',

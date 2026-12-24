@@ -65,6 +65,7 @@ interface InitialAdmin {
 
 interface Onboarding {
   checks: { institutionIdentity: boolean; eligibleAdministrator: boolean; minimumAcademicStructure: boolean };
+  attestation: { revision: number; recordedAt: string; policyReference: string } | null;
 }
 
 interface LifecycleItem {
@@ -175,6 +176,16 @@ export const toInstitutionView = (record: BackendInstitution, extra: Parameters<
     pilotStartsIn: timing && institution.pilot ? Math.max(0, daysBetween(now, institution.pilot.start)) : null,
     attention: attentionFor(record),
     partial: true,
+    ...(extra.onboarding
+      ? {
+          onboardingChecks: {
+            identity: extra.onboarding.checks.institutionIdentity,
+            administrator: extra.onboarding.checks.eligibleAdministrator,
+            academicStructure: extra.onboarding.checks.minimumAcademicStructure,
+          },
+          attestation: extra.onboarding.attestation ? { recordedAt: extra.onboarding.attestation.recordedAt, policyReference: extra.onboarding.attestation.policyReference } : null,
+        }
+      : {}),
   };
 };
 
@@ -225,7 +236,7 @@ export const runInstitutionAction = async (
   action: InstitutionAction,
   expectedVersion: number,
   reason: string,
-  extra: { window?: { startsAt: string; endsAt: string } } = {},
+  extra: { window?: { startsAt: string; endsAt: string }; verifiedPolicyReference?: string } = {},
 ): Promise<InstitutionView> => {
   await write(API.institutionAction(id, action), { expectedRevision: expectedVersion, reason: oneLine(reason), confirm: true, ...extra }, expectedVersion);
   return getInstitution(id);
@@ -475,14 +486,23 @@ export const extendPilot = async (id: string, newEnd: string, reason: string, ex
   return runInstitutionAction(id, 'extend-pilot', expectedVersion, reason, { window: { startsAt, endsAt: new Date(newEnd).toISOString() } });
 };
 
-/** Admits an onboarding institution, as a pilot when a window is given, otherwise straight to Active. */
-export const admitInstitution = (
+/**
+ * Admits an onboarding institution, as a pilot when a window is given, otherwise straight to Active.
+ * Sends the current policy attestation reference the Platform Administrator has seen on the onboarding page.
+ */
+export const admitInstitution = async (
   id: string,
   expectedVersion: number,
   reason: string,
   window?: { startsAt: string; endsAt: string },
-): Promise<InstitutionView> =>
-  window ? runInstitutionAction(id, 'admit-pilot', expectedVersion, reason, { window }) : runInstitutionAction(id, 'admit-active', expectedVersion, reason);
+): Promise<InstitutionView> => {
+  const onboarding = await optional(call<Onboarding>(API.onboarding(id)));
+  const reference = onboarding?.attestation?.policyReference;
+  const extra = reference ? { verifiedPolicyReference: reference } : {};
+  return window
+    ? runInstitutionAction(id, 'admit-pilot', expectedVersion, reason, { window, ...extra })
+    : runInstitutionAction(id, 'admit-active', expectedVersion, reason, extra);
+};
 
 const QUARTER_START = () => {
   const now = new Date();

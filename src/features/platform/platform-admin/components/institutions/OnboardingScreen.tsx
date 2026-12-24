@@ -5,6 +5,7 @@ import { COMMON_TEXT, LIFECYCLE_LABELS } from '@/features/platform/platform-admi
 import { ONBOARDING_TEXT } from '@/features/platform/platform-admin/content/institutions';
 import { useInstitution } from '@/features/platform/platform-admin/hooks';
 import type { InstitutionView, LinksProps } from '@/features/platform/platform-admin/types';
+import { formatDate } from '@/shared/utils/format';
 import { AdmitInstitutionCard } from './AdmitInstitutionCard';
 
 const TEXT = ONBOARDING_TEXT;
@@ -14,11 +15,13 @@ const STATE_TONES: Record<StepState, BadgeTone> = { complete: 'success', sent: '
 
 const readinessState = (state: ReadinessState): StepState => (state === 'configured' ? 'complete' : state === 'needs_action' ? 'needs_action' : 'pending');
 
+const checked = (value: boolean | undefined, fallback: StepState): StepState => (value === undefined ? fallback : value ? 'complete' : 'pending');
+
 const stepStates = (item: InstitutionView): Record<OnboardingStepId, StepState> => ({
-  tenant: 'complete',
+  tenant: checked(item.onboardingChecks?.identity, 'complete'),
   invitation: item.primaryAdmin.state === 'active' ? 'complete' : item.primaryAdmin.state === 'expired' ? 'expired' : 'sent',
-  activation: item.primaryAdmin.state === 'active' ? 'complete' : 'pending',
-  academic: readinessState(item.readiness.academicStructure),
+  activation: checked(item.onboardingChecks?.administrator, item.primaryAdmin.state === 'active' ? 'complete' : 'pending'),
+  academic: checked(item.onboardingChecks?.academicStructure, readinessState(item.readiness.academicStructure)),
   workflow: readinessState(item.readiness.workflowPolicy),
   branding: readinessState(item.readiness.branding),
 });
@@ -75,6 +78,11 @@ export function OnboardingScreen({ institutionId, links }: OnboardingScreenProps
               </div>
             </div>
             <StepList steps={steps} />
+            {item.attestation !== undefined && item.lifecycle === 'onboarding' && (
+              <Panel tone={item.attestation ? 'success' : 'warning'} size="sm" title={TEXT.attestationTitle}>
+                {item.attestation ? TEXT.attestation(item.attestation.policyReference, formatDate(item.attestation.recordedAt)) : TEXT.noAttestation}
+              </Panel>
+            )}
             {item.lifecycle === 'onboarding' && <AdmitInstitutionCard institution={item} />}
             <Panel tone="info" size="sm">
               {TEXT.note}

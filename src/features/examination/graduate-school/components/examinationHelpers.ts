@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { ApiError } from '@/shared/api';
+import { ApiError, errorMessage } from '@/shared/api';
 import { isEmail } from '@/shared/utils/email';
 import type { Deadlines, ExaminerChoice } from '../api/externalApi';
 import { EXTERNAL_TEXT } from '../content/external';
@@ -9,7 +9,7 @@ import { EXTERNAL_TEXT } from '../content/external';
 const TEXT = EXTERNAL_TEXT;
 
 export const errorText = (error: unknown) =>
-  error instanceof ApiError && error.status === 409 ? TEXT.common.conflict : error instanceof Error ? error.message : String(error);
+  error instanceof ApiError && error.status === 409 ? TEXT.common.conflict : errorMessage(error);
 
 /** One idempotency key per identical command, so a retried request is not recorded twice. */
 

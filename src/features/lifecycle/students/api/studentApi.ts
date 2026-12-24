@@ -1,5 +1,5 @@
 import { dataChanges, MOCK_NOW, mockMutation, mockQuery, MockRequestError } from '@/mocks';
-import { ApiError, ENDPOINTS, gale, resolveInstitutionId } from '@/shared/api';
+import { ApiError, ENDPOINTS, gale, resolveInstitutionId, uploadFile } from '@/shared/api';
 import { APP_CONFIG } from '@/shared/config/app';
 import { clearancesTable, correctionCyclesTable, repositoryRecordsTable, researchCasesTable, reviewsTable } from '@/mocks/lifecycle';
 import {
@@ -534,17 +534,14 @@ export const proposeTitle = async (
 
 const uploadStudentPdf = async (institutionId: string, caseId: string, file: StoredFile): Promise<string> => {
   if (!file.sourceFile) throw new Error('Choose the PDF again before uploading it.');
-  const reservation = await gale<{ uploadId: string; uploadUrl: string; requiredHeaders: Record<string, string> }>(ENDPOINTS.lifecycle.uploads.reserve, {
-    method: 'POST', institutionId,
-    body: { caseId, filename: file.name, contentType: 'application/pdf', sizeBytes: file.sizeBytes },
+  return uploadFile({
+    institutionId,
+    file: file.sourceFile,
+    reservePath: ENDPOINTS.lifecycle.uploads.reserve,
+    reserveBody: { caseId },
+    completePath: ENDPOINTS.lifecycle.uploads.complete,
+    cancelPath: ENDPOINTS.lifecycle.uploads.cancel,
   });
-  const uploaded = await fetch(reservation.uploadUrl, { method: 'PUT', headers: reservation.requiredHeaders, body: file.sourceFile });
-  if (!uploaded.ok) {
-    await gale(ENDPOINTS.lifecycle.uploads.cancel(reservation.uploadId), { method: 'DELETE', institutionId }).catch(() => undefined);
-    throw new Error('The PDF upload did not complete. Try again.');
-  }
-  await gale(ENDPOINTS.lifecycle.uploads.complete(reservation.uploadId), { method: 'POST', institutionId });
-  return reservation.uploadId;
 };
 
 /**

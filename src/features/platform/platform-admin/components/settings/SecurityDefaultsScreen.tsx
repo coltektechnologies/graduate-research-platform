@@ -11,6 +11,7 @@ import { DEFAULT_OPTIONS, DEFAULTS_TEXT, SETTINGS_TEXT } from '@/features/platfo
 import { useSettings } from '@/features/platform/platform-admin/hooks';
 import { COMMON_TEXT } from '@/features/platform/platform-admin/content/common';
 import type { LinksProps } from '@/features/platform/platform-admin/types';
+import { USE_MOCKS } from '@/features/platform/live/request';
 import { useSensitiveAction } from '../common/useSensitiveAction';
 
 const TEXT = DEFAULTS_TEXT;
@@ -197,9 +198,16 @@ export function SecurityDefaultsScreen({ links }: LinksProps) {
         description={TEXT.description}
         actions={<StatusBadge tone="info">{TEXT.badge}</StatusBadge>}
       />
-      <QueryView query={settings} loading={<SkeletonCards count={2} className="xl:grid-cols-2" />}>
-        {(data) => <DefaultsForm key={data.version} settings={data} />}
-      </QueryView>
+      {USE_MOCKS ? (
+        <QueryView query={settings} loading={<SkeletonCards count={2} className="xl:grid-cols-2" />}>
+          {(data) => <DefaultsForm key={data.version} settings={data} />}
+        </QueryView>
+      ) : (
+        // The backend keeps these guardrails fixed and only exposes the pilot warning window (Settings).
+        <Panel tone="warning" size="sm" title={TEXT.unavailableTitle}>
+          {TEXT.unavailableText}
+        </Panel>
+      )}
       <Panel size="sm">{SETTINGS_TEXT.note}</Panel>
     </div>
   );

@@ -1,4 +1,4 @@
-import { ENDPOINTS, gale, galeAll } from '@/shared/api';
+import { ENDPOINTS, gale, galeAll, uploadFile } from '@/shared/api';
 import { dataChanges } from '@/mocks';
 import { getAcademicStructure } from './structureApi';
 
@@ -330,15 +330,12 @@ export const recordOutcome = (institutionId: string, attempt: DefenseAttempt, in
 
 /** Uploads the official defense report PDF: reserve, send the bytes, then let the backend verify it. */
 export async function uploadDefenseReport(institutionId: string, attemptId: string, file: File): Promise<string> {
-  const reservation = await gale<{ uploadId: string; uploadUrl: string; requiredHeaders: Record<string, string> }>(A.reportUpload(attemptId), {
-    method: 'POST',
+  return uploadFile({
     institutionId,
-    body: { filename: file.name, contentType: 'application/pdf', sizeBytes: file.size },
+    file,
+    reservePath: A.reportUpload(attemptId),
+    completePath: (uploadId) => A.completeReportUpload(attemptId, uploadId),
   });
-  const sent = await fetch(reservation.uploadUrl, { method: 'PUT', headers: reservation.requiredHeaders, body: file });
-  if (!sent.ok) throw new Error(`The report could not be uploaded (${sent.status}).`);
-  await gale(A.completeReportUpload(attemptId, reservation.uploadId), { method: 'POST', institutionId });
-  return reservation.uploadId;
 }
 
 export const getAttemptReportLink = (institutionId: string, attemptId: string) =>

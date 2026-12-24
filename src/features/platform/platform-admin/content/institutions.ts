@@ -171,6 +171,9 @@ export const ONBOARDING_TEXT = {
   states: { complete: 'Complete', sent: 'Sent', pending: 'Pending', expired: 'Expired', needs_action: 'Needs action' },
   note: 'Onboarding does not make COLTEK the institution operator. Once the institution administrator activates, institution-owned configuration and academic governance stay tenant-scoped.',
   progress: (done: number, total: number) => `${done} of ${total} steps complete`,
+  attestationTitle: 'Institution policy attestation',
+  attestation: (reference: string, date: string) => `Reference ${reference}, recorded ${date}. It is sent with the admission.`,
+  noAttestation: 'No policy attestation is recorded yet. Admission is refused until the institution records one.',
 } as const;
 
 export const ADMIN_TEXT = {
