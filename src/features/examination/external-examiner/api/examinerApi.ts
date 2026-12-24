@@ -101,6 +101,16 @@ export const submitReplacementReport = (reportId: string, assignmentRevision: nu
     return result;
   });
 
+/** For a correction re-review sent as a direct continuation: say no with a reason so Graduate School can replace you. */
+export const declineContinuation = (assignmentId: string, assignmentRevision: number, reason: string) =>
+  gale<{ assignmentId: string; status: string; correctionCycleId: string }>(E.externalAssignments.declineContinuation(assignmentId), {
+    method: 'POST',
+    body: { expectedAssignmentRevision: assignmentRevision, reason: reason.trim() },
+  }).then((result) => {
+    dataChanges.notify();
+    return result;
+  });
+
 export type AcceptInput = { token: string; password: string } | { token: string; useExistingAccount: true };
 
 /** Accepts with the emailed token. A new examiner sets a password; a signed-in academic uses their account. */
