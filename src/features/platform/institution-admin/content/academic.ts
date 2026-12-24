@@ -115,6 +115,22 @@ export const PROGRAMME_TEXT = {
   gapTitle: 'Supervision rules missing',
   gapText: 'Research cases in this programme cannot start until supervision requirements are configured.',
   activeToggle: 'Programme is active',
+  expected: 'Expected internal supervisors',
+  clearance: 'Internal clearance requirement',
+  clearanceLabels: {
+    all_internal_supervisors: 'All required internal reviewers',
+    designated_primary_supervisor: 'The primary supervisor',
+  },
+  reviewDeadline: 'Default review deadline',
+  days: (n: number) => `${n} ${n === 1 ? 'day' : 'days'}`,
+  notSet: 'Not set',
+  categoryCount: (label: string, n: number) => (n > 1 ? `${label} × ${n}` : label),
+  noCategories: 'No categories set yet.',
+  fromQualification: (level: string) => `Categories and clearance come from the ${level} qualification policy, shared by every ${level} programme.`,
+  fromInstitution: 'Categories and clearance come from the institution supervision rule.',
+  fromNothing: 'No supervision categories or clearance rule are set yet.',
+  editRule: 'Edit supervision rule',
+  livePolicyNote: 'Institution workflow defaults may be overridden only where policy explicitly permits programme-level configuration.',
 } as const;
 
 export const YEARS_TEXT = {

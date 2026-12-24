@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 import type { IconName } from '@/shared/components/icons';
-import { Card, IconTile, PageHeader, Panel, QueryView, SkeletonCards } from '@/shared/components/ui';
+import { Card, IconTile, PageHeader, Panel, QueryView, SkeletonCards, StatusBadge } from '@/shared/components/ui';
 import { staggerStyle } from '@/shared/utils/stagger';
 import { WORKFLOWS_TEXT } from '@/features/platform/institution-admin/content/workflows';
 import { usePolicy } from '@/features/platform/institution-admin/hooks';
@@ -12,6 +12,7 @@ const TEXT = WORKFLOWS_TEXT;
 type CardId = keyof typeof TEXT.cards;
 
 const CARDS: { id: CardId; icon: IconName; link: keyof InstitutionAdminLinks }[] = [
+  { id: 'supervision', icon: 'userCheck', link: 'supervisionRule' },
   { id: 'terminology', icon: 'tag', link: 'terminology' },
   { id: 'deadlines', icon: 'calendarClock', link: 'deadlines' },
   { id: 'correctionRouting', icon: 'route', link: 'correctionRouting' },
@@ -32,7 +33,7 @@ export function WorkflowsScreen({ links }: LinksProps) {
         {(data) => (
           <div className="flex flex-col gap-5">
             <div className="stagger grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
-              {CARDS.filter((card) => card.id === 'reminders' || isPolicySectionAvailable(card.id)).map((card, index) => (
+              {CARDS.map((card, index) => (
                 <Card
                   key={card.id}
                   as={Link}
@@ -41,7 +42,12 @@ export function WorkflowsScreen({ links }: LinksProps) {
                   interactive
                   className="flex flex-col gap-3 hover:-translate-y-0.5"
                 >
-                  <IconTile icon={card.icon} size="sm" />
+                  <div className="flex items-start justify-between gap-2">
+                    <IconTile icon={card.icon} size="sm" />
+                    {card.id !== 'reminders' && card.id !== 'supervision' && !isPolicySectionAvailable(card.id) && (
+                      <StatusBadge size="sm" tone="neutral">{TEXT.needsBackend}</StatusBadge>
+                    )}
+                  </div>
                   <div className="flex flex-1 flex-col gap-1">
                     <p className="type-card-heading text-fg">{TEXT.cards[card.id].title}</p>
                     <p className="type-caption text-fg-muted">{TEXT.cards[card.id].text}</p>

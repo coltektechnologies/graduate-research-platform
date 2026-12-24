@@ -47,7 +47,8 @@ function Fields({ fields, draft, setDraft }: FieldsProps) {
       {fields.map((field) => (
         <Input
           key={field}
-          label={TEXT[field]}
+          label={!MOCK_ONLY && field === 'supportEmail' ? TEXT.officialEmail : TEXT[field]}
+          hint={!MOCK_ONLY && field === 'supportEmail' ? TEXT.officialEmailHint : undefined}
           size="md"
           type={EMAIL_FIELDS.includes(field) ? 'email' : 'text'}
           value={draft[field]}
@@ -71,7 +72,6 @@ export function BrandingScreen({ links }: LinksProps) {
           <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
             <Card className="flex flex-col gap-4">
               <CardHeader className="mb-0" title={TEXT.brandingTitle} />
-              {MOCK_ONLY && (
               <div className="flex items-center gap-4">
                 <span
                   key={draft.logoUrl ?? draft.logoInitials}
@@ -79,12 +79,16 @@ export function BrandingScreen({ links }: LinksProps) {
                 >
                   {draft.logoUrl ? <img src={draft.logoUrl} alt={TEXT.logo} className="size-full object-contain" /> : draft.logoInitials}
                 </span>
+                {MOCK_ONLY ? (
                 <div className="flex flex-col gap-1">
                   <Button variant="secondary" size="sm" leftIcon="upload" onClick={() => fileInput.current?.click()}>
                     {TEXT.replaceLogo}
                   </Button>
                   <p className="type-caption text-fg-muted">{TEXT.logoHint}</p>
                 </div>
+                ) : (
+                  <p className="type-caption text-fg-muted">{TEXT.logoUnavailable}</p>
+                )}
                 <input
                   ref={fileInput}
                   type="file"
@@ -105,12 +109,19 @@ export function BrandingScreen({ links }: LinksProps) {
                   }}
                 />
               </div>
+              {!MOCK_ONLY && (
+                <div className="flex flex-col gap-1">
+                  <p className="type-label text-fg">{TEXT.displayName}</p>
+                  <p className="type-body text-fg">{draft.displayName}</p>
+                  <p className="type-caption text-fg-muted">{TEXT.displayNameNote}</p>
+                </div>
               )}
               <Fields fields={IDENTITY_FIELDS} draft={draft} setDraft={setDraft} />
             </Card>
             <Card className="flex flex-col gap-4">
               <CardHeader className="mb-0" title={TEXT.contactsTitle} />
               <Fields fields={CONTACT_FIELDS} draft={draft} setDraft={setDraft} />
+              {!MOCK_ONLY && <p className="type-caption text-fg-muted">{TEXT.contactsUnavailable}</p>}
             </Card>
           </div>
           <Panel tone="info" title={TEXT.whereTitle}>

@@ -24,6 +24,7 @@ export const authRoutes: RouteObject[] = [
   platformPage(PATHS.auth.resetLinkSent, 'Check your inbox', () => import('@/app/pages/platform/auth/ResetLinkSentPage')),
   platformPage(PATHS.auth.createPassword, 'Create a new password', () => import('@/app/pages/platform/auth/CreatePasswordPage')),
   platformPage(PATHS.auth.invitation, 'Set up your account', () => import('@/app/pages/platform/auth/InvitationPage')),
+  platformPage(PATHS.auth.examinerInvitation, 'Examination invitation', () => import('@/app/pages/examination/examiner/InvitationPage')),
   platformPage(PATHS.auth.invitationExpired, 'Invitation expired', () => import('@/app/pages/platform/auth/ExpiredInvitationPage')),
   platformPage(PATHS.auth.accessUnavailable, 'Access unavailable', () => import('@/app/pages/platform/auth/AccessUnavailablePage')),
   platformPage(PATHS.auth.platformMfaSetup, 'Secure your account', () => import('@/app/pages/platform/auth/PlatformMfaSetupPage')),

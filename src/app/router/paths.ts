@@ -33,6 +33,8 @@ export const PATHS = {
     createPassword: '/reset-password',
     invitation: '/invitation',
     invitationExpired: '/invitation/expired',
+    /** Link in the external examiner's invitation email. */
+    examinerInvitation: '/examiner-invitation',
     accessUnavailable: '/access-unavailable',
     platformSignIn: '/platform/sign-in',
     platformMfaSetup: '/platform/mfa-setup',
@@ -122,6 +124,7 @@ export const PATHS = {
     academicYears: `${INSTITUTION_ADMIN}/academic-setup/academic-years`,
     workflows: `${INSTITUTION_ADMIN}/workflows`,
     terminology: `${INSTITUTION_ADMIN}/workflows/terminology`,
+    supervisionRule: `${INSTITUTION_ADMIN}/workflows/supervision`,
     deadlines: `${INSTITUTION_ADMIN}/workflows/deadlines`,
     correctionRouting: `${INSTITUTION_ADMIN}/workflows/correction-routing`,
     defenseOutcomes: `${INSTITUTION_ADMIN}/workflows/defense-outcomes`,

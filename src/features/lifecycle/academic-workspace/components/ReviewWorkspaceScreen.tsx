@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { downloadStoredFile, REVIEW_STATUS_LABELS, ReviewStatusBadge, SUPERVISOR_ROLE_LABELS, ThesisFilePicker } from '@/shared/components/lifecycle';
+import { REVIEW_STATUS_LABELS, ReviewStatusBadge, SUPERVISOR_ROLE_LABELS, ThesisFilePicker, useFileDownload } from '@/shared/components/lifecycle';
 import { Button, Card, CardHeader, ConfirmDialog, ConflictDialog, PageHeader, Panel, QueryView, SkeletonDetail, Textarea } from '@/shared/components/ui';
 import { Icon } from '@/shared/components/icons';
 import { useConflict } from '@/shared/hooks/useConflict';
@@ -10,7 +10,7 @@ import { useToast } from '@/shared/hooks/useToast';
 import type { ReviewStatus, StoredFile } from '@/shared/types/lifecycle';
 import { formatDate, formatDateTime, formatFileSize } from '@/shared/utils/format';
 import { attentionForDue, versionLabel } from '@/shared/utils/lifecycle';
-import { academicNow, submitThesisDecision } from '@/features/lifecycle/academic-workspace/api/academicApi';
+import { academicNow, saveReviewDraft, submitThesisDecision } from '@/features/lifecycle/academic-workspace/api/academicApi';
 import { COMMON, REVIEW_TEXT } from '@/features/lifecycle/academic-workspace/content';
 import { useThesisReview } from '@/features/lifecycle/academic-workspace/hooks';
 import type { AcademicLinks, LinksProps, ThesisReviewContext } from '@/features/lifecycle/academic-workspace/types';
@@ -24,8 +24,9 @@ function DecisionPanel({ context }: { context: ThesisReviewContext }) {
   const user = useCurrentUser();
   const toast = useToast();
   const decide = useMutation(submitThesisDecision);
+  const saveDraft = useMutation(saveReviewDraft);
   const { conflict, capture, clear } = useConflict();
-  const [comment, setComment] = useState('');
+  const [comment, setComment] = useState(review.comment ?? '');
   const [attachment, setAttachment] = useState<StoredFile | null>(null);
   const [error, setError] = useState<string>();
   const [confirming, setConfirming] = useState<Decision | null>(null);
@@ -42,6 +43,15 @@ function DecisionPanel({ context }: { context: ThesisReviewContext }) {
       clear();
     } catch (caught) {
       setConfirming(null);
+      if (!capture(caught)) toast.error(COMMON.failed, caught instanceof Error ? caught.message : undefined);
+    }
+  };
+
+  const onSaveDraft = async () => {
+    try {
+      await saveDraft.mutate(user, review.id, comment);
+      toast.success(TEXT.draftSaved);
+    } catch (caught) {
       if (!capture(caught)) toast.error(COMMON.failed, caught instanceof Error ? caught.message : undefined);
     }
   };
@@ -64,6 +74,9 @@ function DecisionPanel({ context }: { context: ThesisReviewContext }) {
         {TEXT.explain}
       </Panel>
       <p className="type-caption text-fg-muted">{TEXT.committeeNote(decidedCount, committee.length)}</p>
+      <Button variant="ghost" onClick={() => void onSaveDraft()} loading={saveDraft.pending} disabled={decide.pending}>
+        {TEXT.saveDraft}
+      </Button>
       <div className="flex flex-col-reverse gap-3 sm:flex-row">
         <Button variant="secondary" onClick={onReturn} disabled={decide.pending} fullWidth>
           {TEXT.return}
@@ -133,6 +146,7 @@ function CommitteeDecisions({ context }: { context: ThesisReviewContext }) {
 }
 
 function Workspace({ context, links }: { context: ThesisReviewContext; links: AcademicLinks }) {
+  const download = useFileDownload();
   const user = useCurrentUser();
   const { review, version, researchCase, previous } = context;
   const label = versionLabel(version);
@@ -161,7 +175,7 @@ function Workspace({ context, links }: { context: ThesisReviewContext; links: Ac
             <p className="max-w-xs type-caption text-fg-muted">{TEXT.readerHint}</p>
           </div>
           <div>
-            <Button variant="secondary" leftIcon="download" onClick={() => downloadStoredFile(version.file)}>
+            <Button variant="secondary" leftIcon="download" onClick={() => download(version.file)}>
               {TEXT.download}
             </Button>
           </div>

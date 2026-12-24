@@ -1,12 +1,12 @@
 import { useState, type ReactNode } from 'react';
-import { Button, ConfirmDialog, ConflictDialog, PageHeader, QueryView, SkeletonDetail } from '@/shared/components/ui';
+import { Button, ConfirmDialog, ConflictDialog, PageHeader, Panel, QueryView, SkeletonDetail } from '@/shared/components/ui';
 import { useConflict } from '@/shared/hooks/useConflict';
 import { useMutation } from '@/shared/hooks/useMutation';
 import { useCurrentUser } from '@/shared/hooks/useSession';
 import { useToast } from '@/shared/hooks/useToast';
 import { staggerStyle } from '@/shared/utils/stagger';
 import type { TenantPolicy } from '@/shared/types/platform';
-import { savePolicySection, type PolicySection } from '@/features/platform/institution-admin/api/policyApi';
+import { isPolicySectionAvailable, savePolicySection, type PolicySection } from '@/features/platform/institution-admin/api/policyApi';
 import { IA_COMMON } from '@/features/platform/institution-admin/content/common';
 import { WORKFLOWS_TEXT } from '@/features/platform/institution-admin/content/workflows';
 import { usePolicy } from '@/features/platform/institution-admin/hooks';
@@ -18,6 +18,8 @@ export interface PolicyFormApi<K extends PolicySection> {
   draft: TenantPolicy[K];
   setDraft: (next: TenantPolicy[K]) => void;
   saved: TenantPolicy[K];
+  /** True when the backend does not store this section yet: show the values, but nothing can be changed. */
+  readOnly: boolean;
 }
 
 export interface PolicyEditorProps<K extends PolicySection> extends LinksProps {
@@ -48,6 +50,7 @@ function EditorBody<K extends PolicySection>({ policy, section, saveLabel, valid
 
   const saved = policy[section];
   const changes = describe(saved, draft);
+  const readOnly = !isPolicySectionAvailable(section);
 
   const requestSave = () => {
     const message = validate?.(draft) ?? null;
@@ -75,7 +78,13 @@ function EditorBody<K extends PolicySection>({ policy, section, saveLabel, valid
 
   return (
     <>
-      <div className="stagger flex flex-col gap-5">{children({ draft, setDraft, saved })}</div>
+      {readOnly && (
+        <Panel tone="warning" icon title={TEXT.unavailableTitle} className="animate-rise">
+          {TEXT.unavailableText}
+        </Panel>
+      )}
+      <div className="stagger flex flex-col gap-5">{children({ draft, setDraft, saved, readOnly })}</div>
+      {!readOnly && (
       <div className="flex flex-col items-end gap-2">
         {error && (
           <p role="alert" className="animate-shake type-caption text-danger">
@@ -89,6 +98,7 @@ function EditorBody<K extends PolicySection>({ policy, section, saveLabel, valid
           </Button>
         </div>
       </div>
+      )}
       <ConfirmDialog
         open={confirming}
         onClose={() => setConfirming(false)}

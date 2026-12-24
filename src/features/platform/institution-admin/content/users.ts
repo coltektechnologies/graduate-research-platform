@@ -1,6 +1,6 @@
 /** Wording for the dashboard, users, memberships and profile change screens. */
 export const DASHBOARD_TEXT = {
-  title: 'Institution administration',
+  title: 'Administration',
   description: (name: string) => `Tenant governance · ${name}`,
   attentionTitle: (count: number) => `${count} governance ${count === 1 ? 'item needs' : 'items need'} attention`,
   attentionText: 'Pending invitations, profile-change requests, support-access requests and configuration gaps require review.',
@@ -79,6 +79,13 @@ export const INVITE_TEXT = {
   stateValue: 'Active',
   expiry: 'Invitation expiry',
   expiryOptions: [3, 7, 14],
+  expiryFixed: '72 hours (set by the system)',
+  school: 'School / faculty',
+  wholeInstitution: 'Whole institution',
+  programme: 'Programme',
+  wholeDepartment: 'Whole department',
+  pickSchoolFirst: 'Choose a school / faculty first',
+  pickDepartmentFirst: 'Choose a department first',
   days: (n: number) => `${n} days`,
   welcome: 'Welcome note',
   welcomePlaceholder: 'Optional invitation note',

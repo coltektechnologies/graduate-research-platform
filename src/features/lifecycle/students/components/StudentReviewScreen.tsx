@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { CORRECTION_STATUS_LABELS, downloadStoredFile, REVIEW_STATUS_LABELS, ReviewStatusBadge, SUPERVISOR_ROLE_LABELS } from '@/shared/components/lifecycle';
+import { CORRECTION_STATUS_LABELS, REVIEW_STATUS_LABELS, ReviewStatusBadge, SUPERVISOR_ROLE_LABELS, useFileDownload } from '@/shared/components/lifecycle';
 import { Button, buttonClasses, Card, CardHeader, PageHeader, Panel, QueryView, SkeletonDetail } from '@/shared/components/ui';
 import { formatDate, formatDateTime, formatFileSize } from '@/shared/utils/format';
 import { versionLabel } from '@/shared/utils/lifecycle';
@@ -15,6 +15,7 @@ export interface StudentReviewScreenProps extends LinksProps {
 
 /** One reviewer's decision on an exact thesis version (Figma S12). */
 export function StudentReviewScreen({ reviewId, links }: StudentReviewScreenProps) {
+  const download = useFileDownload();
   const query = useMyReview(reviewId);
 
   return (
@@ -65,7 +66,7 @@ export function StudentReviewScreen({ reviewId, links }: StudentReviewScreenProp
                       <span className="type-body-medium text-fg">{review.attachment.name}</span>
                       <span className="type-caption text-fg-muted">{`PDF · ${formatFileSize(review.attachment.sizeBytes)}`}</span>
                     </div>
-                    <Button variant="secondary" size="sm" leftIcon="download" onClick={() => review.attachment && downloadStoredFile(review.attachment)}>
+                    <Button variant="secondary" size="sm" leftIcon="download" onClick={() => review.attachment && download(review.attachment)}>
                       {TEXT.download}
                     </Button>
                   </div>

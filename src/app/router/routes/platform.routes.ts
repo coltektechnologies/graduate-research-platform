@@ -54,16 +54,7 @@ const workspacePages: RouteObject[] = [
 
 /** Signed-in platform pages, shown inside the app shell. */
 export const platformRoutes: RouteObject[] = [
-  {
-    path: PATHS.platform.administration,
-    lazy: lazyPage(() => import('@/app/pages/platform/AdministrationPage')),
-    handle: { title: 'Administration', domain: 'platform' } satisfies RouteMeta,
-  },
-  {
-    path: PATHS.platform.graduation,
-    lazy: lazyPage(() => import('@/app/pages/platform/GraduationQueuePage')),
-    handle: { title: 'Graduation queue', domain: 'platform' } satisfies RouteMeta,
-  },
+  // /app/admin and everything under it belong to the Institution Admin routes below.
   ...toModuleRoutes(navItemsForDomain('platform'), [
     PATHS.platform.administration,
     PATHS.platform.graduation,

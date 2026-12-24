@@ -12,11 +12,6 @@ export {
 export { GraduateSchoolGraduation } from './components/GraduateSchoolGraduation';
 export { GraduateSchoolDefensesQueue } from './components/GraduateSchoolDefensesQueue';
 export {
-  GraduateSchoolExternalDispatch,
-  GraduateSchoolExternalDispatchDetail,
-  GraduateSchoolExternalReportProcessing,
-} from './components/GraduateSchoolExternalDispatch';
-export {
   GraduateSchoolActivateResearchCase,
   GraduateSchoolResearchCaseDetail,
   GraduateSchoolResearchCases,
@@ -35,8 +30,11 @@ export {
 } from './components/GraduateSchoolSupervision';
 export {
   GraduateSchoolAssignExternalExaminer,
+  GraduateSchoolExternalDispatch,
+  GraduateSchoolExternalDispatchDetail,
   GraduateSchoolExternalIdentity,
   GraduateSchoolExternalInvitationRecovery,
   GraduateSchoolExternalInvitations,
-} from './components/GraduateSchoolExternalExaminer';
+  GraduateSchoolExternalReportProcessing,
+} from './components/GraduateSchoolExternalExamination';
 export type { StudentListItem, StudentProfileView } from './api/studentsApi';

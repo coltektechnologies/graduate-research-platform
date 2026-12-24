@@ -190,12 +190,24 @@ const POLICY: TenantPolicy = {
     major: 'external_rereview',
     reexamination: 'external_rereview_required',
   },
-  defenseOutcomes: [
-    { id: 'out_pass', label: 'Pass', category: 'completed', meaning: 'No mandatory post-defense correction stage.' },
-    { id: 'out_minor', label: 'Pass with Minor Corrections', category: 'corrections', meaning: 'Requires post-defense correction clearance.' },
-    { id: 'out_major', label: 'Pass with Major Corrections', category: 'corrections', meaning: 'Requires post-defense correction clearance.' },
-    { id: 'out_redefense', label: 'Re-defense Required', category: 'redefense', meaning: 'Creates an eligibility path for a later defense attempt.' },
-  ],
+  defenseOutcomes: {
+    outcomes: [
+      { id: 'out_pass', label: 'Pass', category: 'completed', meaning: 'No mandatory post-defense correction stage.' },
+      { id: 'out_minor', label: 'Pass with Minor Corrections', category: 'corrections', meaning: 'Requires post-defense correction clearance.' },
+      { id: 'out_major', label: 'Pass with Major Corrections', category: 'corrections', meaning: 'Requires post-defense correction clearance.' },
+      { id: 'out_redefense', label: 'Re-defense Required', category: 'redefense', meaning: 'Creates an eligibility path for a later defense attempt.' },
+      { id: 'out_fail', label: 'Fail', category: 'failed', meaning: 'Ends the defense path without a further attempt.' },
+    ],
+    rules: {
+      panelRequired: true,
+      minimumPanelMembers: 3,
+      minimumPresentMembers: 3,
+      officialReportRequired: true,
+      reDefenseAllowed: true,
+      reDefenseMaximumAttempts: 2,
+      reDefenseClearanceRequired: true,
+    },
+  },
   repository: {
     defaultVisibility: 'institution',
     enabled: { public: true, institution: true, restricted: true, embargoed: true },

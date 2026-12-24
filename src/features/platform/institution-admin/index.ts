@@ -25,6 +25,7 @@ export { RolesScreen } from './components/users/RolesScreen';
 export { UsersScreen } from './components/users/UsersScreen';
 export { BrandingScreen } from './components/workflows/BrandingScreen';
 export { RemindersScreen } from './components/workflows/RemindersScreen';
+export { SupervisionRuleScreen } from './components/workflows/SupervisionRuleScreen';
 export { ExportsScreen } from './components/reports/ExportsScreen';
 export { ReportsScreen } from './components/reports/ReportsScreen';
 export { CorrectionRoutingScreen } from './components/workflows/CorrectionRoutingScreen';

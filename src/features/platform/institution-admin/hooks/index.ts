@@ -1,3 +1,4 @@
+import { getProgrammePolicy, getSupervisionRule, subscribeToBackend, USE_MOCKS } from '@/features/platform/institution-admin/api/live';
 import { useCurrentUser } from '@/shared/hooks/useSession';
 import { useQuery } from '@/shared/hooks/useQuery';
 import {
@@ -79,3 +80,9 @@ export const useTenantAudit = () => {
 };
 
 export const useTenantAuditEvent = (id: string) => useQuery(`ia:audit-event:${id}`, () => getTenantAuditEvent(id), subscribeToTenant);
+
+export const useSupervisionRule = () => useQuery('ia:supervision-rule', getSupervisionRule, subscribeToBackend);
+
+/** Settings the institution configuration applies to one programme. Demo data keeps them on the programme, so this is null there. */
+export const useProgrammePolicy = (qualificationLevel: string) =>
+  useQuery(`ia:programme-policy:${qualificationLevel}`, () => (USE_MOCKS ? Promise.resolve(null) : getProgrammePolicy(qualificationLevel)), subscribeToBackend);

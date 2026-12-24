@@ -256,6 +256,25 @@ export const SUBMISSIONS_TEXT = {
 } as const;
 
 export const SUBMISSION_DETAIL_TEXT = {
+  graduateSchool: {
+    title: 'Graduate School',
+    readyText: 'Your supervisors have cleared this final thesis. Submit it to the Graduate School to start validation and external examination.',
+    submit: 'Submit to Graduate School',
+    confirmTitle: 'Submit this final thesis to the Graduate School?',
+    confirmText: 'The Graduate School receives this exact version. You cannot replace it unless the Graduate School returns it.',
+    submitted: 'Submitted to the Graduate School',
+    status: {
+      received: 'Received by the Graduate School',
+      flagged: 'Flagged by the Graduate School',
+      validated: 'Validated by the Graduate School',
+      returned: 'Returned by the Graduate School',
+      dispatched: 'Dispatched for external examination',
+    } as Record<string, string>,
+    receivedOn: (date: string) => `Received ${date}`,
+    dueBy: (date: string) => `Processing due ${date}`,
+    returnReason: (reason: string) => `Reason: ${reason}`,
+    returnedNext: 'Submit a corrected final thesis for supervisor clearance, then submit it to the Graduate School again.',
+  },
   submittedMeta: (date: string) => `Submitted ${date} · Immutable formal version.`,
   fileMeta: (size: string, when: string) => `PDF · ${size} · Submitted ${when}`,
   locked: 'This submitted file cannot be replaced or edited.',

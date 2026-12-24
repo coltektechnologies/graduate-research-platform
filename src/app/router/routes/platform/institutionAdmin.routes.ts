@@ -7,7 +7,7 @@ const P = PATHS.institutionAdmin;
 
 /** Institution Admin workspace. */
 const pages: RouteObject[] = [
-  platformPage(P.dashboard, 'Institution administration', () => import('@/app/pages/platform/institution-admin/DashboardPage')),
+  platformPage(P.dashboard, 'Administration', () => import('@/app/pages/platform/institution-admin/DashboardPage')),
   platformPage(P.users, 'Users', () => import('@/app/pages/platform/institution-admin/UsersPage')),
   platformPage(P.inviteUser, 'Invite user', () => import('@/app/pages/platform/institution-admin/InviteUserPage')),
   platformPage(P.membership, 'Membership', () => import('@/app/pages/platform/institution-admin/MembershipPage')),
@@ -26,9 +26,10 @@ const pages: RouteObject[] = [
   platformPage(P.terminology, 'Terminology & labels', () => import('@/app/pages/platform/institution-admin/TerminologyPage')),
   platformPage(P.deadlines, 'Review deadlines & escalations', () => import('@/app/pages/platform/institution-admin/DeadlinesPage')),
   platformPage(P.correctionRouting, 'External correction routing', () => import('@/app/pages/platform/institution-admin/CorrectionRoutingPage')),
-  platformPage(P.defenseOutcomes, 'Defense outcome labels', () => import('@/app/pages/platform/institution-admin/DefenseOutcomesPage')),
+  platformPage(P.defenseOutcomes, 'Defense & outcomes', () => import('@/app/pages/platform/institution-admin/DefenseOutcomesPage')),
   platformPage(P.repositoryDefaults, 'Repository visibility defaults', () => import('@/app/pages/platform/institution-admin/RepositoryDefaultsPage')),
   platformPage(P.branding, 'Branding & contacts', () => import('@/app/pages/platform/institution-admin/BrandingPage')),
+  platformPage(P.supervisionRule, 'Supervision rule', () => import('@/app/pages/platform/institution-admin/SupervisionRulePage')),
   platformPage(P.reminders, 'Reminder rules', () => import('@/app/pages/platform/institution-admin/RemindersPage')),
   platformPage(P.reports, 'Reports', () => import('@/app/pages/platform/institution-admin/ReportsPage')),
   platformPage(P.exports, 'Exports', () => import('@/app/pages/platform/institution-admin/ExportsPage')),
