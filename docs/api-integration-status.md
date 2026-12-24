@@ -51,3 +51,19 @@ These screens exist, but the backend has no endpoint for them. They show a "not 
 ## Test accounts
 
 Use the UENR-DEV accounts the backend team issued (Institution Admin, Graduate School Admin, Graduate School Staff, Repository Officer, Student, and a no-access account). Don't start password recovery, email verification, invitations or email-based two-step verification with them. Keep the baseline academic records as they are, and agree any large test changes with the backend team first.
+
+## Live check, 24 December 2026
+
+Read-only check with the UENR-DEV accounts against the live backend. Sign in, session restore, workspace choice and sign out work for each account.
+
+| Account | Workspace | Result |
+|---|---|---|
+| Institution Administrator | Institution Admin | Configuration, schools, departments, programmes, academic years, users (4), audit, support, reminder rules and profile changes all load. |
+| Graduate School Administrator | Graduate School | Every queue loads: cases, students, academics, validation, corrections, external examination, defenses, post-defense, repository, graduation. |
+| Graduate School Staff | Graduate School | Same as the administrator, except the academic directory (`/academics`), which the backend withholds from staff. |
+| Repository Officer | Graduate School | Repository search and processing queue load. |
+
+Findings for the backend team:
+
+- No test account holds `report_exporter`, so `/reports/*` returns 403 for all of them. The dashboard and reports screens show a "restricted" notice in that case.
+- The institution has no students, enrolments or research cases yet, so no workflow beyond the empty queues can be exercised. Student, supervisor and external examiner test accounts are needed for a full cycle.
