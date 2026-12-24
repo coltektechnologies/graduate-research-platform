@@ -49,6 +49,8 @@ export const REPORTS_TEXT = {
   notAssigned: { no_matching_year: 'No matching academic year', overlapping_years: 'Overlapping academic years' },
   empty: 'No figures for this report yet.',
   exportLink: 'Export as CSV',
+  forbiddenTitle: 'Reports are not part of your role',
+  forbiddenText: 'Reading reports needs the report exporter role, which your account does not have. Ask whoever manages roles at your institution if you need these figures.',
   note: 'Reports count records only. Thesis content, reviewer comments and marks are never included.',
 } as const;
 

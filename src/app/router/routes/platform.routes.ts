@@ -40,7 +40,6 @@ export const platformPublicRoutes: RouteObject[] = [
   ...websiteRoutes,
   ...authRoutes,
   platformPage(PATHS.platform.designSystem, 'Design system', () => import('@/app/pages/platform/DesignSystemPage')),
-  platformPage(PATHS.platform.mockSession, 'Sample accounts', () => import('@/app/pages/platform/MockSessionPage')),
 ];
 
 /** Shared workspace pages used by every institution role. */

@@ -8,11 +8,10 @@ import { useCurrentUser } from '@/shared/hooks/useSession';
 import { useToast } from '@/shared/hooks/useToast';
 import { formatDateTime, formatTime } from '@/shared/utils/format';
 import { staggerStyle } from '@/shared/utils/stagger';
-import { endSession, expireSession, logSessionAction, readSessionMessage, supportClock } from '@/features/platform/platform-support/api/supportApi';
+import { endSession, expireSession, readSessionMessage, supportClock } from '@/features/platform/platform-support/api/supportApi';
 import { PS_COMMON, QUEUE_TEXT, SESSION_TEXT } from '@/features/platform/platform-support/content';
 import { useAccessRequest } from '@/features/platform/platform-support/hooks';
 import type { LinksProps, SupportAccessView } from '@/features/platform/platform-support/types';
-import { APP_CONFIG } from '@/shared/config/app';
 
 const TEXT = SESSION_TEXT;
 const LOW_TIME_SECONDS = 300;
@@ -22,22 +21,14 @@ export interface SessionScreenProps extends LinksProps {
 }
 
 function Diagnostics({ session }: { session: SupportAccessView }) {
-  const user = useCurrentUser();
-  const toast = useToast();
-  const log = useMutation(logSessionAction);
   const [running, setRunning] = useState<string | null>(null);
   const [message, setMessage] = useState<string | null>(null);
   // On the backend a session grants one message to read, so the tools become one read action.
-  const tools: readonly string[] = APP_CONFIG.useMocks ? TEXT.tools : [TEXT.readMessage];
+  const tools: readonly string[] = [TEXT.readMessage];
 
   const run = async (action: string) => {
     setRunning(action);
-    if (APP_CONFIG.useMocks) {
-      await log.mutate(user, session.id, action);
-      toast.info(TEXT.toolDone(action));
-    } else {
-      setMessage((await readSessionMessage(session.id)) ?? TEXT.noMessage);
-    }
+    setMessage((await readSessionMessage(session.id)) ?? TEXT.noMessage);
     setRunning(null);
   };
 

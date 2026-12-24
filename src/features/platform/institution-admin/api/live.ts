@@ -1,4 +1,3 @@
-import { policyStore } from '@/mocks';
 import { ENDPOINTS, resolveInstitutionId } from '@/shared/api';
 import type {
   AcademicYear,
@@ -17,10 +16,9 @@ import type {
 import { backendChanges, call, humanise, oneLine, optional, readAll } from '@/features/platform/live/request';
 import type { InstitutionDashboard, InviteMemberInput, MembershipView, ProfileChangeView } from '@/features/platform/institution-admin/types';
 
-export { USE_MOCKS } from '@/features/platform/live/request';
 
 /*
- * Institution Admin on the Gale backend (VITE_ENABLE_MOCKS=false).
+ * Institution Admin on the Gale backend.
  * Backend records are converted here to the shapes the screens already use.
  * Every call is scoped to the institution chosen at sign-in.
  */
@@ -405,9 +403,31 @@ const ROUTE_KEYS = ['approved', 'minor', 'major', 'reexamination'] as const;
 const fromRoute = (route: 'internal_verification' | 'external_re_review' | undefined, fallback: CorrectionRoute): CorrectionRoute =>
   route === 'internal_verification' ? 'internal_verification' : route === 'external_re_review' ? 'external_rereview' : fallback;
 
+/** Starting values for the policy fields the backend does not return. Overwritten by every field it does return. */
+const POLICY_DEFAULTS: TenantPolicy = {
+  id: '',
+  terminology: { externalExaminer: 'External Examiner', school: 'School', department: 'Department', programme: 'Programme', researchCase: 'Research case', defense: 'Defense' },
+  deadlines: { internalReviewDays: 14, externalInvitationDays: 7, externalReportDays: 30, correctionVerificationDays: 7, reminderDays: [7, 2, 0], overdueEveryDays: 3 },
+  correctionRouting: { approved: 'no_correction', minor: 'internal_verification', major: 'external_rereview', reexamination: 'external_rereview_required' },
+  // The five outcomes the backend defines (OUTCOME_KEYS). Labels are replaced by the institution's saved labels.
+  defenseOutcomes: {
+    outcomes: [
+      { id: 'out_pass', label: 'Pass', category: 'completed', meaning: 'No mandatory post-defense correction stage.' },
+      { id: 'out_minor', label: 'Pass with Minor Corrections', category: 'corrections', meaning: 'Requires post-defense correction clearance.' },
+      { id: 'out_major', label: 'Pass with Major Corrections', category: 'corrections', meaning: 'Requires post-defense correction clearance.' },
+      { id: 'out_redefense', label: 'Re-defense Required', category: 'redefense', meaning: 'Opens the path to a later defense attempt.' },
+      { id: 'out_fail', label: 'Fail', category: 'failed', meaning: 'Ends the defense path without a further attempt.' },
+    ],
+    rules: null,
+  },
+  repository: { defaultVisibility: 'institution', enabled: { public: true, institution: true, restricted: true, embargoed: true }, embargoDefaultMonths: 0 },
+  branding: { displayName: '', shortName: '', logoInitials: '', logoUrl: null, graduateSchoolEmail: '', supportEmail: '', phone: '', address: '' },
+  version: 0,
+};
+
 export const getPolicy = async (): Promise<TenantPolicy> => {
   const config = await read<BackendConfiguration>(API.configuration(await requireInstitution()));
-  const defaults = policyStore.get();
+  const defaults = structuredClone(POLICY_DEFAULTS);
   const routes = new Map((config.correctionRouting?.outcomeRoutes ?? []).map((item) => [item.outcome, item.route]));
   const review = config.reminderRules.find((rule) => rule.kind === 'internal_review');
   return {
@@ -542,13 +562,20 @@ type BackendRole = keyof typeof BACKEND_ROLES;
 
 const ACADEMIC_ROLES: readonly BackendRole[] = ['academic_coordinator', 'academic_final_approver', 'academic_directory_reader'];
 
+/** Refused at institution and school scope ("Current institution authority is required"); allowed for a department or programme. */
+const UNIT_ROLES: readonly BackendRole[] = ['academic_coordinator'];
+
 /** Roles an Institution Admin can grant. Students, supervisors and examiners join through academic workflows. */
 export const LIVE_ROLES: TenantRole[] = (Object.keys(BACKEND_ROLES) as BackendRole[]).map((id) => ({
   id,
   label: BACKEND_ROLES[id],
-  scopeLabel: 'Institution',
+  scopeLabel: UNIT_ROLES.includes(id) ? 'Department or programme' : 'Institution',
   group: ACADEMIC_ROLES.includes(id) ? 'academic' : 'administration',
+  needsUnit: UNIT_ROLES.includes(id),
 }));
+
+/** A department or programme chosen for a role that needs one. */
+export interface UnitScope { kind: 'department' | 'programme'; id: string }
 
 type ScopeKind = 'institution' | 'school' | 'department' | 'programme';
 
@@ -649,7 +676,7 @@ export const inviteMember = async (input: InviteMemberInput): Promise<Membership
 };
 
 /** Adds and removes role assignments one at a time, carrying the membership revision forward. */
-export const updateRoles = async (id: string, roleIds: string[], expectedVersion: number): Promise<Membership> => {
+export const updateRoles = async (id: string, roleIds: string[], expectedVersion: number, units: Record<string, UnitScope> = {}): Promise<Membership> => {
   const current = assignments.get(id) ?? [];
   let revision = expectedVersion;
   for (const assignment of current.filter((item) => !roleIds.includes(item.role))) {
@@ -658,7 +685,7 @@ export const updateRoles = async (id: string, roleIds: string[], expectedVersion
   }
   const held = current.map((item) => item.role as string);
   for (const role of roleIds.filter((item) => !held.includes(item))) {
-    const result = await write<{ membershipRevision: number }>(API.userRoles(id), { role, scope: { kind: 'institution' }, expectedRevision: revision }, revision);
+    const result = await write<{ membershipRevision: number }>(API.userRoles(id), { role, scope: units[role] ?? { kind: 'institution' }, expectedRevision: revision }, revision);
     revision = result.membershipRevision;
   }
   return getMembership(id);

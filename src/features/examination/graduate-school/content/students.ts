@@ -47,8 +47,8 @@ export const STUDENTS_TEXT = {
   findProfile: 'Choose a student',
   profileReused: 'The existing student identity is reused. This creates a new enrolment, not a new account.',
   officialNameField: 'Official name',
-  emailField: 'Institutional email',
-  emailHint: 'The student receives an invitation at this address to set up their account.',
+  emailField: "Student's university email",
+  emailHint: 'The invitation to set up the account is sent here.',
   programmeField: 'Programme',
   choose: 'Choose…',
   cohortYear: 'Admission / cohort year',
@@ -71,7 +71,6 @@ export const STUDENTS_TEXT = {
   studentCreatedDescription: (name: string) => `${name} was created and invited to set up their account.`,
   studentCreatedNoEnrolment: (name: string) =>
     `${name} was created, but the enrolment could not be added. Add it from the student’s profile.`,
-  admissionDisabled: 'Student admission is switched off for this environment. Ask the backend team to enable it.',
   missingProfile: 'Choose a student before creating an enrolment.',
   missingProgramme: 'Choose a programme.',
   invalidYear: 'Enter a four-digit year.',

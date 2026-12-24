@@ -11,7 +11,6 @@ import { COMMON_TEXT } from '@/features/platform/platform-admin/content/common';
 import { CREATE_TEXT } from '@/features/platform/platform-admin/content/institutions';
 import type { CreateInstitutionInput, LinksProps } from '@/features/platform/platform-admin/types';
 import { isEmail } from '@/shared/utils/email';
-import { APP_CONFIG } from '@/shared/config/app';
 
 const TEXT = CREATE_TEXT;
 const DAY_MS = 86_400_000;
@@ -21,7 +20,6 @@ const DOMAIN = /^(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z](?:[a-z0-9-]{0,
 const REFERENCE = /^[\w./:-]+$/;
 
 /** Timezone, country and setup defaults are not stored by the backend yet. */
-const MOCK_ONLY = APP_CONFIG.useMocks;
 
 const onDomain = (email: string, domain: string) => email.trim().toLowerCase().endsWith(`@${domain.trim().toLowerCase()}`);
 
@@ -65,8 +63,6 @@ const validate = (values: CreateInstitutionInput): Errors => {
   if (values.lifecycle === 'pilot' && values.pilotEnd <= values.pilotStart) errors.pilotEnd = TEXT.errors.dates;
   return errors;
 };
-
-const toOptions = (values: readonly string[]) => values.map((value) => ({ value, label: value }));
 
 /** Provision a new institution tenant and invite its first admin. */
 export function CreateInstitutionScreen({ links }: LinksProps) {
@@ -170,14 +166,6 @@ export function CreateInstitutionScreen({ links }: LinksProps) {
             onChange={(e) => set('approvalReference', e.target.value)}
             required
           />
-          {MOCK_ONLY && (
-            <>
-              <Select label={TEXT.fields.timezone} options={toOptions(TEXT.timezoneOptions)} value={values.timezone} onChange={(e) => set('timezone', e.target.value)} />
-              <Select label={TEXT.fields.country} options={toOptions(TEXT.countryOptions)} value={values.country} onChange={(e) => set('country', e.target.value)} />
-              <Select label={TEXT.fields.branding} options={toOptions(TEXT.brandingOptions)} value={values.branding} onChange={(e) => set('branding', e.target.value)} />
-              <Select label={TEXT.fields.baseline} options={toOptions(TEXT.baselineOptions)} value={values.baseline} onChange={(e) => set('baseline', e.target.value)} />
-            </>
-          )}
         </Card>
 
         <div className="flex flex-col gap-4 md:flex-row md:items-center">

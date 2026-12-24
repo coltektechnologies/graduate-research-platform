@@ -12,10 +12,8 @@ import { listInstitutions, operationsNow } from '@/features/platform/operations/
 import { DASHBOARD_TEXT, OV_COMMON } from '@/features/platform/operations/content';
 import { useOperationsDashboard } from '@/features/platform/operations/hooks';
 import type { LinksProps } from '@/features/platform/operations/types';
-import { APP_CONFIG } from '@/shared/config/app';
 
 /** The backend does not report user or case totals, so those cards show in preview only. */
-const MOCK_ONLY = APP_CONFIG.useMocks;
 
 const TEXT = DASHBOARD_TEXT;
 
@@ -108,8 +106,6 @@ export function DashboardScreen({ links }: LinksProps) {
             <PlatformStatusBanner services={data.services} refreshedAt={data.refreshedAt} refreshing={dashboard.refreshing} onRefresh={dashboard.refetch} />
             <div className="stagger grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
               <MetricCard style={staggerStyle(0)} icon="institutions" label={TEXT.metrics.institutions} value={data.total} href={links.institutions} />
-              {MOCK_ONLY && <MetricCard style={staggerStyle(1)} icon="users" label={TEXT.metrics.users} value={data.users} />}
-              {MOCK_ONLY && <MetricCard style={staggerStyle(2)} icon="researchCases" label={TEXT.metrics.cases} value={data.researchCases} />}
               <MetricCard
                 style={staggerStyle(3)}
                 icon="health"

@@ -1,4 +1,4 @@
-import { settingsStore } from '@/mocks';
+import { APP_CONFIG } from '@/shared/config/app';
 import { ENDPOINTS } from '@/shared/api';
 import { backendChanges, call, humanise, oneLine, optional, readAll } from '@/features/platform/live/request';
 import type {
@@ -20,10 +20,10 @@ import { daysBetween, pilotDaysRemaining } from '@/shared/utils/platform';
 import { PLATFORM_ROLE_LABELS as ROLE_LABELS } from '@/features/platform/platform-admin/content/staff';
 import type { AttentionItem, AttentionLevel, DashboardSummary, InstitutionView, PilotPortfolio } from '@/features/platform/platform-admin/types';
 
-export { RECENT_VERIFICATION_MESSAGE, USE_MOCKS } from '@/features/platform/live/request';
+export { RECENT_VERIFICATION_MESSAGE } from '@/features/platform/live/request';
 
 /*
- * Platform Admin on the Gale backend (VITE_ENABLE_MOCKS=false).
+ * Platform Admin on the Gale backend.
  * Backend records are converted here to the shapes the screens already use,
  * so the screens do not change. Fields the backend does not provide are left
  * empty and the view is marked `partial`, so screens can hide them.
@@ -447,10 +447,20 @@ interface BackendSettings {
   pilotEndingSoonDays: number;
 }
 
+/** The guardrails the backend applies itself. Shown for reference; only the pilot warning window can change. */
+const SETTINGS_DEFAULTS: PlatformSettings = {
+  security: { platformMfa: 'required', reauthWindowMinutes: 15, staffInviteExpiryHours: 48, suspensionBehaviour: 'end_sessions' },
+  supportElevation: { standingTenantAccess: 'not_permitted', tenantApproval: 'required', maxDurationHours: 4, extension: 'new_request', auditAttribution: 'actual_account' },
+  routing: { academicOwner: 'institution', technicalEscalation: 'platform_support', sharedInbox: APP_CONFIG.supportEmail },
+  operatorContacts: { supportEmail: APP_CONFIG.supportEmail, securityEmail: APP_CONFIG.supportEmail, escalationHours: '' },
+  systemBehaviour: { pilotReminderDays: 7, invitationExpiryHours: 72 },
+  version: 0,
+};
+
 /** The backend keeps one platform setting, the pilot warning window. The rest keep their defaults. */
 export const getSettings = async (): Promise<PlatformSettings> => {
   const settings = await call<BackendSettings>(API.settings);
-  const defaults = settingsStore.get();
+  const defaults = structuredClone(SETTINGS_DEFAULTS);
   return {
     ...defaults,
     systemBehaviour: { ...defaults.systemBehaviour, pilotReminderDays: settings.pilotEndingSoonDays },

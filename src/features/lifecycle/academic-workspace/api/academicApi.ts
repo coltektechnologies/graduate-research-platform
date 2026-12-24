@@ -1,26 +1,8 @@
-import { dataChanges, institutionsTable, MOCK_NOW, mockMutation, mockQuery, MockRequestError } from '@/mocks';
-import { clearancesTable, correctionCyclesTable, researchCasesTable, reviewsTable } from '@/mocks/lifecycle';
+import { dataChanges } from '@/shared/utils/emitter';
 import { ApiError, ENDPOINTS, gale, resolveInstitutionId } from '@/shared/api';
-import { APP_CONFIG } from '@/shared/config/app';
-import {
-  canViewAsAcademic,
-  decideClearance,
-  decideThesisReview,
-  decideTitleReview,
-  hodDepartment,
-  isHodOf,
-  requireAcademicCase,
-  requireClearance,
-  requireReviewer,
-  requireVerifier,
-  supervisorRoleOf,
-  verifyCorrections,
-  type ReviewDecisionInput,
-  type VerificationInput,
-} from '@/mocks/lifecycle/workflow';
+import type { ReviewDecisionInput, VerificationInput } from '@/shared/types/lifecycle';
 import type { Attention, ResearchCase, Review, ReviewStatus, ThesisVersion, TitleEntry } from '@/shared/types/lifecycle';
 import type { SessionUser } from '@/shared/types/platform';
-import { attentionForDue, currentVersion, versionLabel } from '@/shared/utils/lifecycle';
 import type {
   AcademicCaseDetail,
   AcademicCaseRow,
@@ -35,92 +17,14 @@ import type {
 
 /*
  * Internal academic workspace API for supervisors, co-supervisors, committee members
- * and Heads of Department. Backed by the mock lifecycle store, which enforces every
- * permission, until the backend is ready.
+ * and Heads of Department, on the Gale backend. Head of Department clearance waits
+ * for its backend API.
  */
 
 export const subscribeToAcademicWorkspace = dataChanges.subscribe;
 
 /** Reference date for "due tomorrow" style labels. */
-export const academicNow = (): Date => MOCK_NOW;
-
-const ATTENTION_RANK: Record<Attention, number> = { overdue: 3, due_soon: 2, action_required: 1, normal: 0 };
-const mostUrgent = (levels: Attention[]): Attention => levels.reduce<Attention>((worst, level) => (ATTENTION_RANK[level] > ATTENTION_RANK[worst] ? level : worst), 'normal');
-
-const roleOn = (user: SessionUser, researchCase: ResearchCase): AcademicRole | null =>
-  supervisorRoleOf(user, researchCase) ?? (isHodOf(user, researchCase) ? 'hod' : null);
-
-/** Overdue and due-soon work keep their urgency; other decisions are flagged as action required. */
-const workAttention = (dueAt: string | null, decision: boolean): Attention => {
-  const level = attentionForDue(dueAt, MOCK_NOW);
-  return level === 'normal' && decision ? 'action_required' : level;
-};
-
-/** Work waiting for the caller on one case. */
-const workOn = (user: SessionUser, researchCase: ResearchCase): WorkItem[] => {
-  if (researchCase.status !== 'active') return [];
-  const base = { caseId: researchCase.id, studentId: researchCase.studentId, studentName: researchCase.studentName, programme: researchCase.programme };
-  const items: WorkItem[] = [];
-
-  if (user.role === 'SUPERVISOR') {
-    const verifying = correctionCyclesTable.list().filter((cycle) => cycle.caseId === researchCase.id && cycle.verifierId === user.id && cycle.status === 'submitted');
-    const verifyingVersions = new Set(verifying.map((cycle) => cycle.correctedVersionId));
-    for (const review of reviewsTable.list()) {
-      if (review.caseId !== researchCase.id || review.reviewerId !== user.id || review.status !== 'pending') continue;
-      if (review.kind === 'title') {
-        items.push({ ...base, id: `title:${review.id}`, kind: 'title', targetId: review.id, label: 'Research title', dueAt: review.dueAt, attention: workAttention(review.dueAt, true) });
-        continue;
-      }
-      const version = researchCase.versions.find((item) => item.id === review.subjectId);
-      // A corrected version the caller verifies is handled through the correction cycle instead.
-      if (version?.status !== 'internal_review' || verifyingVersions.has(version.id)) continue;
-      items.push({ ...base, id: `thesis:${review.id}`, kind: 'thesis', targetId: review.id, label: versionLabel(version), dueAt: review.dueAt, attention: workAttention(review.dueAt, false) });
-    }
-    for (const cycle of verifying) {
-      items.push({ ...base, id: `correction:${cycle.id}`, kind: 'correction', targetId: cycle.id, label: `Correction cycle ${cycle.number}`, dueAt: cycle.dueAt, attention: workAttention(cycle.dueAt, true) });
-    }
-  }
-
-  if (isHodOf(user, researchCase)) {
-    for (const clearance of clearancesTable.list()) {
-      if (clearance.caseId !== researchCase.id || clearance.status !== 'pending') continue;
-      const version = researchCase.versions.find((item) => item.id === clearance.versionId);
-      items.push({
-        ...base,
-        id: `clearance:${clearance.id}`,
-        kind: 'clearance',
-        targetId: clearance.id,
-        label: version ? `${versionLabel(version)} clearance` : 'Department clearance',
-        dueAt: researchCase.dueAt,
-        attention: workAttention(researchCase.dueAt, true),
-      });
-    }
-  }
-  return items;
-};
-
-const toRow = (user: SessionUser, researchCase: ResearchCase): AcademicCaseRow | null => {
-  const role = roleOn(user, researchCase);
-  if (!role) return null;
-  const work = workOn(user, researchCase);
-  const deadlines = work.map((item) => item.dueAt).filter((due): due is string => Boolean(due)).sort();
-  return {
-    researchCase,
-    role,
-    currentVersion: currentVersion(researchCase),
-    attention: mostUrgent(work.map((item) => item.attention)),
-    dueAt: deadlines[0] ?? null,
-    work,
-  };
-};
-
-const visibleCases = (user: SessionUser): AcademicCaseRow[] =>
-  researchCasesTable
-    .list()
-    .filter((item) => item.status === 'active' && canViewAsAcademic(user, item))
-    .map((item) => toRow(user, item))
-    .filter((row): row is AcademicCaseRow => row !== null)
-    .sort((a, b) => ATTENTION_RANK[b.attention] - ATTENTION_RANK[a.attention] || a.researchCase.studentName.localeCompare(b.researchCase.studentName));
+export const academicNow = (): Date => new Date();
 
 interface BackendCaseRow {
   id: string;
@@ -340,15 +244,11 @@ const toCorrection = (item: BackendCorrection): CorrectionContext['cycle'] => ({
   version: item.revision,
 });
 
-const sortWork = (items: WorkItem[]) =>
-  items.sort((a, b) => ATTENTION_RANK[b.attention] - ATTENTION_RANK[a.attention] || (a.dueAt ?? '9').localeCompare(b.dueAt ?? '9'));
-
 /* ------------------------------------------------------------------ reads */
 
 /** Students and cases the caller supervises, or oversees as Head of Department. */
 export const listAcademicCases = async (user: SessionUser): Promise<AcademicCaseRow[]> => {
-  if (!APP_CONFIG.useMocks) {
-    const role: AcademicRole = user.role === 'HOD' ? 'hod' : 'primary';
+  const role: AcademicRole = user.role === 'HOD' ? 'hod' : 'primary';
     const items = await listBackendCases();
     return Promise.all(items.map(async (item) => {
       const researchCase = toAcademicCase(item);
@@ -371,14 +271,11 @@ export const listAcademicCases = async (user: SessionUser): Promise<AcademicCase
         work: [],
       };
     }));
-  }
-  return mockQuery(() => visibleCases(user), { empty: () => [] });
 };
 
 /** Everything waiting for the caller, most urgent first. */
-export const listWork = async (user: SessionUser): Promise<WorkItem[]> => {
-  if (!APP_CONFIG.useMocks) {
-    const institutionId = await getInstitution();
+export const listWork = async (_user: SessionUser): Promise<WorkItem[]> => {
+  const institutionId = await getInstitution();
     const [reviews, verifications, cases] = await Promise.all([
       gale<BackendPage<BackendReviewRow>>(ENDPOINTS.lifecycle.reviews.list, { institutionId, query: { limit: 100 } }),
       gale<BackendPage<{ id: string; caseId: string; cycleId: string; title: string; status: string; createdAt: string }>>(ENDPOINTS.lifecycle.correctionVerifications.list, { institutionId, query: { limit: 100 } }),
@@ -451,13 +348,10 @@ export const listWork = async (user: SessionUser): Promise<WorkItem[]> => {
       });
     }
     return work;
-  }
-  return mockQuery(() => sortWork(visibleCases(user).flatMap((row) => row.work)), { empty: () => [] });
 };
 
 export const getAcademicDashboard = async (user: SessionUser): Promise<AcademicDashboard> => {
-  if (!APP_CONFIG.useMocks) {
-    const [rows, work] = await Promise.all([listAcademicCases(user), listWork(user)]);
+  const [rows, work] = await Promise.all([listAcademicCases(user), listWork(user)]);
     const reviews = work.filter((item) => item.kind === 'thesis' || item.kind === 'title');
     const corrections = work.filter((item) => item.kind === 'correction');
     return {
@@ -475,39 +369,10 @@ export const getAcademicDashboard = async (user: SessionUser): Promise<AcademicD
       work,
       activity: [],
     };
-  }
-  return mockQuery(() => {
-    const rows = visibleCases(user);
-    const work = sortWork(rows.flatMap((row) => row.work));
-    const reviews = work.filter((item) => item.kind === 'thesis' || item.kind === 'title');
-    const myCycles = correctionCyclesTable.list().filter((cycle) => cycle.verifierId === user.id && cycle.status !== 'cleared');
-    const department = hodDepartment(user);
-    const caseIds = new Set(rows.map((row) => row.researchCase.id));
-    const cleared = clearancesTable.list().filter((item) => caseIds.has(item.caseId) && item.status === 'cleared');
-    return {
-      scope: department ? 'department' : 'supervision',
-      institution: (user.institutionId ? institutionsTable.find(user.institutionId)?.name : undefined) ?? user.context,
-      department,
-      caseCount: rows.length,
-      casesNeedingAttention: rows.filter((row) => row.work.length > 0).length,
-      pendingReviews: reviews.length,
-      reviewsDueSoon: reviews.filter((item) => item.attention === 'due_soon' || item.attention === 'overdue').length,
-      corrections: myCycles.length,
-      correctionsAwaitingVerification: myCycles.filter((cycle) => cycle.status === 'submitted').length,
-      pendingClearances: work.filter((item) => item.kind === 'clearance').length,
-      clearedRecently: cleared.length,
-      work,
-      activity: rows
-        .flatMap((row) => row.researchCase.activity.map((item) => ({ id: item.id, at: item.at, text: item.text, caseId: row.researchCase.id, studentName: row.researchCase.studentName })))
-        .sort((a, b) => b.at.localeCompare(a.at))
-        .slice(0, 6),
-    };
-  });
 };
 
 export const getAcademicCase = async (user: SessionUser, caseId: string): Promise<AcademicCaseDetail> => {
-  if (!APP_CONFIG.useMocks) {
-    const institutionId = await getInstitution();
+  const institutionId = await getInstitution();
     const [detail, rows, supervisors, submissions, reviewPage, correctionPage] = await Promise.all([
       gale<{ id: string; institutionId: string; enrolmentId: string; programmeId: string; currentStage: string; actionOwner: string; nextAction: string; attention: string; revision: number; createdAt: string; updatedAt: string; titleState: string; currentApprovedTitle: string | null }>(ENDPOINTS.lifecycle.cases.detail(caseId), { institutionId }),
       listBackendCases(),
@@ -556,43 +421,17 @@ export const getAcademicCase = async (user: SessionUser, caseId: string): Promis
       work: [],
     };
     return { ...row, reviews: reviewRows, cycles: mappedCycles, clearances: [] };
-  }
-  return mockQuery(() => {
-    const researchCase = requireAcademicCase(user, caseId);
-    const row = toRow(user, researchCase);
-    if (!row) throw new MockRequestError('Research case not found.');
-    return {
-      ...row,
-      reviews: reviewsTable.list().filter((review) => review.caseId === caseId),
-      cycles: correctionCyclesTable
-        .list()
-        .filter((cycle) => cycle.caseId === caseId)
-        .sort((a, b) => b.number - a.number),
-      clearances: clearancesTable
-        .list()
-        .filter((item) => item.caseId === caseId)
-        .sort((a, b) => b.requestedAt.localeCompare(a.requestedAt)),
-    };
-  });
 };
 
 /** The active case for a student, for links that only know the student. */
-export const getStudentCaseId = async (user: SessionUser, studentId: string): Promise<string> => {
-  if (!APP_CONFIG.useMocks) {
-    const row = (await listBackendCases()).find((item) => item.studentProfileId === studentId);
+export const getStudentCaseId = async (_user: SessionUser, studentId: string): Promise<string> => {
+  const row = (await listBackendCases()).find((item) => item.studentProfileId === studentId);
     if (!row) throw new Error('No active research case for this student in your context.');
     return row.id;
-  }
-  return mockQuery(() => {
-    const match = researchCasesTable.list().find((item) => item.studentId === studentId && item.status === 'active' && canViewAsAcademic(user, item));
-    if (!match) throw new MockRequestError('No active research case for this student in your context.');
-    return match.id;
-  });
 };
 
 export const getThesisReview = async (user: SessionUser, reviewId: string): Promise<ThesisReviewContext> => {
-  if (!APP_CONFIG.useMocks) {
-    const institutionId = await getInstitution();
+  const institutionId = await getInstitution();
     const reviewData = await gale<BackendReviewWorkspace>(ENDPOINTS.lifecycle.reviews.detail(reviewId), { institutionId });
     const caseDetail = await getAcademicCase(user, reviewData.caseId);
     const version = caseDetail.researchCase.versions.find((item) => item.id === reviewData.versionId) ?? {
@@ -622,30 +461,10 @@ export const getThesisReview = async (user: SessionUser, reviewId: string): Prom
       committee: [review],
       previous: previousVersion ? { version: previousVersion, reviews: [] } : null,
     };
-  }
-  return mockQuery(() => {
-    const { review, researchCase } = requireReviewer(user, reviewId);
-    if (review.kind !== 'thesis') throw new MockRequestError('Review not found.');
-    const role = roleOn(user, researchCase);
-    const version = researchCase.versions.find((item) => item.id === review.subjectId);
-    if (!role || !version) throw new MockRequestError('Review not found.');
-    const ordered = [...researchCase.versions].sort((a, b) => a.number - b.number);
-    const previousVersion = ordered[ordered.findIndex((item) => item.id === version.id) - 1];
-    const thesisReviews = reviewsTable.list().filter((item) => item.kind === 'thesis');
-    return {
-      review,
-      researchCase,
-      version,
-      role,
-      committee: thesisReviews.filter((item) => item.subjectId === version.id),
-      previous: previousVersion ? { version: previousVersion, reviews: thesisReviews.filter((item) => item.subjectId === previousVersion.id) } : null,
-    };
-  });
 };
 
 export const getTitleReview = async (user: SessionUser, caseId: string): Promise<TitleReviewContext> => {
-  if (!APP_CONFIG.useMocks) {
-    const institutionId = await getInstitution();
+  const institutionId = await getInstitution();
     const [caseDetail, titleView] = await Promise.all([
       getAcademicCase(user, caseId),
       gale<{
@@ -682,19 +501,10 @@ export const getTitleReview = async (user: SessionUser, caseId: string): Promise
       version: titleView.caseRevision,
     } : null;
     return { researchCase: caseDetail.researchCase, entry, review };
-  }
-  return mockQuery(() => {
-    const researchCase = requireAcademicCase(user, caseId);
-    const entry = researchCase.titles.at(-1);
-    if (!entry) throw new MockRequestError('No research title has been proposed for this case.');
-    const review = reviewsTable.list().find((item) => item.kind === 'title' && item.subjectId === entry.id && item.reviewerId === user.id && item.status === 'pending') ?? null;
-    return { researchCase, entry, review };
-  });
 };
 
 export const getCorrection = async (user: SessionUser, cycleId: string): Promise<CorrectionContext> => {
-  if (!APP_CONFIG.useMocks) {
-    const institutionId = await getInstitution();
+  const institutionId = await getInstitution();
     const cycle = await gale<BackendCorrection>(ENDPOINTS.lifecycle.correctionCycles.detail(cycleId), { institutionId });
     const [caseDetail, assigned] = await Promise.all([
       getAcademicCase(user, cycle.caseId),
@@ -711,38 +521,11 @@ export const getCorrection = async (user: SessionUser, cycleId: string): Promise
       correctedVersion,
       canVerify: assigned.items.some((item) => item.cycleId === cycleId && item.status === 'pending'),
     };
-  }
-  return mockQuery(() => {
-    const { cycle, researchCase } = requireVerifier(user, cycleId);
-    const find = (id: string | null) => (id ? (researchCase.versions.find((item) => item.id === id) ?? null) : null);
-    return {
-      cycle,
-      researchCase,
-      sourceVersion: find(cycle.sourceVersionId),
-      correctedVersion: find(cycle.correctedVersionId),
-      canVerify: cycle.verifierId === user.id && cycle.status === 'submitted' && researchCase.status === 'active',
-    };
-  });
 };
 
-export const getClearance = (user: SessionUser, caseId: string): Promise<ClearanceContext> =>
-  mockQuery(() => {
-    const researchCase = requireAcademicCase(user, caseId);
-    const history = clearancesTable
-      .list()
-      .filter((item) => item.caseId === caseId)
-      .sort((a, b) => b.requestedAt.localeCompare(a.requestedAt));
-    const clearance = history[0] ?? null;
-    const version = clearance ? (researchCase.versions.find((item) => item.id === clearance.versionId) ?? null) : null;
-    return {
-      researchCase,
-      clearance,
-      history,
-      version,
-      committee: version ? reviewsTable.list().filter((item) => item.kind === 'thesis' && item.subjectId === version.id) : [],
-      canDecide: clearance?.status === 'pending' && isHodOf(user, researchCase) && researchCase.status === 'active',
-    };
-  });
+/** Head of Department clearance waits for its backend API, so nothing is read yet. */
+export const getClearance = (_user: SessionUser, _caseId: string): Promise<ClearanceContext> =>
+  Promise.reject(new Error('Department clearance is not available yet. It opens once the backend supports Head of Department clearance.'));
 
 /* ----------------------------------------------------------------- writes */
 
@@ -752,7 +535,7 @@ export const getClearance = (user: SessionUser, caseId: string): Promise<Clearan
  * second tab does not overwrite newer comments silently.
  */
 export const saveReviewDraft = async (_user: SessionUser, reviewId: string, comments: string): Promise<void> => {
-  if (APP_CONFIG.useMocks) return;
+  
   const institutionId = await getInstitution();
   const current = await gale<{ draft: { revision: number | null } | null }>(ENDPOINTS.lifecycle.reviews.detail(reviewId), { institutionId });
   await gale(ENDPOINTS.lifecycle.reviews.draft(reviewId), {
@@ -765,7 +548,7 @@ export const saveReviewDraft = async (_user: SessionUser, reviewId: string, comm
 
 /** Adds an immutable supervisor comment to the open title proposal without approving it. */
 export const commentOnTitleProposal = async (_user: SessionUser, caseId: string, comment: string): Promise<void> => {
-  if (APP_CONFIG.useMocks) return;
+  
   const institutionId = await getInstitution();
   const view = await gale<{ caseRevision: number; latestProposal: { id: string; status: string } | null }>(ENDPOINTS.lifecycle.cases.title(caseId), {
     institutionId,
@@ -783,9 +566,8 @@ export const commentOnTitleProposal = async (_user: SessionUser, caseId: string,
   dataChanges.notify();
 };
 
-export const submitThesisDecision = async (user: SessionUser, reviewId: string, input: ReviewDecisionInput, expectedVersion: number) => {
-  if (!APP_CONFIG.useMocks) {
-    const institutionId = await getInstitution();
+export const submitThesisDecision = async (_user: SessionUser, reviewId: string, input: ReviewDecisionInput, _expectedVersion: number) => {
+  const institutionId = await getInstitution();
     const current = await gale<{ revision: number; caseRevision: number }>(ENDPOINTS.lifecycle.reviews.detail(reviewId), { institutionId });
     const decisionPath = input.decision === 'approved'
       ? ENDPOINTS.lifecycle.reviews.approve(reviewId)
@@ -802,13 +584,10 @@ export const submitThesisDecision = async (user: SessionUser, reviewId: string, 
         },
       }),
     );
-  }
-  return mockMutation(() => decideThesisReview(user, reviewId, input), { expectedVersion, currentVersion: () => reviewsTable.get(reviewId).version });
 };
 
-export const submitTitleDecision = async (user: SessionUser, reviewId: string, decision: Exclude<ReviewStatus, 'pending'>, comment: string, expectedVersion: number) => {
-  if (!APP_CONFIG.useMocks) {
-    const [, kind, caseId, proposalId] = reviewId.split(':');
+export const submitTitleDecision = async (_user: SessionUser, reviewId: string, decision: Exclude<ReviewStatus, 'pending'>, comment: string, _expectedVersion: number) => {
+  const [, kind, caseId, proposalId] = reviewId.split(':');
     if (!caseId || !proposalId || (kind !== 'proposal' && kind !== 'amendment')) throw new Error('The title proposal could not be identified. Reload the review and try again.');
     const institutionId = await getInstitution();
     const title = await gale<{ caseRevision: number }>(ENDPOINTS.lifecycle.cases.title(caseId), { institutionId });
@@ -835,13 +614,10 @@ export const submitTitleDecision = async (user: SessionUser, reviewId: string, d
           : { expectedRevision: title.caseRevision, comment: comment.trim() },
       }),
     );
-  }
-  return mockMutation(() => decideTitleReview(user, reviewId, decision, comment), { expectedVersion, currentVersion: () => reviewsTable.get(reviewId).version });
 };
 
-export const submitVerification = async (user: SessionUser, cycleId: string, input: VerificationInput, expectedVersion: number) => {
-  if (!APP_CONFIG.useMocks) {
-    const institutionId = await getInstitution();
+export const submitVerification = async (_user: SessionUser, cycleId: string, input: VerificationInput, _expectedVersion: number) => {
+  const institutionId = await getInstitution();
     const cycle = await gale<BackendCorrection>(ENDPOINTS.lifecycle.correctionCycles.detail(cycleId), { institutionId });
     const assignments = await gale<BackendPage<{ id: string; caseId: string; cycleId: string; status: string }>>(ENDPOINTS.lifecycle.correctionVerifications.list, { institutionId, query: { caseId: cycle.caseId, limit: 100 } });
     const verification = assignments.items.find((item) => item.cycleId === cycleId && item.status === 'pending');
@@ -863,19 +639,10 @@ export const submitVerification = async (user: SessionUser, cycleId: string, inp
         body: { expectedRevision: assignmentRevision.revision, reason },
       }),
     );
-  }
-  return mockMutation(() => verifyCorrections(user, cycleId, input), { expectedVersion, currentVersion: () => correctionCyclesTable.get(cycleId).version });
 };
 
-export const submitClearanceDecision = (user: SessionUser, clearanceId: string, outcome: 'cleared' | 'returned', remarks: string, expectedVersion: number) => {
-  if (!APP_CONFIG.useMocks) return Promise.reject(new Error('The GradFlow API has no Head of Department clearance decision endpoint yet.'));
-  return mockMutation(
-    () => {
-      requireClearance(user, clearanceId);
-      return decideClearance(user, clearanceId, outcome, remarks);
-    },
-    { expectedVersion, currentVersion: () => clearancesTable.get(clearanceId).version },
-  );
+export const submitClearanceDecision = (_user: SessionUser, _clearanceId: string, _outcome: 'cleared' | 'returned', _remarks: string, _expectedVersion: number) => {
+  return Promise.reject(new Error('The GradFlow API has no Head of Department clearance decision endpoint yet.'));
 };
 
 export type { ReviewDecisionInput, VerificationInput };

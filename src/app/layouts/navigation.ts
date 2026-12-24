@@ -135,7 +135,7 @@ export const primaryItemsForRole = (role: RoleKey): NavItem[] =>
     .flatMap((section) => section.items)
     .filter((item) => item.primary);
 
-/** True when the person's backend roles use this item. Mock sessions carry no access and see everything. */
+/** True when the person's backend roles use this item. */
 export const canSeeItem = (user: SessionUser, item: NavItem): boolean =>
   !item.access || !user.access || item.access.some((key) => user.access?.roles.includes(key));
 

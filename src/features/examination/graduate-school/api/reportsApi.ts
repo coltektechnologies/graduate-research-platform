@@ -1,4 +1,4 @@
-import { ENDPOINTS, gale } from '@/shared/api';
+import { ApiError, ENDPOINTS, gale, galeAll } from '@/shared/api';
 
 export interface ReportCount {
   kind: string;
@@ -41,10 +41,36 @@ export interface DashboardCounts {
   attention: Record<string, number>;
 }
 
+interface CaseStageRow {
+  currentStage: string;
+  attention: string;
+}
+
+const tally = (values: readonly string[]): Record<string, number> =>
+  values.reduce<Record<string, number>>((totals, value) => {
+    totals[value] = (totals[value] ?? 0) + 1;
+    return totals;
+  }, {});
+
+/**
+ * Counts from the research cases this person can see. Used when the role may
+ * not read operational reports, which need the backend's report role.
+ */
+async function countVisibleCases(institutionId: string): Promise<DashboardCounts> {
+  const rows = await galeAll<CaseStageRow>(ENDPOINTS.lifecycle.cases.list, { institutionId, query: { limit: 100 } }, 20);
+  return { stages: tally(rows.map((row) => row.currentStage)), attention: tally(rows.map((row) => row.attention)) };
+}
+
+/** Case counts by stage and attention: from the operational report, or from the visible cases when reports are not allowed. */
 export async function getDashboardCounts(institutionId: string): Promise<DashboardCounts> {
-  const [cases, attention] = await Promise.all([
-    getOperationalCounts(institutionId, 'research_cases'),
-    getOperationalCounts(institutionId, 'research_attention'),
-  ]);
-  return { stages: countByStatus(cases), attention: countByStatus(attention) };
+  try {
+    const [cases, attention] = await Promise.all([
+      getOperationalCounts(institutionId, 'research_cases'),
+      getOperationalCounts(institutionId, 'research_attention'),
+    ]);
+    return { stages: countByStatus(cases), attention: countByStatus(attention) };
+  } catch (error) {
+    if (error instanceof ApiError && error.status === 403) return countVisibleCases(institutionId);
+    throw error;
+  }
 }

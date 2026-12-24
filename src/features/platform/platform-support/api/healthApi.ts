@@ -1,6 +1,4 @@
 import type { Incident, PlatformService } from '@/shared/types/platform';
-import { incidentsTable, mockQuery, nowIso, servicesTable, ticketsTable } from '@/mocks';
-import { USE_MOCKS } from '@/features/platform/live/request';
 import { getHealth as getLiveHealth } from '@/features/platform/platform-admin/api/live';
 
 export interface HealthOverview {
@@ -17,24 +15,7 @@ export interface IncidentView {
 }
 
 export const getHealth = (): Promise<HealthOverview> =>
-  !USE_MOCKS
-    ? getLiveHealth()
-    : mockQuery(() => ({
-    services: servicesTable.list(),
-    activeIncidents: incidentsTable.list().filter((incident) => incident.state !== 'resolved'),
-    refreshedAt: nowIso(),
-  }));
+  getLiveHealth();
 
-export const getIncident = (id: string): Promise<IncidentView> =>
-  mockQuery(() => {
-    const incident = incidentsTable.get(id);
-    const service = servicesTable.get(incident.serviceId);
-    return {
-      incident,
-      service,
-      relatedTickets: ticketsTable
-        .list()
-        .filter((ticket) => ticket.investigation.some((entry) => entry.text.includes(incident.reference)))
-        .map(({ id: ticketId, reference, title }) => ({ id: ticketId, reference, title })),
-    };
-  });
+/** The backend has no incident records; live health lists none, so this is not reached. */
+export const getIncident = (_id: string): Promise<IncidentView> => Promise.reject(new Error('Incident records are not available from the backend yet.'));

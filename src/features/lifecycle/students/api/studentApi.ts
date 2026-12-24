@@ -1,45 +1,16 @@
-import { dataChanges, MOCK_NOW, mockMutation, mockQuery, MockRequestError } from '@/mocks';
+import { dataChanges } from '@/shared/utils/emitter';
 import { ApiError, ENDPOINTS, gale, resolveInstitutionId, uploadFile } from '@/shared/api';
-import { APP_CONFIG } from '@/shared/config/app';
-import { clearancesTable, correctionCyclesTable, repositoryRecordsTable, researchCasesTable, reviewsTable } from '@/mocks/lifecycle';
-import {
-  isStudentOf,
-  requireStudentCase,
-  requireStudentCycle,
-  saveCorrectionProgress,
-  saveWorkingDraft,
-  submissionBlocker,
-  submitCorrectedVersion,
-  submitThesis,
-  submitTitle,
-  type CorrectionProgress,
-  type TitleInput,
-} from '@/mocks/lifecycle/workflow';
+import type { CorrectionProgress, TitleInput } from '@/shared/types/lifecycle';
 import type { CorrectionCycle, GraduateSchoolReceipt, ResearchCase, Review, StoredFile, SubmissionKind, ThesisVersion, TitleEntry } from '@/shared/types/lifecycle';
 import type { SessionUser } from '@/shared/types/platform';
-import { caseTitle } from '@/shared/utils/lifecycle';
 import type { StudentCaseDetail, StudentCaseListItem, StudentReviewDetail, StudentReviewRow } from '@/features/lifecycle/students/types';
 
-/* Student case listing uses Gale when backend mode is enabled; other workspace operations still use mocks. */
+/* Student workspace on the Gale backend. */
 
 export const subscribeToStudentWorkspace = dataChanges.subscribe;
 
 /** Reference date for relative labels such as "Due in 2 days". */
-export const studentNow = (): Date => MOCK_NOW;
-
-/** Removes internal-only activity before data reaches the student. */
-const forStudent = (researchCase: ResearchCase): ResearchCase => ({
-  ...researchCase,
-  activity: researchCase.activity.filter((item) => item.studentVisible),
-});
-
-/** A review is shown to the student once it is decided, or while its version is still under review. */
-const visibleReviews = (researchCase: ResearchCase): Review[] =>
-  reviewsTable
-    .list()
-    .filter((review) => review.caseId === researchCase.id && review.kind === 'thesis')
-    .filter((review) => review.status !== 'pending' || researchCase.versions.find((item) => item.id === review.subjectId)?.status === 'internal_review')
-    .map((review) => (review.status === 'pending' ? { ...review, comment: null, attachment: null } : review));
+export const studentNow = (): Date => new Date();
 
 interface ResearchCaseListDto {
   id: string;
@@ -208,17 +179,9 @@ const getAllCaseTimeline = async (institutionId: string, caseId: string): Promis
   }
 };
 
-/** The current student's full mock cases, used by the still mock-backed dashboard. */
+/** The current student's research cases. */
 export const listMyCases = (user: SessionUser): Promise<ResearchCase[]> =>
-  APP_CONFIG.useMocks ? mockQuery(
-    () =>
-      researchCasesTable
-        .list()
-        .filter((item) => isStudentOf(user, item))
-        .sort((a, b) => (a.status === b.status ? b.academicYear.localeCompare(a.academicYear) : a.status === 'active' ? -1 : 1))
-        .map(forStudent),
-    { empty: () => [] },
-  ) : getBackendStudentCases(user);
+  getBackendStudentCases(user);
 
 const getBackendStudentCases = async (user: SessionUser): Promise<ResearchCase[]> => {
   const institutionId = await resolveInstitutionId();
@@ -240,21 +203,8 @@ const getBackendStudentCases = async (user: SessionUser): Promise<ResearchCase[]
 };
 
 /** Current actor-visible case rows for the student case list. */
-export const listVisibleResearchCases = async (user: SessionUser): Promise<StudentCaseListItem[]> => {
-  if (APP_CONFIG.useMocks) {
-    const cases = await listMyCases(user);
-    return cases.map((item) => ({
-      id: item.id,
-      title: caseTitle(item) || 'Research title pending',
-      programme: item.programme,
-      academicYear: item.academicYear,
-      status: item.status,
-      stage: item.stage,
-      actionOwner: item.actionOwner,
-      nextAction: item.nextAction,
-      completedAt: item.completedAt,
-    }));
-  }
+export const listVisibleResearchCases = async (_user: SessionUser): Promise<StudentCaseListItem[]> => {
+  
 
   const institutionId = await resolveInstitutionId();
   if (!institutionId) throw new Error('Select an institution workspace to view research cases.');
@@ -280,27 +230,7 @@ export const listVisibleResearchCases = async (user: SessionUser): Promise<Stude
 };
 
 export const getMyCase = async (user: SessionUser, caseId: string): Promise<StudentCaseDetail> => {
-  if (!APP_CONFIG.useMocks) return getBackendStudentCaseDetail(user, caseId);
-  return mockQuery(() => {
-    const researchCase = requireStudentCase(user, caseId);
-    const title = caseTitle(researchCase);
-    return {
-      researchCase: forStudent(researchCase),
-      reviews: visibleReviews(researchCase),
-      cycles: correctionCyclesTable
-        .list()
-        .filter((cycle) => cycle.caseId === caseId)
-        .sort((a, b) => b.number - a.number),
-      clearance:
-        clearancesTable
-          .list()
-          .filter((item) => item.caseId === caseId)
-          .sort((a, b) => b.requestedAt.localeCompare(a.requestedAt))[0] ?? null,
-      repositoryRecordId:
-        researchCase.status === 'completed' ? (repositoryRecordsTable.list().find((record) => record.title === title && record.author === researchCase.studentName)?.id ?? null) : null,
-      submissionBlocker: submissionBlocker(researchCase),
-    };
-  });
+  return getBackendStudentCaseDetail(user, caseId);
 };
 
 const getBackendStudentCase = async (user: SessionUser, caseId: string, summary?: ResearchCaseListDto): Promise<ResearchCase> =>
@@ -416,8 +346,7 @@ const getBackendStudentCaseDetail = async (
 
 /** Student-visible reviews across every case, newest first. */
 export const listMyReviews = async (user: SessionUser): Promise<StudentReviewRow[]> => {
-  if (!APP_CONFIG.useMocks) {
-    const cases = await getBackendStudentCases(user);
+  const cases = await getBackendStudentCases(user);
     const institutionId = await resolveInstitutionId();
     if (!institutionId) throw new Error('Select an institution workspace to view thesis reviews.');
     const rows = await Promise.all(cases.flatMap((researchCase) =>
@@ -445,28 +374,10 @@ export const listMyReviews = async (user: SessionUser): Promise<StudentReviewRow
       }),
     ));
     return rows.filter((row): row is StudentReviewRow => row !== null).sort((a, b) => b.version.submittedAt.localeCompare(a.version.submittedAt));
-  }
-  return mockQuery(
-    () =>
-      researchCasesTable
-        .list()
-        .filter((item) => isStudentOf(user, item))
-        .flatMap((researchCase) =>
-          visibleReviews(researchCase).map((review) => ({
-            review,
-            caseId: researchCase.id,
-            version: researchCase.versions.find((item) => item.id === review.subjectId)!,
-          })),
-        )
-        .filter((row) => row.version)
-        .sort((a, b) => b.version.submittedAt.localeCompare(a.version.submittedAt) || (b.review.decidedAt ?? '').localeCompare(a.review.decidedAt ?? '')),
-    { empty: () => [] },
-  );
 };
 
 export const getMyReview = async (user: SessionUser, reviewId: string): Promise<StudentReviewDetail> => {
-  if (!APP_CONFIG.useMocks) {
-    const institutionId = await resolveInstitutionId();
+  const institutionId = await resolveInstitutionId();
     if (!institutionId) throw new Error('Select an institution workspace to open this review.');
     const submission = await gale<BackendSubmissionRow & { caseId: string }>(ENDPOINTS.lifecycle.thesisSubmissions.detail(reviewId), { institutionId });
     const detail = await getBackendStudentCaseDetail(user, submission.caseId);
@@ -485,38 +396,16 @@ export const getMyReview = async (user: SessionUser, reviewId: string): Promise<
     if (!version) throw new Error('The submitted thesis version is unavailable.');
     const cycle = detail.cycles.find((item) => item.correctedVersionId === version.id) ?? null;
     return { review, caseId: submission.caseId, version, researchCase: detail.researchCase, cycle };
-  }
-  return mockQuery(() => {
-    const stored = reviewsTable.find(reviewId);
-    if (stored?.kind !== 'thesis') throw new MockRequestError('Review not found.');
-    const researchCase = requireStudentCase(user, stored.caseId);
-    const review = visibleReviews(researchCase).find((item) => item.id === reviewId);
-    const version = researchCase.versions.find((item) => item.id === stored.subjectId);
-    if (!review || !version) throw new MockRequestError('Review not found.');
-    return {
-      review,
-      caseId: researchCase.id,
-      version,
-      researchCase: forStudent(researchCase),
-      cycle: review.cycleId ? (correctionCyclesTable.find(review.cycleId) ?? null) : null,
-    };
-  });
 };
 
-/* Writes. Each passes the record version the screen loaded so stale saves surface as conflicts. */
-
-const caseVersion = (caseId: string) => () => researchCasesTable.get(caseId).version;
-const cycleVersion = (cycleId: string) => () => correctionCyclesTable.get(cycleId).version;
-
 export const proposeTitle = async (
-  user: SessionUser,
+  _user: SessionUser,
   caseId: string,
   input: TitleInput,
-  expectedVersion: number,
+  _expectedVersion: number,
   idempotencyKey?: string,
 ) => {
-  if (!APP_CONFIG.useMocks) {
-    const institutionId = await resolveInstitutionId();
+  const institutionId = await resolveInstitutionId();
     if (!institutionId) throw new Error('Select an institution workspace before submitting a research title.');
     const currentTitle = await gale<{ caseRevision: number; currentApprovedTitle: string | null }>(ENDPOINTS.lifecycle.cases.title(caseId), { institutionId });
     const isAmendment = Boolean(input.note.trim() && currentTitle.currentApprovedTitle);
@@ -528,8 +417,6 @@ export const proposeTitle = async (
         ? { expectedRevision: currentTitle.caseRevision, title: input.title.trim(), reason: input.note.trim() }
         : { expectedRevision: currentTitle.caseRevision, title: input.title.trim() },
     });
-  }
-  return mockMutation(() => submitTitle(user, caseId, input), { expectedVersion, currentVersion: caseVersion(caseId) });
 };
 
 const uploadStudentPdf = async (institutionId: string, caseId: string, file: StoredFile): Promise<string> => {
@@ -550,7 +437,7 @@ const uploadStudentPdf = async (institutionId: string, caseId: string, file: Sto
  * same key returns the same receipt.
  */
 export const submitToGraduateSchool = async (_user: SessionUser, caseId: string, submissionId: string): Promise<GraduateSchoolReceipt> => {
-  if (APP_CONFIG.useMocks) throw new Error('Graduate School handoff needs the live backend.');
+  
   const institutionId = await resolveInstitutionId();
   if (!institutionId) throw new Error('Select an institution workspace before submitting to the Graduate School.');
   const caseDetail = await gale<BackendCaseDetail>(ENDPOINTS.lifecycle.cases.detail(caseId), { institutionId });
@@ -568,8 +455,8 @@ export const submitToGraduateSchool = async (_user: SessionUser, caseId: string,
   return receipt;
 };
 
-export const saveDraft = async (user: SessionUser, caseId: string, file: StoredFile | null, expectedVersion: number, submissionType?: 'DRAFT_THESIS' | 'FINAL_THESIS') => {
-  if (APP_CONFIG.useMocks) return mockMutation(() => saveWorkingDraft(user, caseId, file), { expectedVersion, currentVersion: caseVersion(caseId) });
+export const saveDraft = async (_user: SessionUser, caseId: string, file: StoredFile | null, _expectedVersion: number, submissionType?: 'DRAFT_THESIS' | 'FINAL_THESIS') => {
+  
   const institutionId = await resolveInstitutionId();
   if (!institutionId) throw new Error('Select an institution workspace before saving this draft.');
   const current = await gale<BackendDraftResponse>(ENDPOINTS.lifecycle.cases.workingDraft(caseId), { institutionId });
@@ -580,8 +467,8 @@ export const saveDraft = async (user: SessionUser, caseId: string, file: StoredF
   });
 };
 
-export const submitFormalThesis = async (user: SessionUser, caseId: string, kind: SubmissionKind, file: StoredFile, expectedVersion: number) => {
-  if (APP_CONFIG.useMocks) return mockMutation(() => submitThesis(user, caseId, kind, file), { expectedVersion, currentVersion: caseVersion(caseId) });
+export const submitFormalThesis = async (user: SessionUser, caseId: string, kind: SubmissionKind, file: StoredFile, _expectedVersion: number) => {
+  
   const institutionId = await resolveInstitutionId();
   if (!institutionId) throw new Error('Select an institution workspace before submitting this thesis.');
   const fingerprint = `${file.name}:${file.sizeBytes}:${file.sourceFile?.lastModified ?? 0}`;
@@ -631,7 +518,7 @@ export const submitFormalThesis = async (user: SessionUser, caseId: string, kind
 };
 
 export const saveCorrections = async (user: SessionUser, cycleId: string, progress: CorrectionProgress, expectedVersion: number) => {
-  if (APP_CONFIG.useMocks) return mockMutation(() => saveCorrectionProgress(user, cycleId, progress), { expectedVersion, currentVersion: cycleVersion(cycleId) });
+  
   const institutionId = await resolveInstitutionId();
   if (!institutionId) throw new Error('Select an institution workspace before saving corrections.');
   const cycle = await gale<BackendCorrectionDetail>(ENDPOINTS.lifecycle.correctionCycles.detail(cycleId), { institutionId });
@@ -640,14 +527,8 @@ export const saveCorrections = async (user: SessionUser, cycleId: string, progre
   return cycle;
 };
 
-export const submitCorrections = (user: SessionUser, cycleId: string, progress: CorrectionProgress, expectedVersion: number) =>
-  APP_CONFIG.useMocks ? mockMutation(
-    () => {
-      requireStudentCycle(user, cycleId);
-      return submitCorrectedVersion(user, cycleId, progress);
-    },
-    { expectedVersion, currentVersion: cycleVersion(cycleId) },
-  ) : submitBackendCorrections(user, cycleId, progress);
+export const submitCorrections = (user: SessionUser, cycleId: string, progress: CorrectionProgress, _expectedVersion: number) =>
+  submitBackendCorrections(user, cycleId, progress);
 
 const submitBackendCorrections = async (user: SessionUser, cycleId: string, progress: CorrectionProgress) => {
   const institutionId = await resolveInstitutionId();

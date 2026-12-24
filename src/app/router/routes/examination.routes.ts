@@ -18,13 +18,6 @@ const externalIdentityPage = lazyPage(() => import('@/app/pages/examination/grad
 const assignExternalExaminerPage = lazyPage(() => import('@/app/pages/examination/graduate-school/AssignExternalExaminerPage'));
 const externalInvitationsPage = lazyPage(() => import('@/app/pages/examination/graduate-school/ExternalInvitationsPage'));
 const externalInvitationRecoveryPage = lazyPage(() => import('@/app/pages/examination/graduate-school/ExternalInvitationRecoveryPage'));
-const defensesPage = lazyPage(() => import('@/app/pages/examination/DefensesPage'));
-const defenseCreatePage = lazyPage(() => import('@/app/pages/examination/DefenseCreatePage'));
-const defenseSessionDetailPage = lazyPage(() => import('@/app/pages/examination/DefenseSessionDetailPage'));
-const defenseOutcomePage = lazyPage(() => import('@/app/pages/examination/DefenseOutcomePage'));
-const defenseReschedulePage = lazyPage(() => import('@/app/pages/examination/DefenseReschedulePage'));
-const defenseRedefensePage = lazyPage(() => import('@/app/pages/examination/DefenseRedefensePage'));
-const defenseSessionActionsPage = lazyPage(() => import('@/app/pages/examination/DefenseSessionActionsPage'));
 const repositoryProcessingPage = lazyPage(() => import('@/app/pages/examination/RepositoryProcessingPage'));
 const repositoryRecordProcessingPage = lazyPage(() => import('@/app/pages/examination/RepositoryRecordProcessingPage'));
 
@@ -87,41 +80,6 @@ export const examinationRoutes: RouteObject[] = [
     handle: { title: 'Recover external assignment', domain: 'examination' } satisfies RouteMeta,
   },
   {
-    path: PATHS.examination.defenses,
-    lazy: defensesPage,
-    handle: { title: 'Defenses', domain: 'examination' } satisfies RouteMeta,
-  },
-  {
-    path: PATHS.examination.defenseCreate,
-    lazy: defenseCreatePage,
-    handle: { title: 'Create defense session', domain: 'examination' } satisfies RouteMeta,
-  },
-  {
-    path: PATHS.examination.defenseSessionActions,
-    lazy: defenseSessionActionsPage,
-    handle: { title: 'Postpone or cancel session', domain: 'examination' } satisfies RouteMeta,
-  },
-  {
-    path: PATHS.examination.defenseSession,
-    lazy: defenseSessionDetailPage,
-    handle: { title: 'Defense session', domain: 'examination' } satisfies RouteMeta,
-  },
-  {
-    path: PATHS.examination.defenseOutcome,
-    lazy: defenseOutcomePage,
-    handle: { title: 'Record defense outcome', domain: 'examination' } satisfies RouteMeta,
-  },
-  {
-    path: PATHS.examination.defenseReschedule,
-    lazy: defenseReschedulePage,
-    handle: { title: 'Reschedule defense', domain: 'examination' } satisfies RouteMeta,
-  },
-  {
-    path: PATHS.examination.defenseRedefense,
-    lazy: defenseRedefensePage,
-    handle: { title: 'Create re-defense attempt', domain: 'examination' } satisfies RouteMeta,
-  },
-  {
     path: PATHS.examination.repository,
     lazy: repositoryProcessingPage,
     handle: { title: 'Repository processing', domain: 'examination' } satisfies RouteMeta,
@@ -134,7 +92,6 @@ export const examinationRoutes: RouteObject[] = [
   ...toModuleRoutes(navItemsForDomain('examination'), [
     ...BUILT,
     PATHS.examination.externalAssignments,
-    PATHS.examination.defenses,
     PATHS.examination.repository,
   ]),
 ];

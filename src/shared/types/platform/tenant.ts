@@ -7,6 +7,8 @@ export interface TenantRole {
   /** Where the role applies, e.g. "Institution" or "Department". */
   scopeLabel: string;
   group: 'administration' | 'academic';
+  /** The backend grants it only for one department or programme, so a unit must be chosen. */
+  needsUnit?: boolean;
 }
 
 export type MembershipState = 'active' | 'invited' | 'suspended' | 'deactivated';

@@ -1,35 +1,28 @@
 import { useEffect, useMemo, useState, useSyncExternalStore, type ReactNode } from 'react';
-import { isAuthLive, restoreLiveSession, signOutLive, switchLiveWorkspace } from '@/features/platform/auth';
+import { restoreLiveSession, signOutLive, switchLiveWorkspace } from '@/features/platform/auth';
 import { SessionContext } from '@/shared/hooks/useSession';
-import { sessionStore } from '@/mocks';
+import { sessionStore } from '@/shared/session/sessionStore';
 
 const SESSION_TEXT = {
   restoring: 'Opening Gale…',
 };
 
-/**
- * Provides the signed-in user. With the real backend (VITE_LIVE_API=auth) the
- * session is restored from the backend cookie first; otherwise the mock
- * session is used straight away.
- */
+/** Provides the signed-in user. The session is restored from the backend cookie first. */
 export function SessionProvider({ children }: { children: ReactNode }) {
-  const live = isAuthLive();
-  const [restored, setRestored] = useState(!live);
+  const [restored, setRestored] = useState(false);
   const user = useSyncExternalStore(sessionStore.subscribe, sessionStore.getUser, sessionStore.getUser);
 
   useEffect(() => {
-    if (!live) return;
     void restoreLiveSession().finally(() => setRestored(true));
-  }, [live]);
+  }, []);
 
   const value = useMemo(
     () => ({
       user,
-      signOut: live ? () => void signOutLive() : sessionStore.signOut,
-      switchRole: sessionStore.signInAs,
-      switchWorkspace: live ? switchLiveWorkspace : () => Promise.resolve(),
+      signOut: () => void signOutLive(),
+      switchWorkspace: switchLiveWorkspace,
     }),
-    [user, live],
+    [user],
   );
 
   if (!restored) {

@@ -1,6 +1,6 @@
 import type { AuthErrorCode } from '@/features/platform/auth/types';
 
-/** Error with a code the screens map to a message. Used by both mock and live sign in. */
+/** Error with a code the screens map to a message. */
 export class AuthError extends Error {
   readonly code: AuthErrorCode;
 

@@ -11,5 +11,4 @@ export { PlatformSignInScreen, type PlatformSignInScreenProps } from './componen
 export { ResetLinkSentScreen, type ResetLinkSentScreenProps } from './components/screens/ResetLinkSentScreen';
 export { recoveryUsesCode } from './api/authApi';
 export { restoreLiveSession, signOutLive, switchLiveWorkspace } from './api/session';
-export { isAuthLive } from './config';
 export type { PlatformNextStep, TenantBranding } from './types';

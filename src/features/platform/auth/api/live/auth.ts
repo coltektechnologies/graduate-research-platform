@@ -10,7 +10,7 @@ import type {
 import { AuthError } from '../errors';
 import { endSession, loadSessionUser, NoWorkspaceError } from './session';
 import type { AuthUser, InvitationResponse, LoginResponse } from './types';
-import { sessionStore } from '@/mocks';
+import { sessionStore } from '@/shared/session/sessionStore';
 
 const AUTH = ENDPOINTS.platform.auth;
 

@@ -166,7 +166,7 @@ export const listTickets = async (view: SupportView): Promise<SupportTicket[]> =
 
 export const getTicket = async (id: string, view: SupportView): Promise<SupportTicket> => {
   const institutionId = await institutionFor(view);
-  const detail = await call<TicketDetail>(API.ticket(id), { query: { limit: 100 }, institutionId });
+  const detail = await call<TicketDetail>(API.ticket(id), { query: { limit: 50 }, institutionId });
   return toTicket(detail.ticket, detail.history, institutionId ?? '');
 };
 
@@ -411,7 +411,7 @@ export const listInstitutionAudit = async (institutionName: string | null): Prom
   const items: BackendInstitutionEvent[] = [];
   let after: string | undefined;
   for (let page = 0; page < 10; page += 1) {
-    const result = await call<{ items: BackendInstitutionEvent[]; nextCursor: string | null }>(API.audit, { query: { limit: 100, after }, institutionId });
+    const result = await call<{ items: BackendInstitutionEvent[]; nextCursor: string | null }>(API.audit, { query: { limit: 50, after }, institutionId });
     items.push(...result.items);
     if (!result.nextCursor) break;
     after = result.nextCursor;

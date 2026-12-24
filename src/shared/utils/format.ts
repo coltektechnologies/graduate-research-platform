@@ -1,4 +1,4 @@
-/** Two-letter initials from a display name — "Frederick Owusu-Bonsu" → "FO". */
+/** Two-letter initials from a display name — "Ada Lovelace" → "AL". */
 export const getInitials = (name: string, max = 2): string =>
   name
     .replace(/^(dr|prof|mr|mrs|ms)\.?\s+/i, '')

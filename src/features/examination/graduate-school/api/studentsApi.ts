@@ -1,4 +1,4 @@
-import { ApiError, ENDPOINTS, gale, galeAll } from '@/shared/api';
+import { ENDPOINTS, gale, galeAll } from '@/shared/api';
 import { getAcademicStructure } from './structureApi';
 
 /*
@@ -273,5 +273,4 @@ export const createEnrolment = (
   });
 
 /** True when the backend refused because student admission is switched off for this deployment. */
-export const isAdmissionDisabled = (error: unknown): boolean => error instanceof ApiError && error.status === 503;
 

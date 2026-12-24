@@ -11,7 +11,9 @@ npm run lint:fix   # ESLint with auto-fix
 npm run typecheck  # tsc only
 ```
 
-Copy `.env.example` to `.env` to override API/base settings.
+Copy `.env.example` to `.env.local` (ignored by git) to override API settings.
+
+The app always talks to the Gale backend (https://gradflow-backend.onrender.com/api/docs). There is no mock mode and no sample data: sign in with an account the backend issued. In dev, Vite proxies `/api` to `VITE_API_PROXY_TARGET` so the session cookie stays same-origin. See [docs/api-integration-status.md](docs/api-integration-status.md) for what each screen calls and what the backend does not offer yet.
 
 ## Linting
 
@@ -30,9 +32,10 @@ VS Code users: install the recommended extensions; ESLint fixes run on save via 
 
 | Path | What |
 |---|---|
-| `/` | Landing page (platform under development) |
-| `/design-system` | Living component reference (Figma "Core Review") check light/dark parity here |
-| `/dashboard`, `/cases`, `/reviews`, … | Module placeholders rendered inside the raw app shell |
+| `/` | Public website |
+| `/sign-in`, `/platform/sign-in` | Institution and platform sign in |
+| `/app` | Signed-in area; redirects to the current role's home |
+| `/design-system` | Living component reference (Figma "Core Review"); check light/dark parity here |
 
 ## Where things live
 
@@ -47,7 +50,8 @@ VS Code users: install the recommended extensions; ESLint fixes run on save via 
 | Sidebar items, labels, icons | `src/app/layouts/navigation.ts` |
 | App shell (raw layout) | `src/app/layouts/AppShell.tsx` |
 | Product naming, env, storage keys | `src/shared/config/app.ts` |
-| API client / middleware / endpoints | `src/shared/api` (scaffold only, no live integration) |
+| Backend client, endpoints, errors, uploads | `src/shared/api` (`gale`, `galeAll`, `ENDPOINTS`, `uploadFile`) |
+| Feature API calls | `src/features/<domain>/<feature>/api/` |
 
 ## Team rules
 

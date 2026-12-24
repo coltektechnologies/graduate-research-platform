@@ -1,7 +1,5 @@
-import { dataChanges, mockMutation, mockQuery, MockRequestError } from '@/mocks';
-import { repositoryRecordsTable } from '@/mocks/lifecycle';
+import { dataChanges } from '@/shared/utils/emitter';
 import { ENDPOINTS, gale, resolveInstitutionId } from '@/shared/api';
-import { APP_CONFIG } from '@/shared/config/app';
 import type { RepositoryRecord, StoredFile } from '@/shared/types/lifecycle';
 import type { SessionUser } from '@/shared/types/platform';
 import type { RepositoryFacet, RepositoryFilters } from '@/features/lifecycle/repository/types';
@@ -60,9 +58,6 @@ const PAGE_SIZE = 100;
 const OPEN_ACCESS = 'public';
 
 export const subscribeToRepository = dataChanges.subscribe;
-
-const searchText = (record: RepositoryRecord) =>
-  [record.title, record.author, record.programme, record.department, String(record.year), ...record.supervisors, ...record.keywords].join(' ').toLowerCase();
 
 const requireInstitution = async (): Promise<string> => {
   const institutionId = await resolveInstitutionId();
@@ -151,40 +146,15 @@ const getBackendRecord = async (institutionId: string, recordId: string): Promis
   });
 
 /** Repository records visible to this institution, newest first. */
-export const searchRepository = async (user: SessionUser, filters: RepositoryFilters): Promise<RepositoryRecord[]> => {
-  if (!APP_CONFIG.useMocks) {
-    const institutionId = await requireInstitution();
+export const searchRepository = async (_user: SessionUser, filters: RepositoryFilters): Promise<RepositoryRecord[]> => {
+  const institutionId = await requireInstitution();
     const items = await listBackendRecords(institutionId, filters);
     return items.map(toListRecord).sort((a, b) => b.year - a.year || a.title.localeCompare(b.title));
-  }
-
-  return mockQuery(
-    () => {
-      if (!user.institutionId) return [];
-      const terms = filters.query.trim().toLowerCase().split(/\s+/).filter(Boolean);
-      return repositoryRecordsTable
-        .list()
-        .filter((record) => terms.every((term) => searchText(record).includes(term)))
-        .filter((record) => filters.programme === 'all' || record.programme === filters.programme)
-        .filter((record) => filters.year === 'all' || String(record.year) === filters.year)
-        .filter((record) => filters.access === 'all' || record.access === filters.access)
-        .sort((a, b) => b.year - a.year || a.title.localeCompare(b.title));
-    },
-    { empty: () => [] },
-  );
 };
 
 /** Programme and academic-year filter options supported by the repository API. */
 export const getRepositoryFacets = async (): Promise<{ programmes: RepositoryFacet[]; years: RepositoryFacet[] }> => {
-  if (APP_CONFIG.useMocks) {
-    return mockQuery(() => {
-      const records = repositoryRecordsTable.list();
-      return {
-        programmes: [...new Set(records.map((record) => record.programme))].sort().map((value) => ({ value, label: value })),
-        years: [...new Set(records.map((record) => String(record.year)))].sort().reverse().map((value) => ({ value, label: value })),
-      };
-    });
-  }
+  
 
   const institutionId = await requireInstitution();
   const items = await listBackendRecords(institutionId);
@@ -208,25 +178,12 @@ export const getRepositoryFacets = async (): Promise<{ programmes: RepositoryFac
 };
 
 export const getRepositoryRecord = async (recordId: string): Promise<RepositoryRecord> => {
-  if (!APP_CONFIG.useMocks) return toDetailRecord(await getBackendRecord(await requireInstitution(), recordId));
-  return mockQuery(() => {
-    const record = repositoryRecordsTable.find(recordId);
-    if (!record) throw new MockRequestError('Repository record not found.');
-    return record;
-  });
+  return toDetailRecord(await getBackendRecord(await requireInstitution(), recordId));
 };
 
-/** Returns mock file metadata or opens the backend's short-lived signed URL. */
-export const requestRecordDownload = async (user: SessionUser, recordId: string): Promise<StoredFile | null> => {
-  if (APP_CONFIG.useMocks) {
-    return mockMutation(() => {
-      const record = repositoryRecordsTable.find(recordId);
-      if (!record) throw new MockRequestError('Repository record not found.');
-      if (record.access === 'embargoed') throw new MockRequestError('This thesis is under embargo. Only the record metadata is available.');
-      if (record.access === 'institution' && !user.institutionId) throw new MockRequestError('This thesis is available to institution members only.');
-      return record.file;
-    });
-  }
+/** Opens the backend's short-lived signed URL for the record's file. */
+export const requestRecordDownload = async (_user: SessionUser, recordId: string): Promise<StoredFile | null> => {
+  
 
   const institutionId = await requireInstitution();
   const result = await gale<RepositoryDownloadDto>(ENDPOINTS.examination.repository.download(recordId), {

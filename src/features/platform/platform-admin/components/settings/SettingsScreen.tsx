@@ -15,10 +15,8 @@ import { COMMON_TEXT } from '@/features/platform/platform-admin/content/common';
 import type { LinksProps } from '@/features/platform/platform-admin/types';
 import { useSensitiveAction } from '../common/useSensitiveAction';
 import { isEmail } from '@/shared/utils/email';
-import { APP_CONFIG } from '@/shared/config/app';
 
 /** The backend stores only the pilot warning window, so other settings show in preview only. */
-const MOCK_ONLY = APP_CONFIG.useMocks;
 
 const TEXT = SETTINGS_TEXT;
 type DialogKind = 'contacts' | 'system' | null;
@@ -65,7 +63,7 @@ function SettingsDialog({ kind, settings, onClose }: { kind: DialogKind; setting
             supportEmail: isEmail(contacts.supportEmail) ? undefined : TEXT.invalidEmail,
             securityEmail: isEmail(contacts.securityEmail) ? undefined : TEXT.invalidEmail,
           }
-        : { pilotReminderDays: positive(system.pilotReminderDays), invitationExpiryHours: MOCK_ONLY ? positive(system.invitationExpiryHours) : undefined };
+        : { pilotReminderDays: positive(system.pilotReminderDays), invitationExpiryHours: undefined };
     setErrors(next);
     if (Object.values(next).some(Boolean)) return;
     sensitive.run(() => void submit(settings.version));
@@ -101,9 +99,6 @@ function SettingsDialog({ kind, settings, onClose }: { kind: DialogKind; setting
           ) : (
             <>
               <Input inputMode="numeric" label={TEXT.system.pilotReminder} value={system.pilotReminderDays} error={errors.pilotReminderDays} onChange={(e) => setSystem({ ...system, pilotReminderDays: e.target.value })} />
-              {MOCK_ONLY && (
-                <Input inputMode="numeric" label={TEXT.system.invitationExpiry} value={system.invitationExpiryHours} error={errors.invitationExpiryHours} onChange={(e) => setSystem({ ...system, invitationExpiryHours: e.target.value })} />
-              )}
             </>
           )}
         </form>
@@ -126,9 +121,9 @@ export function SettingsScreen({ links }: LinksProps) {
         {(data) => (
           <div className="flex flex-col gap-5">
             <div className="stagger grid grid-cols-1 gap-4 md:grid-cols-2">
-              {(Object.keys(TEXT.cards) as CardKey[]).filter((key) => MOCK_ONLY || key === 'system').map((key, index) => {
+              {(Object.keys(TEXT.cards) as CardKey[]).filter((key) => key === 'system').map((key, index) => {
                 const card = TEXT.cards[key];
-                const opensPage = key === 'security' || key === 'support';
+                const opensPage = false;
                 const body = (
                   <>
                     <IconTile icon={CARD_ICONS[key]} size="sm" />

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { MockConflictError } from '@/mocks';
+import { VersionConflictError } from '@/shared/utils/conflict';
 import { ApiError } from '@/shared/api';
 import { Button, Card, Input, PageHeader, Panel, QueryView, Select, SkeletonDetail, Textarea } from '@/shared/components/ui';
 import { useToast } from '@/shared/hooks/useToast';
@@ -35,7 +35,7 @@ function RuleForm({ rule, onSaved }: { rule: SupervisionRule; onSaved: () => voi
       setReason('');
       onSaved();
     } catch (error) {
-      const stale = (error instanceof ApiError && error.status === 409) || error instanceof MockConflictError;
+      const stale = (error instanceof ApiError && error.status === 409) || error instanceof VersionConflictError;
       setProblem(stale ? TEXT.conflict : error instanceof Error ? error.message : String(error));
       if (stale) onSaved();
     } finally {

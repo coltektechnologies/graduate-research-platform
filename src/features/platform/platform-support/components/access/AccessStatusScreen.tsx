@@ -1,18 +1,12 @@
-import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ACCESS_STATUS_LABELS, AccessStatusBadge } from '@/shared/components/platform';
-import { Button, buttonClasses, Card, CardHeader, ConfirmDialog, DescriptionList, PageHeader, Panel, QueryView, SkeletonDetail, StepList, Timeline } from '@/shared/components/ui';
+import { buttonClasses, Card, CardHeader, DescriptionList, PageHeader, Panel, QueryView, SkeletonDetail, StepList, Timeline } from '@/shared/components/ui';
 import type { PanelTone } from '@/shared/components/ui/variants';
-import { useMutation } from '@/shared/hooks/useMutation';
-import { useCurrentUser } from '@/shared/hooks/useSession';
-import { useToast } from '@/shared/hooks/useToast';
 import type { AccessRequestStatus } from '@/shared/types/platform';
 import { formatDateTime, formatTime } from '@/shared/utils/format';
-import { withdrawAccess } from '@/features/platform/platform-support/api/supportApi';
 import { ACCESS_STATUS_TEXT, PS_COMMON, QUEUE_TEXT } from '@/features/platform/platform-support/content';
 import { useAccessRequest } from '@/features/platform/platform-support/hooks';
 import type { LinksProps, SupportAccessView } from '@/features/platform/platform-support/types';
-import { APP_CONFIG } from '@/shared/config/app';
 
 const TEXT = ACCESS_STATUS_TEXT;
 
@@ -46,44 +40,9 @@ const stepsFor = (request: SupportAccessView) => {
   ];
 };
 
-function Withdraw({ request }: { request: SupportAccessView }) {
-  const user = useCurrentUser();
-  const toast = useToast();
-  const withdraw = useMutation(withdrawAccess);
-  const [open, setOpen] = useState(false);
-
-  const confirm = async () => {
-    await withdraw.mutate(user, request.id);
-    toast.success(TEXT.withdrawn);
-    setOpen(false);
-  };
-
-  return (
-    <>
-      <Button variant="secondary" size="sm" onClick={() => setOpen(true)}>
-        {TEXT.withdraw}
-      </Button>
-      <ConfirmDialog
-        open={open}
-        onClose={() => setOpen(false)}
-        onConfirm={() => void confirm()}
-        pending={withdraw.pending}
-        tone="warning"
-        icon="closeCircle"
-        title={TEXT.withdrawTitle}
-        description={TEXT.withdrawText}
-        summary={`${request.reference} · ${request.scope}`}
-        confirmLabel={TEXT.withdrawConfirm}
-        confirmVariant="danger"
-        cancelLabel={PS_COMMON.cancel}
-      />
-    </>
-  );
-}
-
 function StateActions({ request, links }: { request: SupportAccessView } & LinksProps) {
   // The backend has no withdraw step; a pending request is left to the institution.
-  if (request.status === 'pending') return APP_CONFIG.useMocks ? <Withdraw request={request} /> : null;
+  if (request.status === 'pending') return null;
   if (request.status === 'active') {
     return (
       <Link to={links.session(request.id)} className={buttonClasses({ size: 'sm' })}>

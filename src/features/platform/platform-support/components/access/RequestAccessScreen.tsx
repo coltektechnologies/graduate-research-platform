@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Button, Card, ConfirmDialog, DescriptionList, Input, PageHeader, Panel, QueryView, Select, SkeletonDetail, Textarea } from '@/shared/components/ui';
+import { Button, Card, ConfirmDialog, DescriptionList, PageHeader, Panel, QueryView, Select, SkeletonDetail, Textarea } from '@/shared/components/ui';
 import { useMutation } from '@/shared/hooks/useMutation';
 import { useCurrentUser } from '@/shared/hooks/useSession';
 import { useToast } from '@/shared/hooks/useToast';
@@ -8,15 +8,13 @@ import { maxAccessMinutes, requestAccess } from '@/features/platform/platform-su
 import { PS_COMMON, QUEUE_TEXT, REQUEST_ACCESS_TEXT } from '@/features/platform/platform-support/content';
 import { useTicket } from '@/features/platform/platform-support/hooks';
 import type { AccessRequestInput, LinksProps, SupportTicketView } from '@/features/platform/platform-support/types';
-import { APP_CONFIG } from '@/shared/config/app';
 import { ACCESS_SCOPE } from '@/features/platform/live/support';
 
 const TEXT = REQUEST_ACCESS_TEXT;
 type Field = keyof AccessRequestInput;
 type Errors = Partial<Record<Field, string>>;
 /** On the backend the scope is fixed to one ticket message, so only the reason and duration are asked for. */
-const MOCK_ONLY = APP_CONFIG.useMocks;
-const REQUIRED: Field[] = MOCK_ONLY ? ['module', 'caseRef', 'scope', 'reason'] : ['reason'];
+const REQUIRED: Field[] = ['reason'];
 
 export interface RequestAccessScreenProps extends LinksProps {
   ticketId: string;
@@ -32,7 +30,7 @@ function RequestForm({ ticket, links }: { ticket: SupportTicketView } & LinksPro
   const [input, setInput] = useState<AccessRequestInput>({
     module: ticket.module,
     caseRef: ticket.caseRef ?? '',
-    scope: MOCK_ONLY ? TEXT.scopeOptions[0] : ACCESS_SCOPE,
+    scope: ACCESS_SCOPE,
     reason: '',
     durationMinutes: durations[0] ?? max,
   });
@@ -64,19 +62,6 @@ function RequestForm({ ticket, links }: { ticket: SupportTicketView } & LinksPro
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
         <Card className="animate-rise flex flex-col gap-4">
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-            {MOCK_ONLY && (
-              <>
-                <Input label={TEXT.fields.module} size="md" value={input.module} error={errors.module} onChange={(e) => set('module', e.target.value)} />
-                <Input label={TEXT.fields.caseRef} size="md" value={input.caseRef} error={errors.caseRef} onChange={(e) => set('caseRef', e.target.value)} />
-                <Select
-                  label={TEXT.fields.scope}
-                  size="md"
-                  options={TEXT.scopeOptions.map((value) => ({ value, label: value }))}
-                  value={input.scope}
-                  onChange={(e) => set('scope', e.target.value)}
-                />
-              </>
-            )}
             <Select
               label={TEXT.fields.duration}
               size="md"
@@ -122,7 +107,6 @@ function RequestForm({ ticket, links }: { ticket: SupportTicketView } & LinksPro
         summary={
           <ul className="flex flex-col gap-1">
             <li>{input.scope}</li>
-            {MOCK_ONLY && <li>{`${input.module} · ${input.caseRef}`}</li>}
             <li>{PS_COMMON.minutes(input.durationMinutes)}</li>
           </ul>
         }

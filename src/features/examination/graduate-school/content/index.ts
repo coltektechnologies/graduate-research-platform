@@ -9,7 +9,6 @@ export const GRADUATE_SCHOOL_DASHBOARD_TEXT = {
   queuesTitle: 'Operational queues',
   openQueue: 'Open',
   error: 'Dashboard counts could not be loaded',
-  restricted: 'Your role cannot read operational reports, so queue counts are hidden.',
 } as const;
 
 /** Headline figures: each sums the case stages it lists. */

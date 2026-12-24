@@ -3,7 +3,7 @@ import type { AccessScope, SessionUser } from '@/shared/types/platform';
 import { useSession } from './useSession';
 
 export interface Access {
-  /** True when the backend returned access details (live mode). Mock sessions allow everything. */
+  /** True when the backend returned access details. */
   live: boolean;
   /** True when the person holds any of these backend role keys. */
   hasRole: (...keys: string[]) => boolean;

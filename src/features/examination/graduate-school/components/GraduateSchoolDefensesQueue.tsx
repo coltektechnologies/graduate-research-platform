@@ -5,7 +5,7 @@ import { ApiError } from '@/shared/api';
 import { humanise, stageLabel } from '@/shared/components/lifecycle';
 import { buttonClasses, Card, EmptyState, PageHeader, Panel, QueryView, StatusBadge, Textarea } from '@/shared/components/ui';
 import { useQuery } from '@/shared/hooks/useQuery';
-import { dataChanges } from '@/mocks';
+import { dataChanges } from '@/shared/utils/emitter';
 import { recordDefenseClearance } from '../api/correctionsApi';
 import { createAttempt, getDefenseQueue, type DefenseEligibility, type DefenseSession } from '../api/defensesApi';
 import { SESSIONS_TEXT } from '../content/defenseSessions';

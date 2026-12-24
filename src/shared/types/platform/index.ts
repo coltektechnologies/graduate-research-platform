@@ -1,4 +1,4 @@
-// Platform types shared by mocks, features and the app shell.
+// Platform types shared by features and the app shell.
 export * from './account';
 export * from './institution';
 export * from './session';

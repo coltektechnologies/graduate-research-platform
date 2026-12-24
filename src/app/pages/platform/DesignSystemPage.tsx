@@ -25,7 +25,6 @@ import {
 } from '@/shared/components/ui';
 import { useToast } from '@/shared/hooks/useToast';
 import { formatDate } from '@/shared/utils/format';
-import { SAMPLE_CASES, type SampleCase } from '@/mocks/designSystem';
 
 function Section({ title, description, children }: { title: string; description?: string; children: ReactNode }) {
   return (
@@ -45,13 +44,30 @@ const TYPE_SCALE = [
   { label: 'Section heading', spec: '18 / 26 · 600', className: 'type-section', sample: 'Needs attention' },
   { label: 'Card heading', spec: '15 / 22 · 600', className: 'type-card-heading', sample: 'Thesis submission' },
   { label: 'Body', spec: '14 / 22 · 400', className: 'type-body', sample: 'Every active case has a current stage, action owner, next action and timing context.' },
-  { label: 'Body medium', spec: '14 / 22 · 500', className: 'type-body-medium', sample: 'Dr. Ama Mensah' },
+  { label: 'Body medium', spec: '14 / 22 · 500', className: 'type-body-medium', sample: 'Dr. Sample Name' },
   { label: 'Label', spec: '12 / 18 · 500', className: 'type-label', sample: 'Institutional email' },
   { label: 'Caption', spec: '11 / 16 · 400', className: 'type-caption text-fg-muted', sample: 'Updated 9 Nov 2026 · 10:42' },
   { label: 'Button', spec: '13 / 18 · 500', className: 'type-button', sample: 'Submit for review' },
 ] as const;
 
 const SPACING = [4, 8, 12, 16, 20, 24, 32, 40, 48, 64] as const;
+
+/** Placeholder rows for reviewing the table component. They are not real people or records. */
+interface SampleCase {
+  id: string;
+  student: string;
+  programme: string;
+  stage: string;
+  status: string;
+  updated: string;
+}
+
+const SAMPLE_CASES: SampleCase[] = [
+  { id: 'RC-0001', student: 'Student A', programme: 'MPhil programme', stage: 'Submission', status: 'Due soon', updated: '2026-01-15' },
+  { id: 'RC-0002', student: 'Student B', programme: 'PhD programme', stage: 'Examination', status: 'In review', updated: '2026-01-12' },
+  { id: 'RC-0003', student: 'Student C', programme: 'MSc programme', stage: 'Defense', status: 'Approved', updated: '2026-01-08' },
+  { id: 'RC-0004', student: 'Student D', programme: 'MPhil programme', stage: 'Corrections', status: 'Overdue', updated: '2026-01-05' },
+];
 
 const CASE_COLUMNS: TableColumn<SampleCase>[] = [
   { key: 'student', header: 'Student', mobile: 'title', cell: (row) => <span className="font-medium">{row.student}</span> },
@@ -162,9 +178,9 @@ export default function DesignSystemPage() {
 
         <Section title="Avatar">
           <div className="flex items-center gap-4">
-            <Avatar name="Frederick Owusu-Bonsu" />
+            <Avatar name="Student Name" />
             <Avatar />
-            <Avatar name="Ama Mensah" size="lg" />
+            <Avatar name="Sample Name" size="lg" />
             <Avatar name="Kwesi Appiah" size="sm" />
           </div>
         </Section>
@@ -182,7 +198,7 @@ export default function DesignSystemPage() {
           <div className="grid items-start gap-4 md:grid-cols-[220px_220px_1fr]">
             <div className="rounded-md bg-sidebar p-1">
               <IdentityBlock
-                name="Frederick Owusu-Bonsu"
+                name="Student Name"
                 roleLabel="Student"
                 context="MPhil CS"
                 profileHref={PATHS.platform.profile}
@@ -193,7 +209,7 @@ export default function DesignSystemPage() {
             <PageHeader title="Graduate School overview" description="2026/2027 academic year" />
           </div>
           <div className="grid gap-4 md:grid-cols-2">
-            <PersonRow name="Dr. Ama Mensah" meta={['Computer Science', 'Machine Learning']} />
+            <PersonRow name="Dr. Sample Name" meta={['Computer Science', 'Machine Learning']} />
             <FileRow name="Final Thesis v3" type="PDF" sizeBytes={5_800_000} updatedAt="2026-10-10" />
           </div>
         </Section>
