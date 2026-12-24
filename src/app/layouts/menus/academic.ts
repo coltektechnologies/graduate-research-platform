@@ -37,6 +37,13 @@ const ITEMS = {
     primary: true,
     description: "Drafts and submissions waiting for your review.",
   },
+  postDefense: {
+    icon: "reviews",
+    title: "Post-defense verification",
+    to: PATHS.academic.postDefenseVerifications,
+    domain: "examination",
+    description: "Corrected final theses to verify after the defense.",
+  },
   repository: {
     icon: "repository",
     title: "Repository",
@@ -52,6 +59,7 @@ export const ACADEMIC_MENU: NavSection[] = flat(
     "dashboard",
     "students",
     "reviews",
+    "postDefense",
     "notifications",
     "repository",
     "support",

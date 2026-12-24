@@ -29,6 +29,8 @@ const pages: RouteObject[] = [
   page(P.reviews, 'Reviews', () => import('@/app/pages/lifecycle/academic/ReviewsPage'), 'Drafts and submissions waiting for your review.'),
   page(P.review, 'Review workspace', () => import('@/app/pages/lifecycle/academic/ReviewPage')),
   page(P.correction, 'Correction verification', () => import('@/app/pages/lifecycle/academic/CorrectionPage')),
+  page(P.postDefenseVerifications, 'Post-defense verification', () => import('@/app/pages/lifecycle/academic/PostDefenseVerificationsPage'), 'Corrected final theses to verify after the defense.'),
+  page(P.postDefenseVerification, 'Post-defense verification', () => import('@/app/pages/lifecycle/academic/PostDefenseVerificationPage')),
   page(P.repository, 'Repository', () => import('@/app/pages/lifecycle/academic/RepositoryPage'), 'Authorized institutional research discovery.'),
   page(P.record, 'Repository record', () => import('@/app/pages/lifecycle/academic/RepositoryRecordPage')),
 ];

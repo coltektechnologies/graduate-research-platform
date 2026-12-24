@@ -15,6 +15,7 @@ import { saveCorrections, submitCorrections, type CorrectionProgress } from '@/f
 import { COMMON, CORRECTIONS_TEXT } from '@/features/lifecycle/students/content';
 import type { CaseScreenProps, StudentLinks } from '@/features/lifecycle/students/types';
 import { CaseFrame } from './CaseFrame';
+import { PostDefenseCorrections } from './PostDefenseCorrections';
 
 const TEXT = CORRECTIONS_TEXT;
 
@@ -199,6 +200,7 @@ export function CorrectionsScreen({ caseId, links }: CaseScreenProps) {
         const history = cycles.filter((cycle) => cycle !== active);
         return (
           <div className="flex flex-col gap-6">
+            <PostDefenseCorrections caseId={researchCase.id} />
             {!active && cycles.length === 0 && <EmptyState icon="clipboardCheck" title={TEXT.noneTitle} description={TEXT.noneText} />}
             {active && <CycleHeader cycle={active} researchCase={researchCase} />}
             {active?.status === 'open' && researchCase.status === 'active' && <OpenCycleEditor key={`${active.id}:${active.version}`} cycle={active} researchCase={researchCase} />}

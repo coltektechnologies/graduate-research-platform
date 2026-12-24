@@ -1,7 +1,8 @@
 import { useParams } from 'react-router-dom';
-import { RepositoryRecordProcessing } from '@/features/examination/repository';
+import { GraduateSchoolRepositoryRecord } from '@/features/examination/graduate-school';
 
 export default function RepositoryRecordProcessingPage() {
-  const { caseId, recordId } = useParams();
-  return <RepositoryRecordProcessing caseId={caseId ?? recordId ?? ''} />;
+  const { recordId, caseId } = useParams();
+  const id = recordId ?? caseId ?? '';
+  return <GraduateSchoolRepositoryRecord key={id} recordId={id} />;
 }
