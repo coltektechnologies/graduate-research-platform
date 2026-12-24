@@ -6,6 +6,9 @@ import { ApiError } from './types';
  */
 const SERVER_FAULT = 'Something went wrong on our side. Try again in a moment.';
 
+/** Setup, role and invitation changes need a password sign-in from the last few minutes (about 10 in testing). */
+const RECENT_SIGN_IN = 'For your security, this change needs a fresh sign-in. Sign out, sign in again, then make the change within the next few minutes.';
+
 const MESSAGES: Record<string, { text: string; specific?: boolean }> = {
   ACCOUNT_UNAVAILABLE: { text: 'This account is not available. Contact your institution administrator.' },
   AUTHENTICATION_REQUIRED: { text: 'Sign in to continue.' },
@@ -26,7 +29,7 @@ const MESSAGES: Record<string, { text: string; specific?: boolean }> = {
   MFA_ENROLLMENT_REQUIRED: { text: 'Set up two-step verification to continue.' },
   PAYLOAD_TOO_LARGE: { text: 'The file is too large.' },
   RATE_LIMITED: { text: 'Too many attempts. Wait a minute and try again.' },
-  RECENT_VERIFICATION_REQUIRED: { text: 'Confirm it is you again before doing this.' },
+  RECENT_VERIFICATION_REQUIRED: { text: RECENT_SIGN_IN },
   RESOURCE_NOT_FOUND: { text: 'This item was not found, or you do not have access to it.' },
   SERVICE_UNAVAILABLE: { text: 'The service is temporarily unavailable. Try again shortly.' },
   SESSION_EXPIRED: { text: 'Your session has expired. Sign in again.' },
@@ -49,6 +52,8 @@ const BY_STATUS: Record<number, string> = {
 
 /** The message to show for a backend error code. */
 export function messageForCode(code: string, status: number, serverMessage?: string): string {
+  // The backend sends a stale recent verification as a plain FORBIDDEN, so recognise it by its wording.
+  if (/recent verification/i.test(serverMessage ?? '')) return RECENT_SIGN_IN;
   const entry = MESSAGES[code];
   if (entry?.specific && serverMessage?.trim()) return serverMessage;
   if (entry) return entry.text;

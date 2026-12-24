@@ -13,6 +13,10 @@ describe('messageForCode', () => {
     expect(messageForCode('SOMETHING_NEW', 418)).toBe('Something went wrong. Try again.');
   });
 
+  it('explains a stale recent verification, which the backend sends as FORBIDDEN', () => {
+    expect(messageForCode('FORBIDDEN', 403, 'Sign in again for recent verification')).toMatch(/fresh sign-in/);
+  });
+
   it('never shows raw text for server faults without a message', () => {
     expect(messageForCode('SOMETHING_NEW', 503)).toMatch(/\w/);
     expect(messageForCode('SOMETHING_NEW', 503)).not.toBe('Something went wrong. Try again.');
