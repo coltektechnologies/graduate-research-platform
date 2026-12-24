@@ -30,7 +30,7 @@ const validate = (draft: Repository) => (draft.enabled[draft.defaultVisibility] 
 export function RepositoryDefaultsScreen({ links }: LinksProps) {
   return (
     <PolicyEditor links={links} section="repository" title={TEXT.title} description={TEXT.description} saveLabel={TEXT.save} describe={describe} validate={validate}>
-      {({ draft, setDraft }) => (
+      {({ draft, setDraft, readOnly }) => (
         <>
           <Card className="flex flex-col gap-3 border-info/20 bg-info-soft">
             <CardHeader className="mb-0" title={TEXT.defaultTitle} />
@@ -39,6 +39,7 @@ export function RepositoryDefaultsScreen({ links }: LinksProps) {
               containerClassName="md:max-w-md"
               options={MODES.filter((mode) => draft.enabled[mode]).map((mode) => ({ value: mode, label: VISIBILITY_LABELS[mode] }))}
               value={draft.defaultVisibility}
+              disabled={readOnly}
               hint={TEXT.defaultHint}
               onChange={(e) => setDraft({ ...draft, defaultVisibility: e.target.value })}
             />
@@ -51,7 +52,7 @@ export function RepositoryDefaultsScreen({ links }: LinksProps) {
                   <Switch
                     label={VISIBILITY_LABELS[mode]}
                     checked={draft.enabled[mode]}
-                    disabled={draft.defaultVisibility === mode}
+                    disabled={readOnly || draft.defaultVisibility === mode}
                     onChange={(checked) => setDraft({ ...draft, enabled: { ...draft.enabled, [mode]: checked } })}
                   />
                   <p className="type-caption text-fg-muted">{VISIBILITY_DESCRIPTIONS[mode]}</p>
@@ -65,6 +66,7 @@ export function RepositoryDefaultsScreen({ links }: LinksProps) {
                 size="md"
                 options={TEXT.embargoOptions.map((months) => ({ value: String(months), label: embargoLabel(months) }))}
                 value={String(draft.embargoDefaultMonths)}
+                disabled={readOnly}
                 onChange={(e) => setDraft({ ...draft, embargoDefaultMonths: Number(e.target.value) })}
               />
             </Card>

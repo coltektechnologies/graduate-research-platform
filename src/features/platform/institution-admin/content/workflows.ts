@@ -49,6 +49,9 @@ export const WORKFLOWS_TEXT = {
   saveAction: 'Save policy',
   noChanges: 'No changes to save.',
   saved: 'Institution policy saved',
+  unavailableTitle: 'Not stored by the backend yet',
+  unavailableText: 'These are the platform defaults, shown for reference. The backend has no setting for this section yet, so it cannot be changed or saved here.',
+  needsBackend: 'Needs backend support',
 } as const;
 
 export const TERMINOLOGY_TEXT = {
@@ -177,6 +180,11 @@ export const BRANDING_TEXT = {
   save: 'Save branding',
   invalidEmail: 'Enter a valid email address.',
   required: 'This field is required.',
+  logoUnavailable: 'Logo upload is not available from the backend yet, so initials are shown.',
+  displayNameNote: 'Recorded by the platform at onboarding. Ask platform support to change it.',
+  officialEmail: 'Official contact email',
+  officialEmailHint: 'Must use the institution’s approved email domain.',
+  contactsUnavailable: 'Graduate School email, phone and address are not stored by the backend yet.',
 } as const;
 
 export const SUPERVISION_RULE_TEXT = {

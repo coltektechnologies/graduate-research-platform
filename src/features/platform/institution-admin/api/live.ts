@@ -434,10 +434,24 @@ export const getPolicy = async (): Promise<TenantPolicy> => {
       ...defaults.branding,
       displayName: config.displayName,
       shortName: config.branding.brandingName ?? config.presentation.brandingName,
+      logoInitials: initialsOf(config.branding.brandingName ?? config.presentation.brandingName ?? config.displayName),
+      logoUrl: null,
       supportEmail: config.branding.officialContactEmail ?? defaults.branding.supportEmail,
     },
     version: config.revision ?? 0,
   };
+};
+
+/** Logo stand-in: a short name is used as is, a long one becomes its initials. */
+const initialsOf = (name: string): string => {
+  const trimmed = name.trim();
+  if (trimmed.length <= 6 && !trimmed.includes(' ')) return trimmed.toUpperCase();
+  return trimmed
+    .split(/\s+/)
+    .filter((word) => /^[A-Z]/.test(word))
+    .map((word) => word[0])
+    .join('')
+    .slice(0, 6);
 };
 
 const plural = (value: string) => (value.endsWith('s') ? value : `${value}s`);
