@@ -5,6 +5,7 @@ export { AcademicReviewsScreen } from './components/AcademicReviewsScreen';
 export { AcademicStudentsScreen } from './components/AcademicStudentsScreen';
 export { ClearanceScreen } from './components/ClearanceScreen';
 export { CorrectionVerificationScreen } from './components/CorrectionVerificationScreen';
+export { PostDefenseVerificationScreen, PostDefenseVerificationsScreen } from './components/PostDefenseVerificationScreen';
 export { ExternalContextScreen } from './components/ExternalContextScreen';
 export { ReviewWorkspaceScreen } from './components/ReviewWorkspaceScreen';
 export { StudentRedirectScreen } from './components/StudentRedirectScreen';

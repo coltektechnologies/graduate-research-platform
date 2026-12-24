@@ -21,6 +21,8 @@ export const GRADUATE_SCHOOL_PATHS = {
   correctionCycles: `${GRADUATE_SCHOOL}/corrections`,
   correctionCycle: `${GRADUATE_SCHOOL}/cases/:caseId/corrections/:cycleId`,
   correctionClearance: `${GRADUATE_SCHOOL}/cases/:caseId/corrections/clearance`,
+  postDefenseCorrections: `${GRADUATE_SCHOOL}/post-defense-corrections`,
+  postDefenseCorrection: `${GRADUATE_SCHOOL}/post-defense-corrections/:cycleId`,
   externalDispatch: `${GRADUATE_SCHOOL}/administration/external-dispatch`,
   externalDispatchDetail: `${GRADUATE_SCHOOL}/administration/external-dispatch/:caseId`,
   externalReport: `${GRADUATE_SCHOOL}/administration/external-dispatch/:caseId/report`,

@@ -16,6 +16,8 @@ export const ACADEMIC_PATHS = {
   reviews: `${ACADEMIC}/reviews`,
   review: `${ACADEMIC}/reviews/:reviewId`,
   correction: `${ACADEMIC}/reviews/corrections/:cycleId`,
+  postDefenseVerifications: `${ACADEMIC}/reviews/post-defense`,
+  postDefenseVerification: `${ACADEMIC}/reviews/post-defense/:assignmentId`,
   clearance: `${ACADEMIC}/students/:studentId/cases/:caseId/clearance`,
   nominateExaminers: `${ACADEMIC}/students/:studentId/cases/:caseId/examiners`,
   repository: `${ACADEMIC}/repository`,

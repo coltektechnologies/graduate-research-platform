@@ -811,7 +811,7 @@ function RecordedOutcome({ institutionId, attempt, nameOf }: { institutionId: st
     try {
       const link = await getAttemptReportLink(institutionId, attempt.id);
       if (tab) tab.location.href = link.downloadUrl;
-      else window.location.href = link.downloadUrl;
+      else window.location.assign(link.downloadUrl);
     } catch (error) {
       tab?.close();
       toast.error(TEXT.attempt.reportFailed, errorText(error));

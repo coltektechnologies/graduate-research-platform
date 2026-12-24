@@ -316,7 +316,7 @@ export function ExaminerAssignment({ assignmentId }: { assignmentId: string }) {
     try {
       const link = await getThesisLink(assignmentId);
       if (tab) tab.location.href = link.downloadUrl;
-      else window.location.href = link.downloadUrl;
+      else window.location.assign(link.downloadUrl);
     } catch (caught) {
       tab?.close();
       toast.error(TEXT.assignment.thesisFailed, errorText(caught));
