@@ -49,6 +49,7 @@ export const GRADUATE_SCHOOL_PATHS = {
   vettingCase: `${GRADUATE_SCHOOL}/administration/vetting/:caseId`,
   examiners: `${GRADUATE_SCHOOL}/administration/examiners`,
   examinerNomination: `${GRADUATE_SCHOOL}/administration/examiners/:nominationId`,
+  finalApprovals: `${GRADUATE_SCHOOL}/administration/final-approval`,
   finalApproval: `${GRADUATE_SCHOOL}/administration/final-approval/:caseId`,
   graduation: `${GRADUATE_SCHOOL}/administration/graduation`,
   closure: `${GRADUATE_SCHOOL}/administration/closure`,

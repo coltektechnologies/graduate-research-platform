@@ -1,183 +1,248 @@
-import { useState, type FormEvent } from 'react';
+import { useRef, useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { PATHS, buildPath } from '@/app/router/paths';
-import { addGraduateSchoolEnrolment } from '@/mocks/graduateSchool';
-import { Button, Card, Input, PageHeader, Select, buttonClasses } from '@/shared/components/ui';
+import { ApiError } from '@/shared/api';
+import { Button, Card, Input, PageHeader, Panel, SegmentedControl, Select, buttonClasses } from '@/shared/components/ui';
 import { useToast } from '@/shared/hooks/useToast';
-import { useGraduateSchoolStudents } from '../hooks/useGraduateSchoolStudents';
+import { clearAcademicStructure } from '../api/structureApi';
 import {
-  DEPARTMENT_OPTIONS,
-  ENROLMENT_STATUS_OPTIONS,
-  PROGRAMME_OPTIONS,
-  SCHOOL_OPTIONS,
-  SEMESTER_OPTIONS,
-  STUDENTS_TEXT as TEXT,
-} from '../content/students';
-import type { EnrolmentStatus, NewStudentEnrolment } from '../types/students';
+  createEnrolment,
+  createStudent,
+  isAdmissionDisabled,
+  type IdentifierKind,
+  type NewEnrolmentInput,
+} from '../api/studentsApi';
+import { STUDENTS_TEXT as TEXT } from '../content/students';
+import { useAcademicStructure, useInstitutionId, useStudentProfile, useStudents } from '../hooks/useStudents';
 
 interface GraduateSchoolAddEnrolmentProps {
+  /** Adds an enrolment to this student. Without it the screen is student intake. */
   studentId?: string;
 }
 
-const isEnrolmentStatus = (value: string): value is EnrolmentStatus =>
-  ENROLMENT_STATUS_OPTIONS.some((option) => option.value === value);
+type Mode = 'new' | 'existing';
 
+interface Errors {
+  student?: string;
+  name?: string;
+  email?: string;
+  programme?: string;
+  cohort?: string;
+  form?: string;
+}
+
+const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const THIS_YEAR = new Date().getFullYear();
+
+const errorMessage = (error: unknown): string => {
+  if (isAdmissionDisabled(error)) return TEXT.admissionDisabled;
+  if (error instanceof ApiError) return error.message;
+  return error instanceof Error ? error.message : String(error);
+};
+
+/** Student intake (new or existing student) and adding an enrolment to a known student. */
 export function GraduateSchoolAddEnrolment({ studentId }: GraduateSchoolAddEnrolmentProps) {
-  const students = useGraduateSchoolStudents();
+  const institutionId = useInstitutionId();
   const navigate = useNavigate();
   const toast = useToast();
+  const structure = useAcademicStructure();
+  const students = useStudents({});
+  const fixedStudent = useStudentProfile(studentId);
+
+  const [mode, setMode] = useState<Mode>(studentId ? 'existing' : 'new');
   const [selectedStudentId, setSelectedStudentId] = useState(studentId ?? '');
-  const [programme, setProgramme] = useState('PhD Computer Science');
-  const [admissionYear, setAdmissionYear] = useState('2026');
-  const [academicYear, setAcademicYear] = useState('2026/2027');
-  const [indexNumber, setIndexNumber] = useState('');
-  const [status, setStatus] = useState<EnrolmentStatus>('Active');
-  const [school, setSchool] = useState('School of Sciences');
-  const [department, setDepartment] = useState('Computer Science & Informatics');
-  const [semester, setSemester] = useState('Semester 1');
-  const [formError, setFormError] = useState('');
-  const selectedStudent = students.find((student) => student.id === (studentId ?? selectedStudentId));
-  const cancelPath = selectedStudent
-    ? buildPath(PATHS.graduateSchool.student, { studentId: selectedStudent.id })
-    : PATHS.graduateSchool.students;
+  const [officialName, setOfficialName] = useState('');
+  const [email, setEmail] = useState('');
+  const [programmeId, setProgrammeId] = useState('');
+  const [cohort, setCohort] = useState(String(THIS_YEAR));
+  const [identifierKind, setIdentifierKind] = useState<IdentifierKind>('index_number');
+  const [identifier, setIdentifier] = useState('');
+  const [errors, setErrors] = useState<Errors>({});
+  const [saving, setSaving] = useState(false);
 
-  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    if (!selectedStudent) {
-      setFormError(TEXT.missingProfile);
-      return;
-    }
+  // Kept across retries of the same submission so the backend never creates twice.
+  const studentKey = useRef(crypto.randomUUID());
+  const enrolmentKey = useRef(crypto.randomUUID());
+  const createdStudentId = useRef<string | null>(null);
 
-    const isDuplicateIndex = students.some((student) =>
-      student.enrolments.some((enrolment) => enrolment.indexNumber.toLowerCase() === indexNumber.trim().toLowerCase()),
-    );
-    if (isDuplicateIndex) {
-      setFormError(TEXT.duplicateIndex);
-      return;
-    }
+  const studentName = studentId
+    ? fixedStudent.data?.name
+    : students.data?.find((item) => item.id === selectedStudentId)?.name;
+  const programmes = (structure.data?.programmes ?? []).filter((item) => item.status === 'active');
+  const isIntake = !studentId;
 
-    const newEnrolment: NewStudentEnrolment = {
-      programme,
-      cohort: admissionYear,
-      admissionYear,
-      academicYear,
-      indexNumber: indexNumber.trim(),
-      status,
-      school,
-      department,
-      semester,
-    };
-    const updatedStudent = addGraduateSchoolEnrolment(selectedStudent.id, newEnrolment);
-    toast.success(TEXT.createdTitle, TEXT.createdDescription(updatedStudent.name));
-    void navigate(buildPath(PATHS.graduateSchool.student, { studentId: updatedStudent.id }));
+  const validate = (): Errors => {
+    const next: Errors = {};
+    if (mode === 'existing' && !(studentId ?? selectedStudentId)) next.student = TEXT.missingProfile;
+    if (mode === 'new' && !officialName.trim()) next.name = TEXT.missingName;
+    if (mode === 'new' && !EMAIL.test(email.trim())) next.email = TEXT.invalidEmail;
+    if (!programmeId) next.programme = TEXT.missingProgramme;
+    if (!/^\d{4}$/.test(cohort)) next.cohort = TEXT.invalidYear;
+    return next;
   };
+
+  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const found = validate();
+    setErrors(found);
+    if (Object.keys(found).length > 0) return;
+
+    const enrolment: NewEnrolmentInput = {
+      programmeId,
+      cohortYear: Number(cohort),
+      identifier: identifier.trim() ? { kind: identifierKind, value: identifier } : undefined,
+    };
+
+    setSaving(true);
+    try {
+      let targetId = studentId ?? selectedStudentId;
+      let name = studentName ?? '';
+
+      if (mode === 'new') {
+        if (!createdStudentId.current) {
+          const created = await createStudent(institutionId, { officialName, institutionalEmail: email, programmeId }, studentKey.current);
+          createdStudentId.current = created.id;
+          name = created.officialName;
+        }
+        targetId = createdStudentId.current;
+        name ||= officialName.trim();
+      }
+
+      try {
+        await createEnrolment(institutionId, targetId, enrolment, enrolmentKey.current);
+      } catch (error) {
+        if (mode === 'new') {
+          toast.warning(TEXT.studentCreatedTitle, TEXT.studentCreatedNoEnrolment(name));
+          void navigate(buildPath(PATHS.graduateSchool.student, { studentId: targetId }));
+          return;
+        }
+        throw error;
+      }
+
+      clearAcademicStructure();
+      if (mode === 'new') toast.success(TEXT.studentCreatedTitle, TEXT.studentCreatedDescription(name));
+      else toast.success(TEXT.createdTitle, TEXT.createdDescription(name));
+      void navigate(buildPath(PATHS.graduateSchool.student, { studentId: targetId }));
+    } catch (error) {
+      setErrors({ form: errorMessage(error) });
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const cancelPath = studentId ? buildPath(PATHS.graduateSchool.student, { studentId }) : PATHS.graduateSchool.students;
+  const title = isIntake ? TEXT.intakeTitle : TEXT.addEnrolmentTitle;
 
   return (
     <div className="flex animate-rise flex-col gap-6">
       <PageHeader
-        title={TEXT.addEnrolmentTitle}
-        description={TEXT.addEnrolmentDescription}
+        title={title}
+        description={isIntake ? TEXT.intakeDescription : TEXT.addEnrolmentDescription}
         breadcrumbs={[
           { label: TEXT.title, to: PATHS.graduateSchool.students },
-          ...(selectedStudent
-            ? [{ label: selectedStudent.name, to: buildPath(PATHS.graduateSchool.student, { studentId: selectedStudent.id }) }]
-            : []),
-          { label: TEXT.addEnrolmentTitle },
+          ...(studentId && studentName ? [{ label: studentName, to: buildPath(PATHS.graduateSchool.student, { studentId }) }] : []),
+          { label: title },
         ]}
-        actions={<span className="rounded-pill bg-info-soft px-3 py-1.5 text-caption font-medium text-info">{TEXT.existingProfile}</span>}
       />
 
-      {!studentId && (
-        <Select
-          label={TEXT.selectProfile}
+      {isIntake && (
+        <SegmentedControl<Mode>
+          ariaLabel={TEXT.intakeTitle}
           options={[
-            { value: '', label: TEXT.findProfile },
-            ...students.map((student) => ({ value: student.id, label: `${student.name} · ${student.studentIdentifier}` })),
+            { value: 'new', label: TEXT.modeNew },
+            { value: 'existing', label: TEXT.modeExisting },
           ]}
-          value={selectedStudentId}
-          onChange={(event) => {
-            setSelectedStudentId(event.target.value);
-            setFormError('');
+          value={mode}
+          onChange={(value) => {
+            setMode(value);
+            setErrors({});
           }}
-          required
         />
       )}
 
-      <Card padding="lg" className="border-info/20 bg-info-soft">
-        {selectedStudent ? (
-          <>
-            <h2 className="text-body font-semibold text-info">{TEXT.profileFound(selectedStudent.name)}</h2>
-            <p className="mt-2 text-body text-fg">{TEXT.profileReused}</p>
-          </>
-        ) : (
-          <p className="text-body text-info">{TEXT.findProfile}</p>
-        )}
-      </Card>
+      {structure.status === 'success' && programmes.length === 0 && (
+        <Panel tone="warning" size="sm">
+          {TEXT.noProgrammes}
+        </Panel>
+      )}
 
-      <form onSubmit={handleSubmit} className="flex flex-col gap-6">
-        <Card padding="lg">
+      <form onSubmit={(event) => void handleSubmit(event)} className="flex flex-col gap-6" noValidate>
+        <Card padding="lg" className="flex flex-col gap-5">
+          {mode === 'existing' && !studentId && (
+            <Select
+              label={TEXT.selectProfile}
+              placeholder={TEXT.findProfile}
+              options={(students.data ?? []).map((item) => ({ value: item.id, label: `${item.name} · ${item.programme}` }))}
+              value={selectedStudentId}
+              onChange={(event) => setSelectedStudentId(event.target.value)}
+              error={errors.student}
+              searchable
+              required
+            />
+          )}
+          {mode === 'existing' && (studentId ?? selectedStudentId) && <p className="text-caption text-fg-muted">{TEXT.profileReused}</p>}
+
           <div className="grid gap-x-6 gap-y-5 sm:grid-cols-2">
+            {mode === 'new' && (
+              <>
+                <Input
+                  label={TEXT.officialNameField}
+                  value={officialName}
+                  onChange={(event) => setOfficialName(event.target.value)}
+                  error={errors.name}
+                  maxLength={200}
+                  required
+                />
+                <Input
+                  label={TEXT.emailField}
+                  type="email"
+                  value={email}
+                  onChange={(event) => setEmail(event.target.value)}
+                  hint={TEXT.emailHint}
+                  error={errors.email}
+                  maxLength={320}
+                  required
+                />
+              </>
+            )}
             <Select
               label={TEXT.programmeField}
-              options={PROGRAMME_OPTIONS}
-              value={programme}
-              onChange={(event) => setProgramme(event.target.value)}
+              placeholder={TEXT.choose}
+              options={programmes.map((item) => ({ value: item.id, label: `${item.name} (${item.code})` }))}
+              value={programmeId}
+              onChange={(event) => setProgrammeId(event.target.value)}
+              error={errors.programme}
+              disabled={structure.status !== 'success'}
               required
             />
             <Input
-              label={TEXT.admissionYear}
-              value={admissionYear}
-              onChange={(event) => setAdmissionYear(event.target.value)}
+              label={TEXT.cohortYear}
+              value={cohort}
+              onChange={(event) => setCohort(event.target.value.replace(/\D/g, ''))}
               inputMode="numeric"
+              maxLength={4}
+              error={errors.cohort}
               required
+            />
+            <Select<IdentifierKind>
+              label={TEXT.identifierKind}
+              options={TEXT.identifierKinds.map((item) => ({ value: item.value, label: item.label }))}
+              value={identifierKind}
+              onChange={(event) => setIdentifierKind(event.target.value)}
             />
             <Input
-              label={TEXT.academicYear}
-              value={academicYear}
-              onChange={(event) => setAcademicYear(event.target.value)}
-              required
-            />
-            <Input
-              label={TEXT.indexNumber}
-              value={indexNumber}
-              onChange={(event) => {
-                setIndexNumber(event.target.value);
-                setFormError('');
-              }}
-              required
-            />
-            <Select
-              label={TEXT.enrolmentStatus}
-              options={ENROLMENT_STATUS_OPTIONS}
-              value={status}
-              onChange={(event) => {
-                if (isEnrolmentStatus(event.target.value)) setStatus(event.target.value);
-              }}
-              required
-            />
-            <Select
-              label={TEXT.school}
-              options={SCHOOL_OPTIONS}
-              value={school}
-              onChange={(event) => setSchool(event.target.value)}
-              required
-            />
-            <Select
-              label={TEXT.department}
-              options={DEPARTMENT_OPTIONS}
-              value={department}
-              onChange={(event) => setDepartment(event.target.value)}
-              required
-            />
-            <Select
-              label={TEXT.semester}
-              options={SEMESTER_OPTIONS}
-              value={semester}
-              onChange={(event) => setSemester(event.target.value)}
-              required
+              label={TEXT.identifierValue}
+              value={identifier}
+              onChange={(event) => setIdentifier(event.target.value)}
+              hint={TEXT.identifierHint}
+              maxLength={64}
             />
           </div>
-          {formError && <p role="alert" className="mt-4 text-caption text-danger">{formError}</p>}
+          {errors.form && (
+            <p role="alert" className="text-caption text-danger">
+              {errors.form}
+            </p>
+          )}
         </Card>
 
         <div className="grid gap-4 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center">
@@ -188,7 +253,9 @@ export function GraduateSchoolAddEnrolment({ studentId }: GraduateSchoolAddEnrol
             <Link to={cancelPath} className={buttonClasses({ variant: 'secondary' })}>
               {TEXT.cancel}
             </Link>
-            <Button type="submit">{TEXT.create}</Button>
+            <Button type="submit" loading={saving}>
+              {mode === 'new' ? TEXT.createStudent : TEXT.create}
+            </Button>
           </div>
         </div>
       </form>

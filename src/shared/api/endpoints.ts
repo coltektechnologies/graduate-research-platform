@@ -99,6 +99,12 @@ export const ENDPOINTS = {
     },
   },
   lifecycle: {
+    academics: {
+      list: '/academics',
+      detail: (id: string) => `/academics/${encodeURIComponent(id)}`,
+      assignments: (id: string) => `/academics/${encodeURIComponent(id)}/assignments`,
+      externalAssignments: (identityId: string) => `/academics/external-examiners/${encodeURIComponent(identityId)}/assignments`,
+    },
     students: {
       list: '/students',
       detail: (id: string) => `/students/${encodeURIComponent(id)}`,
@@ -230,6 +236,20 @@ export const ENDPOINTS = {
       requestChanges: (id: string) => `/post-defense-verifications/${encodeURIComponent(id)}/request-further-changes`,
     },
     academicFinalApproval: (caseId: string) => `/research-cases/${encodeURIComponent(caseId)}/academic-final-approval`,
+    academicFinalApprovalFile: (caseId: string) => `/research-cases/${encodeURIComponent(caseId)}/academic-final-approval/file`,
+    graduation: {
+      queue: '/graduation/queue',
+      records: '/graduation/records',
+      bulk: '/graduation/bulk',
+      preview: (enrolmentId: string) => `/graduation/${encodeURIComponent(enrolmentId)}`,
+      record: (enrolmentId: string) => `/graduation/${encodeURIComponent(enrolmentId)}/record`,
+    },
+    holds: {
+      list: (enrolmentId: string) => `/enrolments/${encodeURIComponent(enrolmentId)}/holds`,
+      place: (enrolmentId: string) => `/enrolments/${encodeURIComponent(enrolmentId)}/holds`,
+      clear: (enrolmentId: string, holdId: string) =>
+        `/enrolments/${encodeURIComponent(enrolmentId)}/holds/${encodeURIComponent(holdId)}/clear`,
+    },
     repository: {
       list: '/repository/records',
       processingQueue: '/repository/processing-queue',

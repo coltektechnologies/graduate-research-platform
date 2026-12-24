@@ -135,3 +135,28 @@ export async function galeRequest<T>(
 export async function gale<T>(path: string, options?: GaleRequestOptions): Promise<T> {
   return (await galeRequest<T>(path, options)).data;
 }
+
+/** One page of a cursor list, as every Gale list operation returns it. */
+export interface GalePage<T> {
+  items: T[];
+  page?: { count?: number; hasNextPage: boolean; nextCursor: string | null };
+  /** Some lists put the cursor at the top level instead of under `page`. */
+  nextCursor?: string | null;
+}
+
+/**
+ * Reads every page of a cursor list (100 rows a page unless `query.limit` says otherwise), up to `maxPages`.
+ * Keep filters unchanged between pages, as the backend requires.
+ */
+export async function galeAll<T>(path: string, options: GaleRequestOptions = {}, maxPages = 20): Promise<T[]> {
+  const items: T[] = [];
+  let cursor: string | undefined;
+  for (let index = 0; index < maxPages; index += 1) {
+    const page = await gale<GalePage<T>>(path, { ...options, query: { limit: 100, ...options.query, cursor } });
+    items.push(...page.items);
+    const next = page.page ? (page.page.hasNextPage ? page.page.nextCursor : null) : page.nextCursor;
+    if (!next) break;
+    cursor = next;
+  }
+  return items;
+}
