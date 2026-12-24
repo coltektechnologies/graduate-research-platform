@@ -1,12 +1,12 @@
-import { useState } from 'react';
-import { ENDPOINTS } from '@/shared/api';
+import { useState, type ReactNode } from 'react';
+import { ApiError, ENDPOINTS } from '@/shared/api';
 import { humanise, useFileDownload } from '@/shared/components/lifecycle';
-import { Button, EmptyState, Input, StatusBadge } from '@/shared/components/ui';
+import { Button, ConfirmDialog, EmptyState, Input, StatusBadge } from '@/shared/components/ui';
 import { useToast } from '@/shared/hooks/useToast';
 import { isEmail } from '@/shared/utils/email';
 import { searchExaminers, type ExaminerChoice, type ExaminerSearch } from '../api/externalApi';
 import { EXTERNAL_STATUS, EXTERNAL_TEXT } from '../content/external';
-import { dateInput, errorText, type useDeadlines } from './examinationHelpers';
+import { dateInput, errorText, useRetryKey, type useDeadlines } from './examinationHelpers';
 
 /* Components shared by the external examination and correction screens. */
 
@@ -148,3 +148,75 @@ export function ThesisButton({ versionId, filename }: { versionId: string; filen
   );
 }
 
+/** A button that opens a confirm dialog and runs one command, with pending state, a retry key and error handling. */
+export function CommandButton({
+  children,
+  title,
+  description,
+  run,
+  success,
+  tone = 'info',
+  variant = 'primary',
+  disabled = false,
+  body,
+  onDone,
+  confirmLabel = 'Confirm',
+  size,
+}: {
+  children: ReactNode;
+  title: string;
+  description: string;
+  run: (key: string) => Promise<unknown>;
+  success: string;
+  tone?: 'info' | 'warning';
+  variant?: 'primary' | 'secondary' | 'danger';
+  disabled?: boolean;
+  body?: ReactNode;
+  onDone: () => void;
+  confirmLabel?: string;
+  size?: 'sm' | 'md';
+}) {
+  const toast = useToast();
+  const retry = useRetryKey();
+  const [open, setOpen] = useState(false);
+  const [pending, setPending] = useState(false);
+
+  const confirm = async () => {
+    setPending(true);
+    try {
+      await run(retry.keyFor(title));
+      retry.done();
+      setOpen(false);
+      toast.success(success);
+      onDone();
+    } catch (error) {
+      setOpen(false);
+      toast.error(title, errorText(error));
+      if (error instanceof ApiError && error.status === 409) onDone();
+    } finally {
+      setPending(false);
+    }
+  };
+
+  return (
+    <>
+      <Button variant={variant} size={size} onClick={() => setOpen(true)}>
+        {children}
+      </Button>
+      <ConfirmDialog
+        open={open}
+        onClose={() => setOpen(false)}
+        onConfirm={() => void confirm()}
+        pending={pending}
+        confirmDisabled={disabled}
+        tone={tone === 'warning' ? 'warning' : 'info'}
+        icon={tone === 'warning' ? 'warning' : 'sliders'}
+        title={title}
+        description={description}
+        confirmLabel={confirmLabel}
+      >
+        {body}
+      </ConfirmDialog>
+    </>
+  );
+}
