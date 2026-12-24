@@ -1,4 +1,3 @@
-import { policyStore } from '@/mocks';
 import { ENDPOINTS, resolveInstitutionId } from '@/shared/api';
 import type {
   AcademicYear,
@@ -17,10 +16,9 @@ import type {
 import { backendChanges, call, humanise, oneLine, optional, readAll } from '@/features/platform/live/request';
 import type { InstitutionDashboard, InviteMemberInput, MembershipView, ProfileChangeView } from '@/features/platform/institution-admin/types';
 
-export { USE_MOCKS } from '@/features/platform/live/request';
 
 /*
- * Institution Admin on the Gale backend (VITE_ENABLE_MOCKS=false).
+ * Institution Admin on the Gale backend.
  * Backend records are converted here to the shapes the screens already use.
  * Every call is scoped to the institution chosen at sign-in.
  */
@@ -405,9 +403,21 @@ const ROUTE_KEYS = ['approved', 'minor', 'major', 'reexamination'] as const;
 const fromRoute = (route: 'internal_verification' | 'external_re_review' | undefined, fallback: CorrectionRoute): CorrectionRoute =>
   route === 'internal_verification' ? 'internal_verification' : route === 'external_re_review' ? 'external_rereview' : fallback;
 
+/** Starting values for the policy fields the backend does not return. Overwritten by every field it does return. */
+const POLICY_DEFAULTS: TenantPolicy = {
+  id: '',
+  terminology: { externalExaminer: 'External Examiner', school: 'School', department: 'Department', programme: 'Programme', researchCase: 'Research case', defense: 'Defense' },
+  deadlines: { internalReviewDays: 14, externalInvitationDays: 7, externalReportDays: 30, correctionVerificationDays: 7, reminderDays: [7, 2, 0], overdueEveryDays: 3 },
+  correctionRouting: { approved: 'no_correction', minor: 'internal_verification', major: 'external_rereview', reexamination: 'external_rereview_required' },
+  defenseOutcomes: { outcomes: [], rules: null },
+  repository: { defaultVisibility: 'institution', enabled: { public: true, institution: true, restricted: true, embargoed: true }, embargoDefaultMonths: 0 },
+  branding: { displayName: '', shortName: '', logoInitials: '', logoUrl: null, graduateSchoolEmail: '', supportEmail: '', phone: '', address: '' },
+  version: 0,
+};
+
 export const getPolicy = async (): Promise<TenantPolicy> => {
   const config = await read<BackendConfiguration>(API.configuration(await requireInstitution()));
-  const defaults = policyStore.get();
+  const defaults = structuredClone(POLICY_DEFAULTS);
   const routes = new Map((config.correctionRouting?.outcomeRoutes ?? []).map((item) => [item.outcome, item.route]));
   const review = config.reminderRules.find((rule) => rule.kind === 'internal_review');
   return {

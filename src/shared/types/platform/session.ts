@@ -63,9 +63,9 @@ export interface SessionUser {
   mfaEnabled: boolean;
   /** Academic context chosen for this session, when the user has more than one. */
   activeContextId?: string | null;
-  /** Backend roles and capabilities for the open workspace. Absent in mock mode. */
+  /** Backend roles and capabilities for the open workspace. */
   access?: AccessSummary;
-  /** Every workspace this person may switch to. Absent in mock mode. */
+  /** Every workspace this person may switch to. */
   workspaces?: WorkspaceOption[];
   /** Id of the open workspace, one of workspaces[].id. */
   workspaceId?: string;

@@ -3,10 +3,8 @@ import { Link } from 'react-router-dom';
 import { PATHS, buildPath } from '@/app/router/paths';
 import { Button, Card, Input, PageHeader, StatusBadge, buttonClasses, type BadgeTone } from '@/shared/components/ui';
 import { useToast } from '@/shared/hooks/useToast';
-import { APP_CONFIG } from '@/shared/config/app';
 import { useQuery } from '@/shared/hooks/useQuery';
 import { getSubmissionValidation, listSubmissionValidations, returnGraduateSchoolSubmission, validateGraduateSchoolSubmission } from '../api/researchCasesApi';
-import { updateSubmissionValidation } from '@/mocks/graduateSchoolWorkflows';
 import { WORKFLOW_TEXT as TEXT } from '../content/workflows';
 import type { SubmissionValidation, ValidationStatus } from '../types/workflows';
 
@@ -127,10 +125,7 @@ export function GraduateSchoolSubmissionValidationDetail({ caseId }: { caseId: s
   const handleDecision = async (decision: 'validated' | 'blocked') => {
     setPending(true);
     try {
-      if (APP_CONFIG.useMocks) {
-        const result = updateSubmissionValidation(caseId, decision, reason);
-        if (!result.ok) throw new Error(result.message);
-      } else if (decision === 'validated') {
+      if (decision === 'validated') {
         await validateGraduateSchoolSubmission(record);
       } else {
         await returnGraduateSchoolSubmission(record, reason);

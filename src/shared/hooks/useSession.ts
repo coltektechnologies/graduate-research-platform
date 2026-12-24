@@ -1,12 +1,10 @@
 import { createContext, useContext } from "react";
-import type { RoleKey, SessionUser } from "@/shared/types/platform";
+import type { SessionUser } from "@/shared/types/platform";
 
 export interface SessionContextValue {
   /** Signed-in user, or null when signed out. */
   user: SessionUser | null;
   signOut: () => void;
-  /** Local development only: switch to the sample account for a role. */
-  switchRole: (role: RoleKey) => void;
   /** Opens another workspace from user.workspaces in this tab. */
   switchWorkspace: (workspaceId: string) => Promise<void>;
 }

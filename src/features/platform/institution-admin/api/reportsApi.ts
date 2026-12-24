@@ -1,8 +1,7 @@
 import { ENDPOINTS, resolveInstitutionId } from '@/shared/api';
 import { APP_CONFIG } from '@/shared/config/app';
-import { departmentsTable, membershipsTable, mockMutation, mockQuery, nowIso, programmesTable, schoolsTable, TENANT_ROLES, ticketsTable } from '@/mocks';
-import { backendChanges, call, humanise, oneLine, USE_MOCKS } from '@/features/platform/live/request';
-import { downloadText, toCsv } from '@/shared/utils/csv';
+import { backendChanges, call, humanise, oneLine } from '@/features/platform/live/request';
+import { downloadText } from '@/shared/utils/csv';
 import {
   EXPORTS_TEXT,
   MANAGEMENT_DATASETS,
@@ -13,8 +12,7 @@ import {
 } from '@/features/platform/institution-admin/content/reports';
 
 /*
- * Reports, CSV exports and reminder rules. Calls the Gale backend when
- * VITE_ENABLE_MOCKS=false, otherwise builds figures from the mock store.
+ * Reports, CSV exports and reminder rules on the Gale backend.
  *
  *   GET   /reports/operational?dataset=   counts by kind and status
  *   GET   /reports/management?dataset=    counts, turnaround metrics or academic years
@@ -124,68 +122,8 @@ const liveReport = async (dataset: ReportDataset): Promise<ReportTable> => {
   return toTable(items, total);
 };
 
-/** Groups mock records into kind and status counts. */
-const countBy = <T>(records: T[], kind: (record: T) => string, status: (record: T) => string): ReportTable => {
-  const groups = new Map<string, CountRow>();
-  records.forEach((record) => {
-    const key = `${kind(record)}|${status(record)}`;
-    const row = groups.get(key) ?? { kind: kind(record), status: status(record), count: 0 };
-    row.count += 1;
-    groups.set(key, row);
-  });
-  return toTable([...groups.values()], records.length);
-};
-
-/** Preview figures from the mock store. Research datasets use a fixed sample. */
-const mockReport = (dataset: ReportDataset): ReportTable => {
-  if (dataset === 'memberships') {
-    return countBy(
-      membershipsTable.list().flatMap((member) => member.roleIds.map((roleId) => ({ role: TENANT_ROLES.find((role) => role.id === roleId)?.label ?? roleId, state: member.state }))),
-      (row) => row.role,
-      (row) => row.state,
-    );
-  }
-  if (dataset === 'academic_structure') {
-    const units = [
-      ...schoolsTable.list().map((item) => ({ kind: 'school', active: item.active })),
-      ...departmentsTable.list().map((item) => ({ kind: 'department', active: item.active })),
-      ...programmesTable.list().map((item) => ({ kind: 'programme', active: item.active })),
-    ];
-    return countBy(units, (row) => row.kind, (row) => (row.active ? 'active' : 'deactivated'));
-  }
-  if (dataset === 'support') return countBy(ticketsTable.list(), (ticket) => ticket.category, (ticket) => ticket.status);
-  if (dataset === 'research_metrics') {
-    return toTable(
-      [
-        { kind: 'internal_review', sampleSize: 18, averageHours: 312, medianHours: 288, onTimeRate: 0.83 },
-        { kind: 'external_review', sampleSize: 9, averageHours: 1010, medianHours: 960, onTimeRate: 0.67 },
-        { kind: 'correction_verification', sampleSize: 12, averageHours: 140, medianHours: 120, onTimeRate: 0.92 },
-      ],
-      39,
-    );
-  }
-  if (dataset === 'research_case_years') {
-    return toTable(
-      [
-        { academicYearLabel: '2025/2026', unassignedReason: null, count: 31 },
-        { academicYearLabel: '2026/2027', unassignedReason: null, count: 12 },
-      ],
-      43,
-    );
-  }
-  return toTable(
-    [
-      { kind: 'masters', status: 'in_progress', count: 21 },
-      { kind: 'masters', status: 'completed', count: 8 },
-      { kind: 'doctoral', status: 'in_progress', count: 11 },
-      { kind: 'doctoral', status: 'completed', count: 3 },
-    ],
-    43,
-  );
-};
-
 export const getReport = (dataset: ReportDataset): Promise<ReportTable> =>
-  USE_MOCKS ? mockQuery(() => mockReport(dataset), { empty: () => ({ columns: [], rows: [], total: 0 }) }) : liveReport(dataset);
+  liveReport(dataset);
 
 // ---------------------------------------------------------------- exports
 
@@ -208,10 +146,8 @@ const remember = (job: ExportJob) => {
   return job;
 };
 
-const HOUR_MS = 3_600_000;
-
 export const listExports = async (): Promise<ExportJob[]> => {
-  if (USE_MOCKS) return mockQuery(() => jobs, { empty: () => [] });
+  
   const institutionId = await requireInstitution();
   const open = jobs.filter((job) => job.status === 'pending' || job.status === 'running');
   const fresh = await Promise.all(open.map((job) => call<ExportJob>(API.exportStatus(job.id), { institutionId }).catch(() => job)));
@@ -222,12 +158,7 @@ export const listExports = async (): Promise<ExportJob[]> => {
 };
 
 export const requestExport = async (dataset: ReportDataset): Promise<ExportJob> => {
-  if (USE_MOCKS) {
-    return mockMutation(() => {
-      const now = nowIso();
-      return remember({ id: `exp_${Date.now()}`, dataset, status: 'ready', createdAt: now, expiresAt: new Date(Date.now() + HOUR_MS).toISOString() });
-    });
-  }
+  
   const job = await call<ExportJob>(API.exports, {
     method: 'POST',
     body: { dataset, scope: { kind: 'institution' } },
@@ -240,11 +171,7 @@ export const requestExport = async (dataset: ReportDataset): Promise<ExportJob> 
 /** Saves a ready export. The file comes straight from the backend, not as JSON. */
 export const downloadExport = async (job: ExportJob): Promise<void> => {
   const fileName = EXPORTS_TEXT.fileName(job.dataset);
-  if (USE_MOCKS) {
-    const table = mockReport(job.dataset);
-    downloadText(fileName, toCsv(table.columns, table.rows));
-    return;
-  }
+  
   const response = await fetch(`${APP_CONFIG.apiBaseUrl}${API.exportDownload(job.id)}`, {
     credentials: 'include',
     headers: { 'X-Institution-Id': await requireInstitution() },
@@ -278,32 +205,15 @@ const fillRules = (stored: ReminderRules): ReminderRules => ({
   ),
 });
 
-let mockRules: ReminderRules = {
-  revision: 1,
-  rules: [
-    { kind: 'internal_review', beforeDueDays: 3, overdueRepeatDays: 2, escalateAfterDays: 7, stageAgeDays: null },
-    { kind: 'external_report', beforeDueDays: 7, overdueRepeatDays: 7, escalateAfterDays: 14, stageAgeDays: null },
-  ],
-};
-
 const isEmptyRule = (rule: ReminderRule) => [rule.beforeDueDays, rule.overdueRepeatDays, rule.escalateAfterDays, rule.stageAgeDays].every((value) => value === null);
 
 export const getReminderRules = async (): Promise<ReminderRules> =>
-  fillRules(USE_MOCKS ? await mockQuery(() => mockRules) : await call<ReminderRules>(API.reminderRules, { institutionId: await requireInstitution() }));
+  fillRules(await call<ReminderRules>(API.reminderRules, { institutionId: await requireInstitution() }));
 
 /** Saves every stage at once. Stages with no days are left out, which turns them off. */
 export const saveReminderRules = async (rules: ReminderRule[], reason: string, expectedVersion: number | null): Promise<ReminderRules> => {
   const kept = rules.filter((rule) => !isEmptyRule(rule));
-  if (USE_MOCKS) {
-    return mockMutation(
-      () => {
-        mockRules = { revision: (mockRules.revision ?? 0) + 1, rules: kept };
-        backendChanges.notify();
-        return fillRules(mockRules);
-      },
-      { expectedVersion: expectedVersion ?? 0, currentVersion: () => mockRules.revision ?? 0 },
-    );
-  }
+  
   const saved = await call<ReminderRules>(
     API.reminderRules,
     { method: 'PATCH', body: { expectedRevision: expectedVersion, rules: kept, reason: oneLine(reason) }, idempotent: true, institutionId: await requireInstitution() },

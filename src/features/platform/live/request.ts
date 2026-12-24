@@ -1,25 +1,18 @@
-import { createEmitter, MockConflictError } from "@/mocks";
+import { createEmitter } from "@/shared/utils/emitter";
+import { VersionConflictError } from "@/shared/utils/conflict";
 import { ApiError, gale, type GaleRequestOptions } from "@/shared/api";
-import { APP_CONFIG } from "@/shared/config/app";
 
-/*
- * Request helpers shared by the platform workspaces when they run on the
- * Gale backend (VITE_ENABLE_MOCKS=false).
- */
+/* Request helpers shared by the platform workspaces. */
 
-export const USE_MOCKS = APP_CONFIG.useMocks;
 
-/** Backend writes notify this so every open platform screen reloads, as the mock store does. */
+/** Backend writes notify this so every open platform screen reloads. */
 export const backendChanges = createEmitter();
 
 /** Shown when the backend asks for a recent authenticator sign-in before a sensitive change. */
 export const RECENT_VERIFICATION_MESSAGE =
   "For security, sign out and sign in again, then repeat this action.";
 
-/**
- * Calls the backend. A changed record becomes the same conflict error the mock
- * store raises, so the existing "reload and retry" handling keeps working.
- */
+/** Calls the backend. A changed record becomes a VersionConflictError, so "reload and retry" handling works everywhere. */
 export async function call<T>(
   path: string,
   options: GaleRequestOptions = {},
@@ -33,7 +26,7 @@ export async function call<T>(
       error.code === "CONCURRENT_MODIFICATION" &&
       expectedVersion !== undefined
     ) {
-      throw new MockConflictError(expectedVersion, expectedVersion + 1);
+      throw new VersionConflictError(expectedVersion, expectedVersion + 1);
     }
     if (
       error instanceof ApiError &&

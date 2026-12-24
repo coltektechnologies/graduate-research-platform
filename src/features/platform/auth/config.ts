@@ -1,7 +1,4 @@
-import { APP_CONFIG } from '@/shared/config/app';
 
-/** Sign in uses the real backend whenever mocks are off (VITE_ENABLE_MOCKS=false). */
-export const isAuthLive = (): boolean => !APP_CONFIG.useMocks;
 
 /**
  * Sign-in options that exist in the screens but are not offered by the

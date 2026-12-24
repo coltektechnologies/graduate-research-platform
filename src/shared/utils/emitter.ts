@@ -5,7 +5,7 @@ export interface Emitter {
   notify: () => void;
 }
 
-/** Minimal change emitter used by the mock stores. */
+/** Minimal change emitter. */
 export const createEmitter = (): Emitter => {
   const listeners = new Set<Listener>();
   return {
@@ -17,5 +17,5 @@ export const createEmitter = (): Emitter => {
   };
 };
 
-/** Fires whenever any mock record changes. Data hooks refetch on it. */
+/** Fires after any write. Open screens refetch on it. */
 export const dataChanges = createEmitter();

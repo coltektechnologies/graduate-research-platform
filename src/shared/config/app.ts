@@ -20,8 +20,6 @@ export const APP_CONFIG = {
   organisation: 'Gale',
   supportEmail: import.meta.env.VITE_SUPPORT_EMAIL ?? 'support@example.edu',
   apiBaseUrl: import.meta.env.VITE_API_BASE_URL ?? '/api/v1',
-  /** False only when VITE_ENABLE_MOCKS=false: then feature APIs call the real backend. */
-  useMocks: import.meta.env.VITE_ENABLE_MOCKS !== 'false',
   apiTimeoutMs: Number(import.meta.env.VITE_API_TIMEOUT_MS ?? 15000),
   email: {
     /** Domains allowed for platform staff invitations. Empty means any provider. */

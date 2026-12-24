@@ -1,6 +1,6 @@
 # Graduate School workspace access
 
-The Graduate School workspace is built for local mock use. `.env.local` is set to `VITE_ENABLE_MOCKS=true` so the Graduate School case and validation APIs use their seeded records. Sign in at `/sign-in` as `esi.kwarteng@uenr.edu.gh` with any password of at least 8 characters, then open `/app/graduate-school`. Examiner email invitations and backend reports are not sent to external services.
+The Graduate School workspace runs on the Gale backend. Sign in at `/sign-in` with a Graduate School Admin or Graduate School Staff account, then open `/app/graduate-school`. What each person can do comes from their backend permissions.
 
 ## Main pages
 
@@ -41,4 +41,4 @@ Open student, research case, supervisor, defense, and repository details from th
 
 Defense session detail, student outcome, reschedule and re-defense actions are linked from `/app/graduate-school/defenses/sessions`. Repository record processing is linked from `/app/graduate-school/repository`.
 
-The graduation queue uses sample eligibility data. Eligible-record confirmation and the bulk eligibility check are mock actions; they do not record an official award or change a backend record.
+Graduation clearance and holds read and write the backend graduation endpoints. See `docs/api-integration-status.md` for what each screen calls.

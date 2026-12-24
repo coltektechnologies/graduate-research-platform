@@ -1,5 +1,5 @@
 import { ENDPOINTS, gale, galeAll, resolveInstitutionId } from '@/shared/api';
-import { dataChanges } from '@/mocks';
+import { dataChanges } from '@/shared/utils/emitter';
 
 const V = ENDPOINTS.examination.postDefenseVerifications;
 const PD = ENDPOINTS.examination.postDefenseCorrections;

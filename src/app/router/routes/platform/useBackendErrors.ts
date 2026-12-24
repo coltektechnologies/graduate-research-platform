@@ -1,6 +1,5 @@
 import { useEffect } from 'react';
 import { ApiError } from '@/shared/api';
-import { APP_CONFIG } from '@/shared/config/app';
 import { useToast } from '@/shared/hooks/useToast';
 
 const TEXT = {
@@ -17,7 +16,7 @@ export function useBackendErrors() {
   const toast = useToast();
 
   useEffect(() => {
-    if (APP_CONFIG.useMocks) return undefined;
+    
     const onRejection = (event: PromiseRejectionEvent) => {
       const error: unknown = event.reason;
       if (!(error instanceof ApiError)) return;

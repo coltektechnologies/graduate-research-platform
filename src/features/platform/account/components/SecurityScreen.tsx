@@ -1,14 +1,12 @@
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
 import { Icon } from '@/shared/components/icons';
-import { Button, buttonClasses, Card, CardHeader, Panel, QueryView, SkeletonCards, StatusBadge } from '@/shared/components/ui';
+import { Button, Card, CardHeader, Panel, QueryView, SkeletonCards, StatusBadge } from '@/shared/components/ui';
 import { isPlatformRole, roleLabel } from '@/shared/config/roles';
 import { useCurrentUser } from '@/shared/hooks/useSession';
-import { formatTime, joinMeta } from '@/shared/utils/format';
+import { joinMeta } from '@/shared/utils/format';
 import { staggerStyle } from '@/shared/utils/stagger';
 import { ACCOUNT_TEXT } from '@/features/platform/account/content/account';
 import { useAccountOverview } from '@/features/platform/account/hooks';
-import { hasLiveSecurity } from '@/features/platform/account/api/accountApi';
 import { AccountIdentity } from './AccountIdentity';
 import { ChangePasswordDialog } from './ChangePasswordDialog';
 import { EmailTwoStepCard } from './EmailTwoStepCard';
@@ -16,21 +14,21 @@ import { SessionsCard } from './SessionsCard';
 
 const TEXT = ACCOUNT_TEXT.security;
 /** Email codes and recovery codes are not offered to platform staff on the backend yet, so only the app is listed. */
-const MFA_METHODS = hasLiveSecurity ? TEXT.mfaMethods.filter((method) => method.id === 'app') : TEXT.mfaMethods;
+const MFA_METHODS = TEXT.mfaMethods.filter((method) => method.id === 'app');
 
 export interface SecurityScreenProps {
   links: { signOut: string };
 }
 
 /** Password, current session and multi-factor settings. */
-export function SecurityScreen({ links }: SecurityScreenProps) {
+export function SecurityScreen(_props: SecurityScreenProps) {
   const user = useCurrentUser();
   const overview = useAccountOverview(user);
   const [changing, setChanging] = useState(false);
 
   return (
     <QueryView query={overview} loading={<SkeletonCards count={3} className="xl:grid-cols-2" />}>
-      {({ profile, device }) => (
+      {({ profile }) => (
         <div className="stagger flex flex-col gap-4">
           <AccountIdentity
             size="md"
@@ -51,28 +49,10 @@ export function SecurityScreen({ links }: SecurityScreenProps) {
               </Button>
             </Card>
 
-            {!hasLiveSecurity && (
-            <Card className="flex flex-col gap-3">
-              <CardHeader className="mb-0" title={TEXT.sessionTitle} />
-              <div className="flex items-start gap-3">
-                <span className="inline-flex size-9 items-center justify-center rounded-sm bg-surface-muted text-fg-muted">
-                  <Icon name="laptop" size="sm" />
-                </span>
-                <div className="flex flex-col gap-0.5">
-                  <p className="type-card-heading text-fg">{device.device}</p>
-                  <p className="type-caption text-fg-muted">{TEXT.lastVerified(`${formatTime(device.lastVerifiedAt)} GMT`)}</p>
-                  <p className="type-caption text-fg-muted">{profile.institutionName}</p>
-                </div>
-              </div>
-              <Link to={links.signOut} className={buttonClasses({ variant: 'secondary', size: 'sm', className: 'self-start' })}>
-                {TEXT.signOut}
-              </Link>
-            </Card>
-            )}
-            {hasLiveSecurity && !isPlatformRole(user.role) && <EmailTwoStepCard />}
+            {!isPlatformRole(user.role) && <EmailTwoStepCard />}
           </div>
 
-          {hasLiveSecurity && <SessionsCard />}
+          {<SessionsCard />}
 
           <Card className="flex flex-col gap-4">
             <CardHeader

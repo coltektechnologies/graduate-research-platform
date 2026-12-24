@@ -1,5 +1,5 @@
 import { ENDPOINTS, gale, galeAll } from '@/shared/api';
-import { dataChanges } from '@/mocks';
+import { dataChanges } from '@/shared/utils/emitter';
 import type { Assignment, Deadlines, ExaminerChoice } from './externalApi';
 
 const L = ENDPOINTS.lifecycle;

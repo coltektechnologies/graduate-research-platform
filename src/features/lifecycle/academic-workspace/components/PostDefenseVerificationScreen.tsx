@@ -6,7 +6,7 @@ import { Button, buttonClasses, Card, ConfirmDialog, EmptyState, PageHeader, Pan
 import { ApiError } from '@/shared/api';
 import { useQuery } from '@/shared/hooks/useQuery';
 import { useToast } from '@/shared/hooks/useToast';
-import { dataChanges } from '@/mocks';
+import { dataChanges } from '@/shared/utils/emitter';
 import { formatDate, formatDateTime } from '@/shared/utils/format';
 import {
   getPostDefenseVerification,

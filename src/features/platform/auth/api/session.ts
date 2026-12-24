@@ -1,4 +1,4 @@
-import { sessionStore } from '@/mocks';
+import { sessionStore } from '@/shared/session/sessionStore';
 import { setAuthExpiredHandler } from '@/shared/api';
 import { signOut } from './live/auth';
 import { loadSessionUser, switchWorkspace } from './live/session';

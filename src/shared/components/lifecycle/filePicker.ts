@@ -29,7 +29,7 @@ export const validateThesisFile = (file: Pick<File, 'name' | 'size' | 'type'>, m
 /**
  * Opens a stored file. Live files carry a `downloadPath`: the API returns a
  * signed URL valid for about 60 seconds, which is opened at once and never
- * cached. Mock files have no storage, so a text receipt is saved instead.
+ * cached.
  *
  * The tab is opened before the request so pop-up blockers allow it.
  */

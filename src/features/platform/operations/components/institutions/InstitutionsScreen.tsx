@@ -1,15 +1,13 @@
 import { useMemo, useState } from 'react';
-import { HEALTH_SIGNAL_LABELS, HealthSignalBadge, LIFECYCLE_LABELS, LifecycleBadge } from '@/shared/components/platform';
+import { HealthSignalBadge, LIFECYCLE_LABELS, LifecycleBadge } from '@/shared/components/platform';
 import { buttonClasses, EmptyState, Input, ListRow, PageHeader, QueryView, Select, SkeletonList } from '@/shared/components/ui';
 import type { HealthSignal, InstitutionLifecycle } from '@/shared/types/platform';
 import { staggerStyle } from '@/shared/utils/stagger';
 import { INSTITUTIONS_TEXT, OV_COMMON } from '@/features/platform/operations/content';
 import { useInstitutions } from '@/features/platform/operations/hooks';
 import type { LinksProps } from '@/features/platform/operations/types';
-import { APP_CONFIG } from '@/shared/config/app';
 
 /** The backend has no per-institution health signal, so the health filter shows in preview only. */
-const MOCK_ONLY = APP_CONFIG.useMocks;
 
 const TEXT = INSTITUTIONS_TEXT;
 const ALL = 'all';
@@ -54,15 +52,6 @@ export function InstitutionsScreen({ links }: LinksProps) {
           value={filters.lifecycle}
           onChange={(e) => setFilters({ ...filters, lifecycle: e.target.value as Filters['lifecycle'] })}
         />
-        {MOCK_ONLY && (
-        <Select
-          aria-label={TEXT.healthLabel}
-          size="md"
-          options={options(HEALTH_SIGNAL_LABELS, TEXT.health)}
-          value={filters.health}
-          onChange={(e) => setFilters({ ...filters, health: e.target.value as Filters['health'] })}
-        />
-        )}
       </div>
       <QueryView
         query={institutions}

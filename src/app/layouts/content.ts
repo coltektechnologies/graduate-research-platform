@@ -12,7 +12,6 @@ export const SHELL_TEXT = {
     lightMode: 'Light mode',
     darkMode: 'Dark mode',
     help: 'Help & support',
-    switchRole: 'Switch role (mock)',
     switchWorkspace: 'Switch workspace',
     switchFailed: 'Could not open that workspace',
     signOut: 'Sign out',

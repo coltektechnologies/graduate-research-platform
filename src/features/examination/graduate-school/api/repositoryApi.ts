@@ -1,5 +1,5 @@
 import { ENDPOINTS, gale, galeAll, uploadFile } from '@/shared/api';
-import { dataChanges } from '@/mocks';
+import { dataChanges } from '@/shared/utils/emitter';
 
 const R = ENDPOINTS.examination.repository;
 

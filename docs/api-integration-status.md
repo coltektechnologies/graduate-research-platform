@@ -1,93 +1,53 @@
 # Frontend API integration status
 
-This handoff records the backend operations currently called by frontend API modules in the `developer-B-api-integrations` branch. In real API mode (`VITE_ENABLE_MOCKS=false`), these calls use the shared Gale client. Mock mode remains available where noted by the API implementation.
+The frontend calls the Gale backend only. There is no mock data layer, no sample accounts and no `VITE_ENABLE_MOCKS` switch. All requests go through `gale()` / `galeAll()` in `src/shared/api/gale.ts`, and endpoint paths are built in `src/shared/api/endpoints.ts`.
 
-## Student workspace
+- Backend docs: https://gradflow-backend.onrender.com/api/docs
+- Base path: `/api/v1` (in dev, Vite proxies `/api` to `VITE_API_PROXY_TARGET` so the session cookie stays same-origin)
 
-API module: `src/features/lifecycle/students/api/studentApi.ts`
+## Shared conventions
 
-| Method | Endpoint | Use |
+| Concern | Where | Notes |
 |---|---|---|
-| GET | `/api/v1/research-cases` | List the student's research cases. |
-| GET | `/api/v1/research-cases/{caseId}` | Read case details. |
-| GET | `/api/v1/research-cases/{caseId}/title/history` | Read paginated title history. |
-| GET | `/api/v1/research-cases/{caseId}/timeline` | Read paginated case timeline. |
-| GET | `/api/v1/research-cases/{caseId}/supervisors` | Read supervisor assignments. |
-| GET, PUT | `/api/v1/research-cases/{caseId}/working-draft` | Read and save a working draft. |
-| GET, POST | `/api/v1/research-cases/{caseId}/thesis-submissions` | List submissions and submit thesis versions. |
-| GET | `/api/v1/correction-cycles` | Find correction cycles for a case. |
-| GET | `/api/v1/correction-cycles/{cycleId}` | Read a correction cycle. |
-| POST | `/api/v1/correction-cycles/{cycleId}/submit` | Submit corrected work. |
-| POST, DELETE | `/api/v1/uploads`, `/api/v1/uploads/{uploadId}`, `/api/v1/uploads/{uploadId}/complete` | Reserve, cancel, and complete uploads used by thesis file workflows. |
-| POST | `/api/v1/research-cases/{caseId}/title-proposals` | Submit a title proposal. |
-| POST | `/api/v1/research-cases/{caseId}/title-amendments` | Request a title amendment. |
+| Envelope and errors | `src/shared/api/gale.ts`, `errors.ts` | Unwraps `{ success, data, meta }`. `ApiError` carries the backend code; `messageForCode` gives readable text and adds a request reference for 5xx errors. |
+| Institution scope | `src/shared/api/institutionContext.ts` | Resolved from `GET /me/contexts` and sent as `X-Institution-Id`. |
+| Lists | `galeAll()` | Follows cursors until the list ends. |
+| Writes | feature API modules | Send `expectedRevision` where the backend asks for it (a stale one returns `409 CONCURRENT_MODIFICATION`) and an `Idempotency-Key` on retryable writes. |
+| Uploads | `src/shared/api/upload.ts` | Reserve, PUT to the signed URL with progress and retries, then complete or cancel. |
+| Downloads | feature API modules | Signed URLs last about 60 seconds, so they are requested on click. |
+| Refresh | `src/shared/utils/emitter.ts` (`dataChanges`) | Writes notify open queries so lists refetch. |
+| Session | `src/shared/session/sessionStore.ts` | In memory only. Restored from `GET /auth/session` on load; a 401 signs the user out. |
 
-## Academic workspace
+## Modules
 
-API module: `src/features/lifecycle/academic-workspace/api/academicApi.ts`
-
-| Method | Endpoint | Use |
+| Area | API module | Backend groups |
 |---|---|---|
-| GET | `/api/v1/research-cases` | Load case roster and work-queue context. |
-| GET | `/api/v1/research-cases/{caseId}` | Read case detail. |
-| GET | `/api/v1/research-cases/{caseId}/supervisors` | Read supervisors. |
-| GET | `/api/v1/research-cases/{caseId}/thesis-submissions` | Read submitted versions. |
-| GET | `/api/v1/reviews`, `/api/v1/reviews/{reviewId}` | Load review queues and review detail. |
-| POST | `/api/v1/reviews/{reviewId}/approve`, `/api/v1/reviews/{reviewId}/return-for-revision` | Decide thesis reviews. |
-| GET | `/api/v1/research-cases/{caseId}/title` | Read current title and available review actions. |
-| POST | `/api/v1/research-cases/{caseId}/title-proposals/{proposalId}/approve` | Approve a title proposal. |
-| POST | `/api/v1/research-cases/{caseId}/title-proposals/{proposalId}/request-changes` | Request title changes. |
-| POST | `/api/v1/research-cases/{caseId}/title-amendments/{amendmentId}/decide` | Decide a title amendment. |
-| GET | `/api/v1/correction-cycles`, `/api/v1/correction-cycles/{cycleId}` | Read correction-cycle context. |
-| GET | `/api/v1/correction-verifications` | Load correction verification work. |
-| POST | `/api/v1/correction-verifications/{verificationId}/verify`, `/api/v1/correction-verifications/{verificationId}/request-further-changes` | Verify corrections or request further changes. |
+| Sign in, session, sign out | `features/platform/auth/api/live/` | `/auth/*`, `/me/*` |
+| Account and security | `features/platform/account/api/live.ts` | `/me/*`, `/profile-change-requests` |
+| Notifications | `features/platform/notifications/api/notificationsApi.ts` | `/notifications` (list, detail, mark read, bulk mark read); unread badge polls every 60s while the tab is visible |
+| Platform Admin | `features/platform/platform-admin/api/` | `/platform/*` (institutions, onboarding checks, attestation, admission, staff, settings) |
+| Platform Support and operations | `features/platform/live/support.ts`, `platform-support/api/` | `/platform/support*`, `/support-access` |
+| Institution Admin | `features/platform/institution-admin/api/` | `/institutions/*`, `/institution-users`, `/academics`, `/enrolments`, `/reports`, `/exports`, `/reminders`, `/audit` |
+| Student | `features/lifecycle/students/api/` | `/research-cases/*` (title, working draft, thesis submissions, timeline, supervisors), `/uploads`, `/correction-cycles`, `/post-defense-corrections` |
+| Supervisor (academic workspace) | `features/lifecycle/academic-workspace/api/` | `/research-cases`, `/reviews`, `/thesis-versions`, `/correction-cycles`, `/correction-verifications`, `/post-defense-verifications` |
+| Graduate School | `features/examination/graduate-school/api/` | `/research-cases`, `/students`, `/academics`, `/graduate-school/submission-validation`, `/correction-cycles`, `/external-*`, `/defense-sessions`, `/defense-slots`, `/defense-attempts`, `/post-defense-corrections`, `/repository/*`, `/graduation`, `/reports` |
+| External examiner | `features/examination/external-examiner/api/examinerApi.ts` | `/external-invitations`, `/external-assignments`, `/external-reports` |
+| Repository discovery | `features/lifecycle/repository/api/repositoryApi.ts` | `/repository/records` (search, detail, signed download) |
 
-The Head of Department clearance workflow remains mock-backed end to end: the queue, case clearance details/history, and decisions do not use repository lifecycle endpoints in real mode. The backend does not currently expose the required clearance operations, and the decision API rejects the write in real mode.
+## Not available from the backend yet
 
-## Graduate School
+These screens exist, but the backend has no endpoint for them. They show a "not available yet" message or hide the action instead of showing made-up data.
 
-API module: `src/features/examination/graduate-school/api/researchCasesApi.ts`
+| Feature | Behaviour |
+|---|---|
+| Head of Department workspace: clearance read and decision | HOD can sign in and see the shared academic lists. The clearance page and its decision say they wait for the HOD API. |
+| Incident records (Platform Admin, Support, Operations) | Incident detail and updates are refused with a message. |
+| Support ticket assignment | No owners are listed and assignment is refused. |
+| Support audit event detail | Refused with a message. |
+| Platform security defaults | Shown read-only. |
+| Tenant branding on sign-in | Default product branding is shown. |
+| Email codes for platform two-step verification, recovery codes | Not offered; authenticator app only. |
 
-| Method | Endpoint | Use |
-|---|---|---|
-| POST | `/api/v1/research-cases` | Open a case for an active enrolment. |
-| GET | `/api/v1/research-cases/{caseId}` | Read visible case details. |
-| GET | `/api/v1/research-cases/{caseId}/timeline` | Read paginated case history. |
-| GET | `/api/v1/research-cases/{caseId}/title` | Read title state and available actions. |
-| GET | `/api/v1/research-cases/{caseId}/title/history` | Read paginated title events. |
-| POST | `/api/v1/research-cases/{caseId}/title-proposals/{proposalId}/approve` | Approve a title proposal. |
-| POST | `/api/v1/research-cases/{caseId}/title-proposals/{proposalId}/request-changes` | Request changes to a title proposal. |
-| GET | `/api/v1/graduate-school/submission-validation` | Load the submission validation queue. |
-| GET | `/api/v1/graduate-school/submission-validation/{submissionId}` | Read validation detail. |
-| POST | `/api/v1/graduate-school/submission-validation/{submissionId}/validate` | Validate a submission. |
-| POST | `/api/v1/graduate-school/submission-validation/{submissionId}/return` | Return a submission with a reason. |
+## Test accounts
 
-## Repository discovery
-
-API module: `src/features/lifecycle/repository/api/repositoryApi.ts`
-
-| Method | Endpoint | Use |
-|---|---|---|
-| GET | `/api/v1/repository/records` | Search published repository records with query, programme, academic-year, and visibility filters. |
-| GET | `/api/v1/repository/records/{recordId}` | Read visible record metadata and current download availability. |
-| GET | `/api/v1/repository/records/{recordId}/download` | Request a 60-second signed URL after the backend rechecks access and embargo status. |
-
-The Graduate School research-case list still uses `useGraduateSchoolWorkflow` mock data. The activation form enrolment selector is also not yet backed by a real enrolment list.
-
-## Not yet integrated into screens
-
-The following endpoint groups have paths in `src/shared/api/endpoints.ts`, but are not yet connected end-to-end to the corresponding frontend screens:
-
-- External examiner search, assignment, dispatch, reports, and correction dispatch.
-- Defense eligibility, sessions, slots, and defense attempts/outcomes.
-- Post-defense corrections and post-defense verifications.
-- Academic final approval and repository processing actions (publish, withdraw, reinstate, and file correction).
-
-An endpoint path in the shared map alone does not mean that its API call or screen workflow is integrated.
-
-## Shared API infrastructure
-
-- `src/shared/api/endpoints.ts` contains endpoint path builders.
-- `src/shared/api/gale.ts` provides the shared HTTP client and envelope/error handling.
-- Institution context is resolved and sent by the feature API modules for scoped operations.
-- `Idempotency-Key` handling is used for supported writes that provide stable retry behavior.
+Use the UENR-DEV accounts the backend team issued (Institution Admin, Graduate School Admin, Graduate School Staff, Repository Officer, Student, and a no-access account). Don't start password recovery, email verification, invitations or email-based two-step verification with them. Keep the baseline academic records as they are, and agree any large test changes with the backend team first.

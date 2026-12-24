@@ -1,6 +1,4 @@
 import { ApiError, ENDPOINTS, gale, resolveInstitutionId } from '@/shared/api';
-import { APP_CONFIG } from '@/shared/config/app';
-import { getGraduateSchoolWorkflow } from '@/mocks/graduateSchoolWorkflows';
 import type { SubmissionValidation, ValidationStatus } from '../types/workflows';
 
 export interface CreateResearchCaseInput {
@@ -193,10 +191,7 @@ const toValidation = (item: ValidationDto): GraduateSchoolSubmissionValidation =
 });
 
 export async function listSubmissionValidations(): Promise<GraduateSchoolSubmissionValidation[]> {
-  if (APP_CONFIG.useMocks) return getGraduateSchoolWorkflow().validations.map((item) => ({
-    ...item, submissionId: item.caseId, processingRevision: 1, caseRevision: 1,
-    availableActions: item.status === 'Validated' ? [] : ['validate', 'return'],
-  }));
+  
   const institutionId = await resolveInstitutionId();
   if (!institutionId) throw new Error('Select an institution workspace to view submission validation.');
   const items: ValidationDto[] = [];
@@ -215,7 +210,7 @@ export async function listSubmissionValidations(): Promise<GraduateSchoolSubmiss
 export async function getSubmissionValidation(caseId: string): Promise<GraduateSchoolSubmissionValidation> {
   const item = (await listSubmissionValidations()).find((record) => record.caseId === caseId);
   if (!item) throw new Error('Submission validation not found or unavailable.');
-  if (APP_CONFIG.useMocks) return item;
+  
   const institutionId = await resolveInstitutionId();
   if (!institutionId) throw new Error('Select an institution workspace to inspect submission validation.');
   const detail = await gale<ValidationDto & { reports: { id: string; decision: string; comments: string; createdAt: string }[]; history: { id: string; action: string; reason: string | null; createdAt: string }[] }>(
@@ -225,7 +220,7 @@ export async function getSubmissionValidation(caseId: string): Promise<GraduateS
 }
 
 export async function validateGraduateSchoolSubmission(item: GraduateSchoolSubmissionValidation): Promise<void> {
-  if (APP_CONFIG.useMocks) return;
+  
   const institutionId = await resolveInstitutionId();
   if (!institutionId) throw new Error('Select an institution workspace before validating the submission.');
   await withSubmissionIdempotency(`validate:${item.submissionId}`, (idempotencyKey) => gale(ENDPOINTS.examination.graduateSchool.validateSubmission(item.submissionId), {
@@ -235,7 +230,7 @@ export async function validateGraduateSchoolSubmission(item: GraduateSchoolSubmi
 }
 
 export async function returnGraduateSchoolSubmission(item: GraduateSchoolSubmissionValidation, reason: string): Promise<void> {
-  if (APP_CONFIG.useMocks) return;
+  
   const institutionId = await resolveInstitutionId();
   if (!institutionId) throw new Error('Select an institution workspace before returning the submission.');
   await withSubmissionIdempotency(`return:${item.submissionId}:${reason.trim()}`, (idempotencyKey) => gale(ENDPOINTS.examination.graduateSchool.returnSubmission(item.submissionId), {
@@ -278,34 +273,7 @@ export async function createResearchCase(
 
 
 export async function getResearchCase(caseId: string): Promise<ResearchCaseDetail> {
-  if (APP_CONFIG.useMocks) {
-    const item = getGraduateSchoolWorkflow().cases.find((researchCase) => researchCase.id === caseId);
-    if (!item) throw new Error('Research case not found or unavailable.');
-
-    const attention = {
-      Normal: 'normal',
-      'Due soon': 'due_soon',
-      Overdue: 'overdue',
-      'Manual attention': 'action_required',
-      'Action required': 'action_required',
-    }[item.attention];
-
-    return {
-      id: item.id,
-      institutionId: 'mock-institution',
-      enrolmentId: '',
-      programmeId: '',
-      currentStage: item.stage,
-      actionOwner: item.owner,
-      nextAction: item.nextAction,
-      attention,
-      revision: 1,
-      createdAt: '',
-      updatedAt: '',
-      titleState: item.title ? 'approved' : 'pending',
-      currentApprovedTitle: item.title || null,
-    };
-  }
+  
 
   const institutionId = await resolveInstitutionId();
 
@@ -323,36 +291,7 @@ export async function getResearchCaseTimeline(
   caseId: string,
   cursor?: string,
 ): Promise<ResearchCaseTimelinePage> {
-  if (APP_CONFIG.useMocks) {
-    const exists = getGraduateSchoolWorkflow().cases.some((researchCase) => researchCase.id === caseId);
-    if (!exists) throw new Error('Research case not found or unavailable.');
-
-    const events = [
-      ['2026-11-06T09:00:00.000Z', 'external_report_submitted'],
-      ['2026-10-22T09:00:00.000Z', 'external_assignment_accepted'],
-      ['2026-10-18T09:00:00.000Z', 'thesis_dispatched'],
-      ['2026-10-16T09:00:00.000Z', 'submission_validated'],
-      ['2026-10-10T09:00:00.000Z', 'internal_clearance_reached'],
-    ] as const;
-
-    const items: ResearchCaseTimelineItem[] = events.map(([createdAt, action], index) => ({
-      id: `mock-${caseId}-timeline-${index + 1}`,
-      source: 'case',
-      resourceId: caseId,
-      action,
-      actorId: 'mock-graduate-school',
-      actorRole: 'graduate_school',
-      reason: null,
-      createdAt,
-    }));
-
-    return {
-      items,
-      hasMore: false,
-      nextCursor: null,
-      page: { count: items.length, hasNextPage: false, nextCursor: null },
-    };
-  }
+  
 
   const institutionId = await resolveInstitutionId();
 
@@ -373,25 +312,7 @@ export async function getResearchCaseTimeline(
 }
 
 export async function getResearchCaseTitle(caseId: string): Promise<ResearchCaseTitleView> {
-  if (APP_CONFIG.useMocks) {
-    const item = getGraduateSchoolWorkflow().cases.find((researchCase) => researchCase.id === caseId);
-    if (!item) throw new Error('Research case not found or unavailable.');
-
-    return {
-      caseId,
-      caseRevision: 1,
-      titleState: item.title ? 'approved' : 'pending',
-      currentApprovedTitle: item.title || null,
-      latestProposal: null,
-      latestAmendment: null,
-      pendingAmendmentId: null,
-      proposalReview: null,
-      amendmentReview: null,
-      availableActions: [],
-      history: [],
-      historyPage: { count: 0, hasNextPage: false, nextCursor: null },
-    };
-  }
+  
 
   const institutionId = await resolveInstitutionId();
 
@@ -416,7 +337,7 @@ export async function proposeResearchTitle(
   input: ProposeResearchTitleInput,
   idempotencyKey: string,
 ): Promise<ResearchCaseTitleView> {
-  if (APP_CONFIG.useMocks) throw new Error('Title proposal writes require the GradFlow backend.');
+  
   return gale<ResearchCaseTitleView>(ENDPOINTS.lifecycle.cases.titleProposals(caseId), {
     method: 'POST',
     institutionId: await requireInstitution(),
@@ -432,7 +353,7 @@ export async function approveResearchTitleProposal(
   input: DecideResearchTitleInput,
   idempotencyKey: string,
 ): Promise<ResearchCaseTitleView> {
-  if (APP_CONFIG.useMocks) throw new Error('Title proposal decisions require the GradFlow backend.');
+  
   return gale<ResearchCaseTitleView>(ENDPOINTS.lifecycle.cases.approveTitleProposal(caseId, proposalId), {
     method: 'POST',
     institutionId: await requireInstitution(),
@@ -448,7 +369,7 @@ export async function requestResearchTitleChanges(
   input: RequestResearchTitleChangesInput,
   idempotencyKey: string,
 ): Promise<ResearchCaseTitleView> {
-  if (APP_CONFIG.useMocks) throw new Error('Title proposal decisions require the GradFlow backend.');
+  
   return gale<ResearchCaseTitleView>(ENDPOINTS.lifecycle.cases.requestTitleChanges(caseId, proposalId), {
     method: 'POST',
     institutionId: await requireInstitution(),
@@ -462,13 +383,7 @@ export async function listResearchTitleHistory(
   cursor?: string,
   limit = 25,
 ): Promise<ResearchTitleHistoryPage> {
-  if (APP_CONFIG.useMocks) {
-    const title = await getResearchCaseTitle(caseId);
-    return {
-      items: title.history,
-      page: title.historyPage,
-    };
-  }
+  
 
   const institutionId = await resolveInstitutionId();
 

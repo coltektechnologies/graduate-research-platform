@@ -20,7 +20,7 @@ import {
 } from '@/shared/components/ui';
 import { useQuery } from '@/shared/hooks/useQuery';
 import { useToast } from '@/shared/hooks/useToast';
-import { dataChanges } from '@/mocks';
+import { dataChanges } from '@/shared/utils/emitter';
 import { formatDate, formatDateTime } from '@/shared/utils/format';
 import { listAcademicYears } from '../api/defensesApi';
 import {

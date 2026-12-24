@@ -1,17 +1,15 @@
 import { useState } from 'react';
-import { Card, CardHeader, Input, Panel, StatusBadge } from '@/shared/components/ui';
+import { Card, Input } from '@/shared/components/ui';
 import type { TenantPolicy } from '@/shared/types/platform';
 import { DEADLINES_TEXT } from '@/features/platform/institution-admin/content/workflows';
 import type { LinksProps } from '@/features/platform/institution-admin/types';
 import { PolicyEditor } from './PolicyEditor';
-import { APP_CONFIG } from '@/shared/config/app';
 
 const TEXT = DEADLINES_TEXT;
 type Deadlines = TenantPolicy['deadlines'];
 type DayField = keyof typeof TEXT.fields;
 /** The backend stores the internal review timing only. */
-const MOCK_ONLY = APP_CONFIG.useMocks;
-const DAY_FIELDS = (Object.keys(TEXT.fields) as DayField[]).filter((field) => MOCK_ONLY || field === 'internalReviewDays');
+const DAY_FIELDS = (Object.keys(TEXT.fields) as DayField[]).filter((field) => field === 'internalReviewDays');
 const MIN_DAYS = 1;
 const MAX_DAYS = 120;
 
@@ -68,27 +66,6 @@ export function DeadlinesScreen({ links }: LinksProps) {
               ))}
             </div>
           </Card>
-          {MOCK_ONLY && (
-          <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-            <Card className="flex flex-col gap-4">
-              <CardHeader className="mb-0" title={TEXT.remindersTitle} />
-              <div className="flex flex-wrap gap-2">
-                {draft.reminderDays.map((day) => (
-                  <StatusBadge key={day} tone="info">
-                    {TEXT.reminderBefore(day)}
-                  </StatusBadge>
-                ))}
-                <StatusBadge key={draft.overdueEveryDays} tone="warning" className="animate-pop-in">
-                  {TEXT.overdueText(draft.overdueEveryDays)}
-                </StatusBadge>
-              </div>
-              <DaysInput label={TEXT.overdueEvery} value={draft.overdueEveryDays} onChange={(overdueEveryDays) => setDraft({ ...draft, overdueEveryDays })} />
-            </Card>
-            <Panel tone="warning" icon title={TEXT.escalationTitle} className="self-start">
-              {TEXT.escalationText}
-            </Panel>
-          </div>
-          )}
         </>
       )}
     </PolicyEditor>

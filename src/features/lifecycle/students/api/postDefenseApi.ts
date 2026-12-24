@@ -1,5 +1,5 @@
 import { ENDPOINTS, gale, galeAll, resolveInstitutionId } from '@/shared/api';
-import { dataChanges } from '@/mocks';
+import { dataChanges } from '@/shared/utils/emitter';
 import type { StoredFile } from '@/shared/types/lifecycle';
 import type { SessionUser } from '@/shared/types/platform';
 import { saveDraft } from './studentApi';

@@ -1,12 +1,12 @@
 import { ApiError, ENDPOINTS } from '@/shared/api';
 import { isPlatformRole, roleLabel } from '@/shared/config/roles';
 import type { AcademicContext, AccountProfile, OfficialField, PersonalDetails, ProfileChangeRequest, SessionDevice, SessionUser } from '@/shared/types/platform';
-import { sessionStore } from '@/mocks';
+import { sessionStore } from '@/shared/session/sessionStore';
 import { switchWorkspace } from '@/features/platform/auth/api/live/session';
 import { backendChanges, call, oneLine, optional } from '@/features/platform/live/request';
 
 /*
- * Account and security on the Gale backend (VITE_ENABLE_MOCKS=false).
+ * Account and security on the Gale backend.
  * Profile, official-detail requests, password, signed-in sessions,
  * email two-step and workspace switching for the signed-in user.
  */

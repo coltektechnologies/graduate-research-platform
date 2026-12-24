@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Button, buttonClasses, Card, Input, PageHeader, Panel, Select, StatusBadge, Textarea } from '@/shared/components/ui';
+import { Button, buttonClasses, Card, Input, PageHeader, Panel, Select, StatusBadge } from '@/shared/components/ui';
 import { useMutation } from '@/shared/hooks/useMutation';
 import { useCurrentUser } from '@/shared/hooks/useSession';
 import { useToast } from '@/shared/hooks/useToast';
@@ -10,10 +10,8 @@ import { INVITE_TEXT, USERS_TEXT } from '@/features/platform/institution-admin/c
 import { useDepartments, useProgrammes, useSchools } from '@/features/platform/institution-admin/hooks';
 import type { InviteMemberInput, LinksProps } from '@/features/platform/institution-admin/types';
 import { isEmail } from '@/shared/utils/email';
-import { APP_CONFIG } from '@/shared/config/app';
 
 /** The backend fixes the invitation expiry at 72 hours and does not accept a welcome note. */
-const MOCK_ONLY = APP_CONFIG.useMocks;
 
 const TEXT = INVITE_TEXT;
 /** Invite a person into the institution with one starting role. */
@@ -39,8 +37,6 @@ export function InviteUserScreen({ links }: LinksProps) {
     welcomeNote: '',
   });
   const [errors, setErrors] = useState<{ name?: string; email?: string }>({});
-  const selectedSchool = schools.find((school) => school.name === values.unit);
-  const unitDepartments = selectedSchool ? departments.filter((department) => department.schoolId === selectedSchool.id && department.active) : [];
 
   const onSubmit = async (event: FormEvent) => {
     event.preventDefault();
@@ -60,7 +56,7 @@ export function InviteUserScreen({ links }: LinksProps) {
         : schoolId
           ? { kind: 'school', id: schoolId }
           : { kind: 'institution' };
-    const input = MOCK_ONLY ? values : { ...values, unit: school?.name ?? TEXT.wholeInstitution, scope: department?.name ?? school?.name ?? TEXT.wholeInstitution, scopeRef };
+    const input = { ...values, unit: school?.name ?? TEXT.wholeInstitution, scope: department?.name ?? school?.name ?? TEXT.wholeInstitution, scopeRef };
     const created = await invite.mutate(user, input);
     toast.success(TEXT.sent(created.name));
     void navigate(created.id ? links.membership(created.id) : links.users);
@@ -74,26 +70,7 @@ export function InviteUserScreen({ links }: LinksProps) {
           <Input type="email" leftIcon="mail" label={TEXT.email} value={values.email} error={errors.email} onChange={(e) => setValues({ ...values, email: e.target.value })} />
           <Input label={TEXT.name} value={values.name} error={errors.name} onChange={(e) => setValues({ ...values, name: e.target.value })} />
           <Select label={TEXT.role} options={roles.map((role) => ({ value: role.id, label: role.label }))} value={values.roleId} onChange={(e) => setValues({ ...values, roleId: e.target.value })} />
-          {MOCK_ONLY ? (
-            <>
-              <Select
-                label={TEXT.unit}
-                options={[...TEXT.offices, ...schools.map((school) => school.name)].map((unit) => ({ value: unit, label: unit }))}
-                value={values.unit}
-                onChange={(e) => setValues({ ...values, unit: e.target.value, scope: e.target.value })}
-              />
-              {unitDepartments.length > 0 && (
-                <div key={values.unit} className="animate-rise">
-                  <Select
-                    label={TEXT.department}
-                    options={[values.unit, ...unitDepartments.map((department) => department.name)].map((scope) => ({ value: scope, label: scope === values.unit ? TEXT.wholeUnit : scope }))}
-                    value={values.scope}
-                    onChange={(e) => setValues({ ...values, scope: e.target.value })}
-                  />
-                </div>
-              )}
-            </>
-          ) : (
+          {(
             <>
               <Select
                 label={TEXT.school}
@@ -144,21 +121,11 @@ export function InviteUserScreen({ links }: LinksProps) {
               {TEXT.stateValue}
             </StatusBadge>
           </div>
-          {MOCK_ONLY ? (
-            <Select
-              label={TEXT.expiry}
-              options={TEXT.expiryOptions.map((days) => ({ value: String(days), label: TEXT.days(days) }))}
-              value={String(values.expiryDays)}
-              onChange={(e) => setValues({ ...values, expiryDays: Number(e.target.value) })}
-            />
-          ) : (
+          {(
             <div className="flex flex-col gap-1.5">
               <span className="type-label text-fg">{TEXT.expiry}</span>
               <span className="type-body text-fg-muted">{TEXT.expiryFixed}</span>
             </div>
-          )}
-          {MOCK_ONLY && (
-            <Textarea label={TEXT.welcome} rows={2} placeholder={TEXT.welcomePlaceholder} value={values.welcomeNote} onChange={(e) => setValues({ ...values, welcomeNote: e.target.value })} />
           )}
         </Card>
         <div className="flex flex-col gap-4 md:flex-row md:items-center">

@@ -1,11 +1,10 @@
 import { useState } from 'react';
 import { humanise, ThesisFilePicker } from '@/shared/components/lifecycle';
 import { Button, Card, CardHeader, ConfirmDialog, Panel, StatusBadge } from '@/shared/components/ui';
-import { APP_CONFIG } from '@/shared/config/app';
 import { useQuery } from '@/shared/hooks/useQuery';
 import { useCurrentUser } from '@/shared/hooks/useSession';
 import { useToast } from '@/shared/hooks/useToast';
-import { dataChanges } from '@/mocks';
+import { dataChanges } from '@/shared/utils/emitter';
 import type { StoredFile } from '@/shared/types/lifecycle';
 import { formatDateTime } from '@/shared/utils/format';
 import { getMyPostDefenseFile, listMyPostDefenseCycles, submitPostDefenseThesis, type StudentPostDefenseCycle } from '../api/postDefenseApi';
@@ -145,7 +144,7 @@ function CycleCard({ cycle }: { cycle: StudentPostDefenseCycle }) {
 
 /** Live post-defense correction workspaces for one case. Shows nothing when there are none. */
 export function PostDefenseCorrections({ caseId }: { caseId: string }) {
-  const cycles = useQuery(`student-post-defense:${caseId}`, () => (APP_CONFIG.useMocks ? Promise.resolve([]) : listMyPostDefenseCycles(caseId)), dataChanges.subscribe);
+  const cycles = useQuery(`student-post-defense:${caseId}`, () => (listMyPostDefenseCycles(caseId)), dataChanges.subscribe);
   if (cycles.status === 'error') {
     return (
       <Panel tone="warning" size="sm">

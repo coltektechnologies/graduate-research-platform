@@ -21,7 +21,7 @@ import {
 } from '@/shared/components/ui';
 import { useQuery } from '@/shared/hooks/useQuery';
 import { useToast } from '@/shared/hooks/useToast';
-import { dataChanges } from '@/mocks';
+import { dataChanges } from '@/shared/utils/emitter';
 import { formatDateTime } from '@/shared/utils/format';
 import { browseAcademics, type Academic } from '../api/casesApi';
 import {

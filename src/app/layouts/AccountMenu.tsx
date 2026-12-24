@@ -2,7 +2,6 @@ import { useNavigate } from 'react-router-dom';
 import { PATHS } from '@/app/router/paths';
 import { Icon } from '@/shared/components/icons';
 import { Avatar, Dropdown } from '@/shared/components/ui';
-import { APP_CONFIG } from '@/shared/config/app';
 import { roleLabel } from '@/shared/config/roles';
 import { useSession } from '@/shared/hooks/useSession';
 import { useTheme } from '@/shared/hooks/useTheme';
@@ -46,15 +45,6 @@ export function AccountMenu() {
       ]
     : [];
 
-  const devSection = APP_CONFIG.useMocks
-    ? [
-        {
-          id: 'dev',
-          items: [{ id: 'switch-role', label: TEXT.switchRole, icon: 'swap' as const, onSelect: () => void navigate(PATHS.platform.mockSession) }],
-        },
-      ]
-    : [];
-
   return (
     <Dropdown
       header={
@@ -79,7 +69,6 @@ export function AccountMenu() {
           ],
         },
         ...workspaceSection,
-        ...devSection,
         {
           id: 'session',
           items: [
