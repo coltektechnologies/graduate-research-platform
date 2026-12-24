@@ -111,7 +111,7 @@ const liveReport = async (dataset: ReportDataset): Promise<ReportTable> => {
   let after: string | undefined;
   for (let page = 0; page < 10; page += 1) {
     const result = await call<{ items: BackendRow[]; total: number; nextCursor: string | null }>(path, {
-      query: { dataset, scopeKind: 'institution', limit: 100, after },
+      query: { dataset, scopeKind: 'institution', limit: 50, after },
       institutionId,
     });
     items.push(...result.items);

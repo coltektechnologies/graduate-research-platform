@@ -1,3 +1,4 @@
+import { pageLimit } from './pageLimit';
 import { APP_CONFIG } from '@/shared/config/app';
 import { messageForCode } from './errors';
 import { ApiError, type HttpMethod, type QueryParams } from './types';
@@ -154,7 +155,7 @@ export async function galeAll<T>(path: string, options: GaleRequestOptions = {},
   const items: T[] = [];
   let cursor: string | undefined;
   for (let index = 0; index < maxPages; index += 1) {
-    const page = await gale<GalePage<T>>(path, { ...options, query: { limit: 100, ...options.query, cursor } });
+    const page = await gale<GalePage<T>>(path, { ...options, query: { limit: pageLimit(path), ...options.query, cursor } });
     items.push(...page.items);
     const next = page.page ? (page.page.hasNextPage ? page.page.nextCursor : null) : page.nextCursor;
     if (!next) break;

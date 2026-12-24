@@ -1,3 +1,4 @@
+import { pageLimit } from '@/shared/api/pageLimit';
 import { createEmitter } from "@/shared/utils/emitter";
 import { VersionConflictError } from "@/shared/utils/conflict";
 import { ApiError, gale, type GaleRequestOptions } from "@/shared/api";
@@ -58,7 +59,7 @@ export async function readAll<T>(
   let cursor: string | undefined;
   for (let pageIndex = 0; pageIndex < 20; pageIndex += 1) {
     const page = await call<Page<T>>(path, {
-      query: { ...query, limit: 100, cursor },
+      query: { ...query, limit: pageLimit(path), cursor },
       institutionId,
     });
     items.push(...page.items);

@@ -1,7 +1,6 @@
 import { Link } from 'react-router-dom';
 import { PATHS } from '@/app/router/paths';
-import { ApiError } from '@/shared/api';
-import { buttonClasses, Card, PageHeader, Panel, QueryView, StatusBadge } from '@/shared/components/ui';
+import { buttonClasses, Card, PageHeader, QueryView, StatusBadge } from '@/shared/components/ui';
 import { GRADUATE_SCHOOL_DASHBOARD_TEXT as TEXT, GRADUATE_SCHOOL_METRICS, GRADUATE_SCHOOL_QUEUES } from '../content';
 import { useDashboardCounts } from '../hooks/useCases';
 
@@ -18,18 +17,12 @@ const sum = (counts: Record<string, number>, keys: readonly string[]) => keys.re
 
 export function GraduateSchoolDashboard({ destinations }: GraduateSchoolDashboardProps) {
   const counts = useDashboardCounts();
-  const restricted = counts.error instanceof ApiError && counts.error.status === 403;
 
   return (
     <div className="flex animate-rise flex-col gap-6">
       <PageHeader title={TEXT.title} description={TEXT.description} />
 
-      {restricted ? (
-        <Panel tone="info" size="sm">
-          {TEXT.restricted}
-        </Panel>
-      ) : (
-        <QueryView query={counts} error={{ title: TEXT.error }}>
+      <QueryView query={counts} error={{ title: TEXT.error }}>
           {({ stages, attention }) => {
             const flagged = sum(attention, ATTENTION_STATES);
             return (
@@ -102,7 +95,6 @@ export function GraduateSchoolDashboard({ destinations }: GraduateSchoolDashboar
             );
           }}
         </QueryView>
-      )}
     </div>
   );
 }

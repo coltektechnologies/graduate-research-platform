@@ -54,16 +54,23 @@ Use the UENR-DEV accounts the backend team issued (Institution Admin, Graduate S
 
 ## Live check, 24 December 2026
 
-Read-only check with the UENR-DEV accounts against the live backend. Sign in, session restore, workspace choice and sign out work for each account.
+Each UENR-DEV account signed in through the real sign-in page in a browser, and every page in its workspace (plus account, help and notification pages) was opened one by one. Sign in, session restore, workspace choice and sign out work for each account.
 
-| Account | Workspace | Result |
-|---|---|---|
-| Institution Administrator | Institution Admin | Configuration, schools, departments, programmes, academic years, users (4), audit, support, reminder rules and profile changes all load. |
-| Graduate School Administrator | Graduate School | Every queue loads: cases, students, academics, validation, corrections, external examination, defenses, post-defense, repository, graduation. |
-| Graduate School Staff | Graduate School | Same as the administrator, except the academic directory (`/academics`), which the backend withholds from staff. |
-| Repository Officer | Graduate School | Repository search and processing queue load. |
+| Account | Opens | Menu | Result |
+|---|---|---|---|
+| Institution Administrator | Administration | Dashboard, Users, Academic setup, Workflows, Support, Audit | All 23 admin pages load. |
+| Graduate School Administrator | Graduate School dashboard | Research, examination and administration sections | All 24 Graduate School pages load. |
+| Graduate School Staff | Graduate School dashboard | Same, without Supervisors and Reports & exports | All pages load; pages outside the role show a "Not part of your role" notice. |
+| Repository Officer | Repository processing | Repository and Support | Repository pages load; other pages show the role notice. |
+
+Fixed during the check:
+
+- Audit, reports and support lists asked for 100 rows where the backend allows 50, so the Audit and Reports pages failed with 400. Page sizes now follow each endpoint's limit (`src/shared/api/pageLimit.ts`).
+- The Graduate School dashboard hid its counts when the role could not read reports. It now counts the research cases the person can see.
+- Pages that the backend withholds from a role (403) now say so instead of showing "Something went wrong".
 
 Findings for the backend team:
 
-- No test account holds `report_exporter`, so `/reports/*` returns 403 for all of them. The dashboard and reports screens show a "restricted" notice in that case.
-- The institution has no students, enrolments or research cases yet, so no workflow beyond the empty queues can be exercised. Student, supervisor and external examiner test accounts are needed for a full cycle.
+- No test account holds `report_exporter`, so `/reports/*` returns 403 for all of them.
+- No test account can create students or enrolments, and the Graduate School accounts cannot read academic years (needed to create a defense session). The Graduate School Administrator holds only `role.assign`, `scope.assign`, `academic_directory.read` and `academic_structure.read`.
+- The institution has no students, enrolments or research cases, so no workflow beyond the empty queues can be exercised. Student, supervisor and external examiner test accounts (or the grants to create them) are needed for a full cycle.

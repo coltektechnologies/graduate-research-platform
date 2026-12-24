@@ -16,6 +16,8 @@ export const UI_TEXT = {
   showPassword: 'Show password',
   hidePassword: 'Hide password',
   errorTitle: 'Something went wrong',
+  forbiddenTitle: 'Not part of your role',
+  forbiddenDescription: 'Your role does not give access to this information. If you need it for your work, ask whoever manages roles at your institution.',
   errorDescription: 'This information could not be loaded. Check your connection and try again.',
   emptyTitle: 'Nothing here yet',
   emptyDescription: 'Records will appear here once they exist.',

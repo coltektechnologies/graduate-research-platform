@@ -35,7 +35,7 @@ export const SESSIONS_TEXT = {
     submit: 'Create draft session',
     created: 'Draft session created',
     required: 'Choose the year and term, set both times and enter a venue.',
-    calendarError: 'Academic years could not be loaded. Your role may not have calendar access.',
+    calendarError: 'Defense sessions belong to an academic year and term, and your role cannot read the academic calendar. Ask whoever manages roles at your institution for calendar access, or ask a colleague who has it to create the session.',
     rulesNote: 'The institution’s defense rules must be set first (Institution Admin → Workflows → Defense & outcomes).',
   },
   session: {

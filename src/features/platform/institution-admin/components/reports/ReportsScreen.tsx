@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { buttonClasses, Card, PageHeader, Panel, QueryView, SegmentedControl, Select, SkeletonList, Table, type TableColumn } from '@/shared/components/ui';
+import { ApiError } from '@/shared/api';
 import { useQuery } from '@/shared/hooks/useQuery';
 import { getReport, subscribeToReports } from '@/features/platform/institution-admin/api/reportsApi';
 import { MANAGEMENT_DATASETS, OPERATIONAL_DATASETS, REPORTS_TEXT, type ReportDataset } from '@/features/platform/institution-admin/content/reports';
@@ -20,6 +21,7 @@ export function ReportsScreen({ links }: LinksProps) {
   const [family, setFamily] = useState<Family>('operational');
   const [dataset, setDataset] = useState<ReportDataset>(firstOf('operational'));
   const report = useQuery(`ia:report:${dataset}`, () => getReport(dataset), subscribeToReports);
+  const forbidden = report.error instanceof ApiError && report.error.status === 403;
   const options = Object.entries(DATASETS[family]).map(([value, label]) => ({ value, label }));
 
   return (
@@ -46,6 +48,11 @@ export function ReportsScreen({ links }: LinksProps) {
         />
         <Select label={TEXT.dataset} size="md" containerClassName="md:w-80" options={options} value={dataset} onChange={(e) => setDataset(e.target.value as ReportDataset)} />
       </Card>
+      {forbidden ? (
+        <Panel tone="info" size="sm" title={TEXT.forbiddenTitle}>
+          {TEXT.forbiddenText}
+        </Panel>
+      ) : (
       <QueryView query={report} loading={<SkeletonList rows={5} />}>
         {(table) => {
           const columns: TableColumn<Row>[] = table.columns.map((header, index) => ({
@@ -63,6 +70,7 @@ export function ReportsScreen({ links }: LinksProps) {
           );
         }}
       </QueryView>
+      )}
       <Panel size="sm">{TEXT.note}</Panel>
     </div>
   );
