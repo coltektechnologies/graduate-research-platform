@@ -33,6 +33,8 @@ export const PATHS = {
     createPassword: '/reset-password',
     invitation: '/invitation',
     invitationExpired: '/invitation/expired',
+    /** Link in the external examiner's invitation email. */
+    examinerInvitation: '/examiner-invitation',
     accessUnavailable: '/access-unavailable',
     platformSignIn: '/platform/sign-in',
     platformMfaSetup: '/platform/mfa-setup',
