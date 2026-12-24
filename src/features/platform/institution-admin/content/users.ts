@@ -1,6 +1,6 @@
 /** Wording for the dashboard, users, memberships and profile change screens. */
 export const DASHBOARD_TEXT = {
-  title: 'Institution administration',
+  title: 'Administration',
   description: (name: string) => `Tenant governance · ${name}`,
   attentionTitle: (count: number) => `${count} governance ${count === 1 ? 'item needs' : 'items need'} attention`,
   attentionText: 'Pending invitations, profile-change requests, support-access requests and configuration gaps require review.',

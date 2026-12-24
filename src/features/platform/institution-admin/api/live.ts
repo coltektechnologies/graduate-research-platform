@@ -267,6 +267,48 @@ export const getSupervisionRule = async (): Promise<SupervisionRule> => {
   };
 };
 
+/** Supervision and review settings that apply to one programme, and where they come from. */
+export interface ProgrammePolicy {
+  primaryMinimum: number | null;
+  coSupervisorMinimum: number | null;
+  clearance: ClearanceMode | null;
+  /** qualification: a policy for this qualification level; institution: the institution default; null: nothing set. */
+  source: 'qualification' | 'institution' | null;
+  reviewDays: number | null;
+}
+
+interface BackendQualificationPolicy {
+  key: string;
+  programmeLabels: string[];
+  categories: { primaryMinimum: number; coSupervisorMinimum: number } | null;
+  clearance: ClearanceMode | null;
+}
+
+/**
+ * Reads the categories, clearance and review timing that apply to a programme.
+ * The backend keeps these on the institution configuration: a qualification
+ * policy matching the programme's qualification level wins, then the
+ * institution default. Each null field inherits on its own.
+ */
+export const getProgrammePolicy = async (qualificationLevel: string): Promise<ProgrammePolicy> => {
+  const config = await read<{
+    supervision: BackendSupervision['supervision'] & { qualificationPolicies?: BackendQualificationPolicy[] | null };
+    internalReviewTiming: { durationDays: number | null } | null;
+  }>(API.configuration(await requireInstitution()));
+  const fallback = config.supervision.institutionDefault;
+  const level = qualificationLevel.trim().toLowerCase();
+  const match = (config.supervision.qualificationPolicies ?? []).find((policy) => policy.programmeLabels.some((label) => label.trim().toLowerCase() === level));
+  const categories = match?.categories ?? fallback.categories;
+  const clearance = match?.clearance ?? fallback.clearance;
+  return {
+    primaryMinimum: categories?.primaryMinimum ?? null,
+    coSupervisorMinimum: categories?.coSupervisorMinimum ?? null,
+    clearance,
+    source: match && (match.categories || match.clearance) ? 'qualification' : categories || clearance ? 'institution' : null,
+    reviewDays: config.internalReviewTiming?.durationDays ?? null,
+  };
+};
+
 /**
  * Saves the institution-wide supervision default. The backend requires a reason
  * for supervision changes and may ask for recent verification. Programme
@@ -311,10 +353,52 @@ interface BackendConfiguration {
   internalReviewTiming: { durationDays: number | null; dueSoonDays: number | null };
   reminderRules: { kind: string; beforeDueDays: number | null; overdueRepeatDays: number | null }[];
   correctionRouting: { outcomeRoutes: { outcome: string; route: 'internal_verification' | 'external_re_review' }[] } | null;
+  defensePolicy: BackendDefensePolicy | null;
 }
 
 /** Policy sections the backend stores. The others keep their defaults and are hidden on screen. */
-export const SUPPORTED_POLICY_SECTIONS = ['terminology', 'deadlines', 'correctionRouting', 'branding'] as const;
+export const SUPPORTED_POLICY_SECTIONS = ['terminology', 'deadlines', 'correctionRouting', 'defenseOutcomes', 'branding'] as const;
+
+/** Backend outcome keys, in display order, with the screen id each one maps to. */
+const OUTCOME_KEYS = [
+  ['pass', 'out_pass'],
+  ['pass_minor_corrections', 'out_minor'],
+  ['pass_major_corrections', 'out_major'],
+  ['re_defense_required', 'out_redefense'],
+  ['fail', 'out_fail'],
+] as const;
+
+interface BackendDefensePolicy {
+  panelRequired: boolean;
+  minimumPanelMembers: number;
+  minimumPresentMembers: number;
+  officialReportRequired: boolean;
+  outcomeLabels: Record<string, string>;
+  reDefense: { allowed: boolean; maximumAttempts: number | null; clearanceRequired: boolean };
+}
+
+const toDefense = (policy: BackendDefensePolicy | null, defaults: TenantPolicy['defenseOutcomes']): TenantPolicy['defenseOutcomes'] => ({
+  outcomes: OUTCOME_KEYS.map(([key, id]) => {
+    const fallback = defaults.outcomes.find((item) => item.id === id);
+    return {
+      id,
+      label: policy?.outcomeLabels[key] ?? fallback?.label ?? key,
+      category: fallback?.category ?? 'failed',
+      meaning: fallback?.meaning ?? '',
+    };
+  }),
+  rules: policy
+    ? {
+        panelRequired: policy.panelRequired,
+        minimumPanelMembers: policy.minimumPanelMembers,
+        minimumPresentMembers: policy.minimumPresentMembers,
+        officialReportRequired: policy.officialReportRequired,
+        reDefenseAllowed: policy.reDefense.allowed,
+        reDefenseMaximumAttempts: policy.reDefense.maximumAttempts,
+        reDefenseClearanceRequired: policy.reDefense.clearanceRequired,
+      }
+    : null,
+});
 
 const ROUTE_KEYS = ['approved', 'minor', 'major', 'reexamination'] as const;
 
@@ -345,6 +429,7 @@ export const getPolicy = async (): Promise<TenantPolicy> => {
       major: fromRoute(routes.get('major'), defaults.correctionRouting.major),
       reexamination: fromRoute(routes.get('reexamination'), defaults.correctionRouting.reexamination),
     },
+    defenseOutcomes: toDefense(config.defensePolicy, defaults.defenseOutcomes),
     branding: {
       ...defaults.branding,
       displayName: config.displayName,
@@ -379,6 +464,26 @@ const patchFor = (section: string, value: unknown): Record<string, unknown> | nu
       route: routing[key] === 'internal_verification' ? 'internal_verification' : 'external_re_review',
     }));
     return { correctionRouting: { outcomeRoutes } };
+  }
+  if (section === 'defenseOutcomes') {
+    const { outcomes, rules } = value as TenantPolicy['defenseOutcomes'];
+    // The backend stores the whole defense policy at once, so the rules travel with the labels.
+    if (!rules) return null;
+    const label = (id: string) => outcomes.find((item) => item.id === id)?.label.trim() ?? '';
+    return {
+      defensePolicy: {
+        panelRequired: rules.panelRequired,
+        minimumPanelMembers: rules.minimumPanelMembers,
+        minimumPresentMembers: rules.minimumPresentMembers,
+        officialReportRequired: rules.officialReportRequired,
+        outcomeLabels: Object.fromEntries(OUTCOME_KEYS.map(([key, id]) => [key, label(id)])),
+        reDefense: {
+          allowed: rules.reDefenseAllowed,
+          maximumAttempts: rules.reDefenseAllowed ? rules.reDefenseMaximumAttempts : null,
+          clearanceRequired: rules.reDefenseClearanceRequired,
+        },
+      },
+    };
   }
   if (section === 'branding') {
     const branding = value as TenantPolicy['branding'];

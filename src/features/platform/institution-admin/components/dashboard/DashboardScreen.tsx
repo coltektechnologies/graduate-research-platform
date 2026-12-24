@@ -1,4 +1,5 @@
 import { ListRow, MetricCard, PageHeader, Panel, QueryView, SkeletonCards, SkeletonList, StatusBadge } from '@/shared/components/ui';
+import { useCurrentUser } from '@/shared/hooks/useSession';
 import { staggerStyle } from '@/shared/utils/stagger';
 import { IA_COMMON } from '@/features/platform/institution-admin/content/common';
 import { DASHBOARD_TEXT } from '@/features/platform/institution-admin/content/users';
@@ -9,10 +10,14 @@ const TEXT = DASHBOARD_TEXT;
 
 /** Tenant governance overview for the Institution Admin. */
 export function DashboardScreen({ links }: LinksProps) {
+  const user = useCurrentUser();
   const dashboard = useInstitutionDashboard();
 
   return (
-    <QueryView
+    <div className="flex flex-col gap-6">
+      {/* The header shows straight away, from the signed-in workspace, while the counts load. */}
+      <PageHeader title={TEXT.title} description={TEXT.description(dashboard.data?.institutionName ?? user.context)} />
+      <QueryView
       query={dashboard}
       loading={
         <div className="flex flex-col gap-6">
@@ -33,7 +38,6 @@ export function DashboardScreen({ links }: LinksProps) {
 
         return (
           <div className="flex flex-col gap-6">
-            <PageHeader title={TEXT.title} description={TEXT.description(data.institutionName)} />
             {attention > 0 ? (
               <Panel tone="warning" title={TEXT.attentionTitle(attention)} className="animate-rise">
                 {TEXT.attentionText}
@@ -81,6 +85,7 @@ export function DashboardScreen({ links }: LinksProps) {
           </div>
         );
       }}
-    </QueryView>
+      </QueryView>
+    </div>
   );
 }

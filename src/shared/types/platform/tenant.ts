@@ -83,8 +83,20 @@ export type CorrectionRoute = 'no_correction' | 'internal_verification' | 'exter
 export interface DefenseOutcome {
   id: string;
   label: string;
-  category: 'completed' | 'corrections' | 'redefense';
+  category: 'completed' | 'corrections' | 'redefense' | 'failed';
   meaning: string;
+}
+
+/** Institution defense rules the backend stores beside the outcome labels. */
+export interface DefenseRules {
+  panelRequired: boolean;
+  minimumPanelMembers: number;
+  minimumPresentMembers: number;
+  officialReportRequired: boolean;
+  reDefenseAllowed: boolean;
+  /** Most attempts allowed, counting the first; null means no limit. */
+  reDefenseMaximumAttempts: number | null;
+  reDefenseClearanceRequired: boolean;
 }
 
 export type RepositoryVisibility = 'public' | 'institution' | 'restricted' | 'embargoed';
@@ -113,7 +125,11 @@ export interface TenantPolicy {
     major: CorrectionRoute;
     reexamination: CorrectionRoute;
   };
-  defenseOutcomes: DefenseOutcome[];
+  defenseOutcomes: {
+    outcomes: DefenseOutcome[];
+    /** Null until the institution sets its defense rules; defense actions stay blocked until then. */
+    rules: DefenseRules | null;
+  };
   repository: {
     defaultVisibility: RepositoryVisibility;
     enabled: Record<RepositoryVisibility, boolean>;

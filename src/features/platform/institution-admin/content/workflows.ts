@@ -11,6 +11,7 @@ export const OUTCOME_CATEGORY_LABELS: Record<DefenseOutcome['category'], string>
   completed: 'Complete',
   corrections: 'Corrections',
   redefense: 'Re-defense',
+  failed: 'Fail',
 };
 
 export const VISIBILITY_LABELS: Record<RepositoryVisibility, string> = {
@@ -34,7 +35,7 @@ export const WORKFLOWS_TEXT = {
     terminology: { title: 'Terminology & labels', text: 'External review terminology and hierarchy labels.' },
     deadlines: { title: 'Review deadlines', text: 'Deadlines, reminders and escalation intervals.' },
     correctionRouting: { title: 'Correction routing', text: 'Internal verification or external re-review policy.' },
-    defenseOutcomes: { title: 'Defense outcomes', text: 'Institution-approved outcome labels and meanings.' },
+    defenseOutcomes: { title: 'Defense & outcomes', text: 'Defense panel rules and institution-approved outcome labels.' },
     repositoryDefaults: { title: 'Repository defaults', text: 'Visibility and embargo defaults.' },
     branding: { title: 'Branding & contacts', text: 'Institution-facing identity and support details.' },
     reminders: { title: 'Reminder rules', text: 'When automatic reminders and escalations are sent for each stage.' },
@@ -111,8 +112,26 @@ export const ROUTING_TEXT = {
 } as const;
 
 export const OUTCOMES_TEXT = {
-  title: 'Defense outcome labels',
-  description: 'Configure institution-approved labels and their downstream interpretation.',
+  title: 'Defense & outcomes',
+  description: 'Configure institution defense rules, approved outcome labels and their downstream interpretation.',
+  rulesTitle: 'Defense rules',
+  rulesMissingTitle: 'Defense rules are not set yet',
+  rulesMissingText: 'The backend blocks defense scheduling and outcomes until panel, report and re-defense rules are saved. Set them up, review the values, then save.',
+  setUpRules: 'Set up defense rules',
+  rulesMissing: 'Set up the defense rules before saving.',
+  rulesSet: 'Defense rules set up',
+  panelRequired: 'Defense panel required',
+  panelMembers: 'Minimum panel members',
+  presentMembers: 'Minimum members present',
+  presentTooHigh: 'Members present cannot be more than the panel size.',
+  officialReport: 'Official defense report required',
+  reDefenseAllowed: 'Re-defense allowed',
+  maximumAttempts: 'Maximum attempts',
+  maximumAttemptsHint: 'Counts the first defense. Leave empty for no limit.',
+  noLimit: 'No limit',
+  clearanceRequired: 'Clearance required before re-defense',
+  yes: 'Yes',
+  no: 'No',
   label: 'Outcome label',
   note: 'Changing displayed labels must not alter the outcome selection. Recorded defense attempts and prior verdicts remain historical events.',
   save: 'Save outcomes',

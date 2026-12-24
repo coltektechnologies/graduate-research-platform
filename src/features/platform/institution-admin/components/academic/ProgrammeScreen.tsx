@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Link } from 'react-router-dom';
 import { Button, Card, CardHeader, ConflictDialog, DescriptionList, Input, PageHeader, Panel, QueryView, Select, SkeletonDetail, StatusBadge, Switch } from '@/shared/components/ui';
 import { useConflict } from '@/shared/hooks/useConflict';
 import { useMutation } from '@/shared/hooks/useMutation';
@@ -9,8 +10,8 @@ import { cn } from '@/shared/utils/cn';
 import { saveProgrammeConfig, type ProgrammeConfig, type ProgrammeView } from '@/features/platform/institution-admin/api/academicApi';
 import { ACADEMIC_TEXT, PROGRAMME_TEXT, PROGRAMMES_TEXT, REVIEW_REQUIREMENT_LABELS, SUPERVISOR_CATEGORY_LABELS } from '@/features/platform/institution-admin/content/academic';
 import { IA_COMMON } from '@/features/platform/institution-admin/content/common';
-import { useProgramme } from '@/features/platform/institution-admin/hooks';
-import type { LinksProps } from '@/features/platform/institution-admin/types';
+import { useProgramme, useProgrammePolicy } from '@/features/platform/institution-admin/hooks';
+import type { InstitutionAdminLinks, LinksProps } from '@/features/platform/institution-admin/types';
 import { APP_CONFIG } from '@/shared/config/app';
 
 /** Review rules and supervisor categories live in the institution configuration on the backend. */
@@ -23,7 +24,56 @@ export interface ProgrammeScreenProps extends LinksProps {
   programmeId: string;
 }
 
-function ConfigForm({ programme }: { programme: ProgrammeView }) {
+const pill = 'rounded-pill border px-3 py-1.5 type-label';
+
+/** Read-only categories, clearance and review timing the institution configuration applies to this programme. */
+function useLivePolicy(programme: ProgrammeView, links: InstitutionAdminLinks) {
+  const policy = useProgrammePolicy(programme.level);
+  const data = policy.data;
+  const required = data
+    ? [
+        { id: 'primary', count: data.primaryMinimum ?? 0 },
+        { id: 'co', count: data.coSupervisorMinimum ?? 0 },
+      ] as const
+    : [];
+  const source = !data ? null : data.source === 'qualification' ? TEXT.fromQualification(programme.level) : data.source === 'institution' ? TEXT.fromInstitution : TEXT.fromNothing;
+
+  return {
+    categories: (
+      <fieldset className="flex flex-col gap-2">
+        <legend className="mb-2 type-label text-fg">{TEXT.categories}</legend>
+        <div className="flex flex-wrap gap-2">
+          {required.map((item) => (
+            <span key={item.id} className={cn(pill, item.count > 0 ? 'border-primary/30 bg-primary-soft text-primary' : 'border-border bg-surface-muted text-fg-muted')}>
+              {TEXT.categoryCount(SUPERVISOR_CATEGORY_LABELS[item.id], item.count)}
+            </span>
+          ))}
+        </div>
+        {data && <p className="type-caption text-fg-muted">{source}</p>}
+      </fieldset>
+    ),
+    policy: (
+      <Card className="flex flex-col gap-4 border-info/20 bg-info-soft">
+        <CardHeader className="mb-0" title={<span className="text-info">{TEXT.policyTitle}</span>} />
+        <div className="flex flex-col gap-1">
+          <p className="type-caption text-fg-muted">{TEXT.clearance}</p>
+          <p className="type-body text-fg">{data?.clearance ? TEXT.clearanceLabels[data.clearance] : TEXT.notSet}</p>
+        </div>
+        <div className="flex flex-col gap-1">
+          <p className="type-caption text-fg-muted">{TEXT.reviewDeadline}</p>
+          <p className="type-body text-fg">{data?.reviewDays ? TEXT.days(data.reviewDays) : TEXT.notSet}</p>
+        </div>
+        <p className="type-caption text-fg">{TEXT.livePolicyNote}</p>
+        <Link to={links.supervisionRule} className="type-label text-primary hover:underline">
+          {TEXT.editRule}
+        </Link>
+      </Card>
+    ),
+  };
+}
+
+function ConfigForm({ programme, links }: { programme: ProgrammeView; links: InstitutionAdminLinks }) {
+  const live = useLivePolicy(programme, links);
   const user = useCurrentUser();
   const toast = useToast();
   const save = useMutation(saveProgrammeConfig);
@@ -84,9 +134,9 @@ function ConfigForm({ programme }: { programme: ProgrammeView }) {
         />
       </Card>
       <div className="stagger grid grid-cols-1 gap-4 lg:grid-cols-2">
-        <Card className={cn('flex flex-col gap-4', !MOCK_ONLY && 'lg:col-span-2')}>
+        <Card className="flex flex-col gap-4">
           <CardHeader className="mb-0" title={TEXT.supervisionTitle} />
-          <Input label={TEXT.minimum} inputMode="numeric" size="md" value={minimum} error={errors.minimum} onChange={(e) => setMinimum(e.target.value.replace(/\D/g, ''))} containerClassName="max-w-48" />
+          <Input label={MOCK_ONLY ? TEXT.minimum : TEXT.expected} inputMode="numeric" size="md" value={minimum} error={errors.minimum} onChange={(e) => setMinimum(e.target.value.replace(/\D/g, ''))} containerClassName="max-w-48" />
           {MOCK_ONLY && (
           <fieldset className="flex flex-col gap-2">
             <legend className="mb-2 type-label text-fg">{TEXT.categories}</legend>
@@ -112,6 +162,7 @@ function ConfigForm({ programme }: { programme: ProgrammeView }) {
             <p className={cn('type-caption', errors.categories ? 'text-danger' : 'text-fg-muted')}>{errors.categories ?? TEXT.categoriesHint}</p>
           </fieldset>
           )}
+          {!MOCK_ONLY && live.categories}
           <p className="type-caption text-fg-muted">{TEXT.supervisionNote}</p>
         </Card>
         {MOCK_ONLY && (
@@ -128,6 +179,7 @@ function ConfigForm({ programme }: { programme: ProgrammeView }) {
           <p className="type-caption text-fg-muted">{TEXT.policyNote}</p>
         </Card>
         )}
+        {!MOCK_ONLY && live.policy}
       </div>
       <div className="flex justify-end">
         <Button loading={save.pending} onClick={() => void submit(programme.version)}>
@@ -153,7 +205,7 @@ export function ProgrammeScreen({ programmeId, links }: ProgrammeScreenProps) {
             description={TEXT.subtitle(item.departmentName)}
             actions={<StatusBadge tone={item.active ? 'success' : 'neutral'}>{item.active ? ACADEMIC_TEXT.active : ACADEMIC_TEXT.inactive}</StatusBadge>}
           />
-          <ConfigForm programme={item} />
+          <ConfigForm programme={item} links={links} />
         </div>
       )}
     </QueryView>
