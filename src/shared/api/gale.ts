@@ -151,6 +151,7 @@ export async function galeRequest<T>(
       status: response.status,
       code,
       message: messageForCode(code, response.status, error?.message),
+      serverMessage: error?.message,
       details: error?.details,
       requestId: error?.requestId ?? response.headers.get('X-Request-Id') ?? undefined,
     });

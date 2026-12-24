@@ -71,7 +71,6 @@ export const STUDENTS_TEXT = {
   studentCreatedDescription: (name: string) => `${name} was created and invited to set up their account.`,
   studentCreatedNoEnrolment: (name: string) =>
     `${name} was created, but the enrolment could not be added. Add it from the student’s profile.`,
-  admissionDisabled: 'Student admission is switched off for this environment. Ask the backend team to enable it.',
   missingProfile: 'Choose a student before creating an enrolment.',
   missingProgramme: 'Choose a programme.',
   invalidYear: 'Enter a four-digit year.',

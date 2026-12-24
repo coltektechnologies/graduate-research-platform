@@ -8,7 +8,6 @@ import { clearAcademicStructure } from '../api/structureApi';
 import {
   createEnrolment,
   createStudent,
-  isAdmissionDisabled,
   type IdentifierKind,
   type NewEnrolmentInput,
 } from '../api/studentsApi';
@@ -35,8 +34,11 @@ const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const THIS_YEAR = new Date().getFullYear();
 
 const errorMessage = (error: unknown): string => {
-  if (isAdmissionDisabled(error)) return TEXT.admissionDisabled;
-  if (error instanceof ApiError) return error.message;
+  // Show the backend's own words, with its reference, so they can be quoted to the backend team.
+  if (error instanceof ApiError) {
+    const text = error.serverMessage?.trim() || error.message;
+    return error.requestId ? `${text} · Reference: ${error.requestId}` : text;
+  }
   return error instanceof Error ? error.message : String(error);
 };
 

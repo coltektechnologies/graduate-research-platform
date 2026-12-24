@@ -24,6 +24,8 @@ export interface ApiErrorPayload {
   details?: unknown;
   /** Backend request id. Quote it when reporting a problem. */
   requestId?: string;
+  /** The backend's own message, exactly as sent. */
+  serverMessage?: string;
 }
 
 export class ApiError extends Error implements ApiErrorPayload {
@@ -31,14 +33,16 @@ export class ApiError extends Error implements ApiErrorPayload {
   readonly code: string;
   readonly details?: unknown;
   readonly requestId?: string;
+  readonly serverMessage?: string;
 
-  constructor({ status, code, message, details, requestId }: ApiErrorPayload) {
+  constructor({ status, code, message, details, requestId, serverMessage }: ApiErrorPayload) {
     super(message);
     this.name = 'ApiError';
     this.status = status;
     this.code = code;
     this.details = details;
     this.requestId = requestId;
+    this.serverMessage = serverMessage;
   }
 }
 
