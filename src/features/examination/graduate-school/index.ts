@@ -10,6 +10,12 @@ export {
 export { GraduateSchoolGraduation } from './components/GraduateSchoolGraduation';
 export { GraduateSchoolDefensesQueue } from './components/GraduateSchoolDefensesQueue';
 export {
+  GraduateSchoolDefenseAttempt,
+  GraduateSchoolDefenseSession,
+  GraduateSchoolDefenseSessionCreate,
+  GraduateSchoolDefenseSessions,
+} from './components/GraduateSchoolDefenseSessions';
+export {
   GraduateSchoolActivateResearchCase,
   GraduateSchoolResearchCaseDetail,
   GraduateSchoolResearchCases,

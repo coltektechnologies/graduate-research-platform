@@ -1,14 +1,12 @@
-import { useState, type ReactNode } from 'react';
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { PATHS, buildPath } from '@/app/router/paths';
-import { ApiError } from '@/shared/api';
 import { humanise, useFileDownload } from '@/shared/components/lifecycle';
 import {
   Button,
   buttonClasses,
   Card,
   ChoiceCard,
-  ConfirmDialog,
   DescriptionList,
   EmptyState,
   Input,
@@ -45,7 +43,7 @@ import { getResearchCase } from '../api/researchCasesApi';
 import { CORRECTION_LABELS, CORRECTION_TONES, CORRECTIONS_TEXT } from '../content/corrections';
 import { useInstitutionId } from '../hooks/useStudents';
 import { choiceValid, dateInput, EMPTY_CHOICE, endOfDay, errorText, isMissing, useDeadlines, useRetryKey } from './examinationHelpers';
-import { DeadlineFields, ExaminerPicker, NotFound } from './ExaminationShared';
+import { CommandButton, DeadlineFields, ExaminerPicker, NotFound } from './ExaminationShared';
 
 const TEXT = CORRECTIONS_TEXT;
 const P = PATHS.graduateSchool;
@@ -133,75 +131,6 @@ export function GraduateSchoolCorrectionsQueue() {
 }
 
 // ---------------------------------------------------------------- cycle page
-
-/** A confirm dialog around one cycle command, with shared pending, retry-key and error handling. */
-function CommandButton({
-  children,
-  title,
-  description,
-  run,
-  success,
-  tone = 'info',
-  variant = 'primary',
-  disabled = false,
-  body,
-  onDone,
-}: {
-  children: ReactNode;
-  title: string;
-  description: string;
-  run: (key: string) => Promise<unknown>;
-  success: string;
-  tone?: 'info' | 'warning';
-  variant?: 'primary' | 'secondary' | 'danger';
-  disabled?: boolean;
-  body?: ReactNode;
-  onDone: () => void;
-}) {
-  const toast = useToast();
-  const retry = useRetryKey();
-  const [open, setOpen] = useState(false);
-  const [pending, setPending] = useState(false);
-
-  const confirm = async () => {
-    setPending(true);
-    try {
-      await run(retry.keyFor(title));
-      retry.done();
-      setOpen(false);
-      toast.success(success);
-      onDone();
-    } catch (error) {
-      setOpen(false);
-      toast.error(title, errorText(error));
-      if (error instanceof ApiError && error.status === 409) onDone();
-    } finally {
-      setPending(false);
-    }
-  };
-
-  return (
-    <>
-      <Button variant={variant} onClick={() => setOpen(true)}>
-        {children}
-      </Button>
-      <ConfirmDialog
-        open={open}
-        onClose={() => setOpen(false)}
-        onConfirm={() => void confirm()}
-        pending={pending}
-        confirmDisabled={disabled}
-        tone={tone === 'warning' ? 'warning' : 'info'}
-        icon={tone === 'warning' ? 'warning' : 'sliders'}
-        title={title}
-        description={description}
-        confirmLabel={TEXT.actions.confirm}
-      >
-        {body}
-      </ConfirmDialog>
-    </>
-  );
-}
 
 function RouteBody({ route, setRoute, mapped, deadlines }: { route: string; setRoute: (value: 'internal_verification' | 'external_re_review') => void; mapped: string; deadlines: ReturnType<typeof useDeadlines> }) {
   return (
