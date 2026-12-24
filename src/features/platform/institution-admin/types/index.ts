@@ -68,4 +68,6 @@ export interface InviteMemberInput {
   scope: string;
   expiryDays: number;
   welcomeNote: string;
+  /** Exact organizational scope for the initial role (live mode). */
+  scopeRef?: { kind: 'institution' } | { kind: 'school' | 'department' | 'programme'; id: string };
 }

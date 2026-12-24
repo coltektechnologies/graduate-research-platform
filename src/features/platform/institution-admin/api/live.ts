@@ -522,7 +522,7 @@ export const inviteMember = async (input: InviteMemberInput): Promise<Membership
     email: input.email.trim().toLowerCase(),
     recipientName: name,
     role: input.roleId,
-    scope: await scopeFor(input.unit, input.scope),
+    scope: input.scopeRef ?? (await scopeFor(input.unit, input.scope)),
   });
   const members = await optional(listMemberships());
   const created = members?.find((item) => item.state === 'invited' && item.name === name);
