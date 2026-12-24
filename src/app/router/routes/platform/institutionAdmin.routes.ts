@@ -29,6 +29,7 @@ const pages: RouteObject[] = [
   platformPage(P.defenseOutcomes, 'Defense outcome labels', () => import('@/app/pages/platform/institution-admin/DefenseOutcomesPage')),
   platformPage(P.repositoryDefaults, 'Repository visibility defaults', () => import('@/app/pages/platform/institution-admin/RepositoryDefaultsPage')),
   platformPage(P.branding, 'Branding & contacts', () => import('@/app/pages/platform/institution-admin/BrandingPage')),
+  platformPage(P.supervisionRule, 'Supervision rule', () => import('@/app/pages/platform/institution-admin/SupervisionRulePage')),
   platformPage(P.reminders, 'Reminder rules', () => import('@/app/pages/platform/institution-admin/RemindersPage')),
   platformPage(P.reports, 'Reports', () => import('@/app/pages/platform/institution-admin/ReportsPage')),
   platformPage(P.exports, 'Exports', () => import('@/app/pages/platform/institution-admin/ExportsPage')),

@@ -12,6 +12,7 @@ const TEXT = WORKFLOWS_TEXT;
 type CardId = keyof typeof TEXT.cards;
 
 const CARDS: { id: CardId; icon: IconName; link: keyof InstitutionAdminLinks }[] = [
+  { id: 'supervision', icon: 'userCheck', link: 'supervisionRule' },
   { id: 'terminology', icon: 'tag', link: 'terminology' },
   { id: 'deadlines', icon: 'calendarClock', link: 'deadlines' },
   { id: 'correctionRouting', icon: 'route', link: 'correctionRouting' },
@@ -32,7 +33,7 @@ export function WorkflowsScreen({ links }: LinksProps) {
         {(data) => (
           <div className="flex flex-col gap-5">
             <div className="stagger grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
-              {CARDS.filter((card) => card.id === 'reminders' || isPolicySectionAvailable(card.id)).map((card, index) => (
+              {CARDS.filter((card) => card.id === 'reminders' || card.id === 'supervision' || isPolicySectionAvailable(card.id)).map((card, index) => (
                 <Card
                   key={card.id}
                   as={Link}

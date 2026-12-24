@@ -28,6 +28,7 @@ export const INSTITUTION_ADMIN_LINKS: InstitutionAdminLinks = {
   repositoryDefaults: P.repositoryDefaults,
   branding: P.branding,
   reminders: P.reminders,
+  supervisionRule: P.supervisionRule,
   reports: P.reports,
   exports: P.exports,
   support: P.support,

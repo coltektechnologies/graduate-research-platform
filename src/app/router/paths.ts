@@ -122,6 +122,7 @@ export const PATHS = {
     academicYears: `${INSTITUTION_ADMIN}/academic-setup/academic-years`,
     workflows: `${INSTITUTION_ADMIN}/workflows`,
     terminology: `${INSTITUTION_ADMIN}/workflows/terminology`,
+    supervisionRule: `${INSTITUTION_ADMIN}/workflows/supervision`,
     deadlines: `${INSTITUTION_ADMIN}/workflows/deadlines`,
     correctionRouting: `${INSTITUTION_ADMIN}/workflows/correction-routing`,
     defenseOutcomes: `${INSTITUTION_ADMIN}/workflows/defense-outcomes`,

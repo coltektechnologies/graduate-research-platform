@@ -38,6 +38,7 @@ export const WORKFLOWS_TEXT = {
     repositoryDefaults: { title: 'Repository defaults', text: 'Visibility and embargo defaults.' },
     branding: { title: 'Branding & contacts', text: 'Institution-facing identity and support details.' },
     reminders: { title: 'Reminder rules', text: 'When automatic reminders and escalations are sent for each stage.' },
+    supervision: { title: 'Supervision rule', text: 'How many supervisors each case needs and who clears internal review.' },
   },
   configure: 'Configure',
   version: (version: number) => `Policy version ${version}`,
@@ -157,4 +158,28 @@ export const BRANDING_TEXT = {
   save: 'Save branding',
   invalidEmail: 'Enter a valid email address.',
   required: 'This field is required.',
+} as const;
+
+export const SUPERVISION_RULE_TEXT = {
+  title: 'Supervision rule',
+  description: 'The default supervisor team for every research case. A programme can set its own count under Academic setup → Programmes.',
+  back: 'Workflows & policy',
+  notSet: 'Not set yet. Supervisors cannot be assigned until this rule, or a programme count, is configured.',
+  required: 'Supervisors per case',
+  primary: 'Primary supervisors (minimum)',
+  primaryHint: 'At most one primary supervisor slot.',
+  co: 'Co-supervisors (minimum)',
+  clearance: 'Who clears internal review',
+  clearanceOptions: [
+    { value: 'designated_primary_supervisor', label: 'The primary supervisor' },
+    { value: 'all_internal_supervisors', label: 'All internal supervisors' },
+  ],
+  reason: 'Reason for the change',
+  reasonHint: 'Recorded in the institution audit log.',
+  save: 'Save supervision rule',
+  saved: 'Supervision rule saved',
+  invalidCount: 'Enter at least 1 supervisor.',
+  invalidMix: 'Primary and co-supervisor minimums cannot exceed the number of supervisors.',
+  reasonRequired: 'Give a reason for the change.',
+  conflict: 'The configuration changed since you opened it. It has been reloaded; review and save again.',
 } as const;

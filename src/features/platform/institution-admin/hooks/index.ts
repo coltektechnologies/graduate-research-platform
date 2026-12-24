@@ -1,3 +1,4 @@
+import { getSupervisionRule, subscribeToBackend } from '@/features/platform/institution-admin/api/live';
 import { useCurrentUser } from '@/shared/hooks/useSession';
 import { useQuery } from '@/shared/hooks/useQuery';
 import {
@@ -79,3 +80,5 @@ export const useTenantAudit = () => {
 };
 
 export const useTenantAuditEvent = (id: string) => useQuery(`ia:audit-event:${id}`, () => getTenantAuditEvent(id), subscribeToTenant);
+
+export const useSupervisionRule = () => useQuery('ia:supervision-rule', getSupervisionRule, subscribeToBackend);

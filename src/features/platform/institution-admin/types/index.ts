@@ -25,6 +25,7 @@ export interface InstitutionAdminLinks {
   repositoryDefaults: string;
   branding: string;
   reminders: string;
+  supervisionRule: string;
   reports: string;
   exports: string;
   support: string;

@@ -232,6 +232,72 @@ export const createAcademicYear = async (input: { name: string; start: string; e
 
 // ---------------------------------------------------------------- configuration
 
+export type ClearanceMode = 'all_internal_supervisors' | 'designated_primary_supervisor';
+
+/** Institution-wide supervision default. Null fields mean "not set", so assignment stays blocked unless a programme sets its own count. */
+export interface SupervisionRule {
+  requiredSupervisorCount: number | null;
+  primaryMinimum: number | null;
+  coSupervisorMinimum: number | null;
+  clearance: ClearanceMode | null;
+  /** Configuration revision the rule was read at; null before the first configuration write. */
+  revision: number | null;
+}
+
+interface BackendSupervision {
+  revision: number | null;
+  supervision: {
+    institutionDefault: {
+      requiredSupervisorCount: number | null;
+      categories: { primaryMinimum: number; coSupervisorMinimum: number } | null;
+      clearance: ClearanceMode | null;
+    };
+  };
+}
+
+export const getSupervisionRule = async (): Promise<SupervisionRule> => {
+  const config = await read<BackendSupervision>(API.configuration(await requireInstitution()));
+  const rule = config.supervision.institutionDefault;
+  return {
+    requiredSupervisorCount: rule.requiredSupervisorCount,
+    primaryMinimum: rule.categories?.primaryMinimum ?? null,
+    coSupervisorMinimum: rule.categories?.coSupervisorMinimum ?? null,
+    clearance: rule.clearance,
+    revision: config.revision,
+  };
+};
+
+/**
+ * Saves the institution-wide supervision default. The backend requires a reason
+ * for supervision changes and may ask for recent verification. Programme
+ * overrides (Academic setup → Programmes) still take precedence.
+ */
+export const saveSupervisionRule = async (
+  input: { requiredSupervisorCount: number; primaryMinimum: number; coSupervisorMinimum: number; clearance: ClearanceMode },
+  reason: string,
+  revision: number | null,
+): Promise<void> => {
+  await write(
+    API.configuration(await requireInstitution()),
+    {
+      expectedRevision: revision,
+      reason: oneLine(reason, 240),
+      patch: {
+        supervision: {
+          institutionDefault: {
+            requiredSupervisorCount: input.requiredSupervisorCount,
+            categories: { primaryMinimum: input.primaryMinimum, coSupervisorMinimum: input.coSupervisorMinimum },
+            clearance: input.clearance,
+          },
+        },
+      },
+    },
+    revision ?? 0,
+    'PATCH',
+  );
+};
+
+
 interface Label {
   singular: string;
   plural: string;
