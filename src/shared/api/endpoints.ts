@@ -119,6 +119,9 @@ export const ENDPOINTS = {
       titleProposals: (id: string) => `/research-cases/${encodeURIComponent(id)}/title-proposals`,
       approveTitleProposal: (id: string, proposalId: string) =>
         `/research-cases/${encodeURIComponent(id)}/title-proposals/${encodeURIComponent(proposalId)}/approve`,
+      titleProposalComments: (id: string, proposalId: string) =>
+        `/research-cases/${encodeURIComponent(id)}/title-proposals/${encodeURIComponent(proposalId)}/comments`,
+      graduateSchoolSubmissions: (id: string) => `/research-cases/${encodeURIComponent(id)}/graduate-school-submissions`,
       requestTitleChanges: (id: string, proposalId: string) =>
         `/research-cases/${encodeURIComponent(id)}/title-proposals/${encodeURIComponent(proposalId)}/request-changes`,
       titleAmendments: (id: string) => `/research-cases/${encodeURIComponent(id)}/title-amendments`,

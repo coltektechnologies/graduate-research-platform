@@ -51,6 +51,8 @@ export interface StoredFile {
   uploadedAt: string;
   /** Original browser file retained until the real two-step upload completes. */
   sourceFile?: File;
+  /** API route that returns a short-lived signed download URL for this file (live mode). */
+  downloadPath?: string;
 }
 
 export interface WorkingDraft {
@@ -73,6 +75,17 @@ export interface ThesisVersion {
   status: VersionStatus;
   /** Correction cycle this version answers, if any. */
   answersCycleId: string | null;
+  /** Formal submission that carries this version (live mode). */
+  submissionId?: string;
+  /** Graduate School processing of this submission; null until the student hands it off (live mode). */
+  graduateSchool?: GraduateSchoolReceipt | null;
+}
+
+export interface GraduateSchoolReceipt {
+  status: 'received' | 'flagged' | 'validated' | 'returned' | 'dispatched';
+  receivedAt: string;
+  dueAt: string | null;
+  returnReason: string | null;
 }
 
 export type ReviewKind = 'thesis' | 'title';

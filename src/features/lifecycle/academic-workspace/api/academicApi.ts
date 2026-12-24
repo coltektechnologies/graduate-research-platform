@@ -293,7 +293,12 @@ const toVersion = (item: BackendSubmission): ThesisVersion => ({
   id: item.versionId,
   kind: item.submissionType === 'FINAL_THESIS' ? 'final' : 'draft',
   number: item.versionNumber,
-  file: { name: item.file.filename, sizeBytes: item.file.sizeBytes, uploadedAt: item.submittedAt },
+  file: {
+    name: item.file.filename,
+    sizeBytes: item.file.sizeBytes,
+    uploadedAt: item.submittedAt,
+    downloadPath: ENDPOINTS.lifecycle.thesisVersions.download(item.versionId),
+  },
   submittedAt: item.submittedAt,
   status: reviewStatus(item.review.status) === 'approved' ? 'approved' : reviewStatus(item.review.status) === 'changes_requested' ? 'changes_requested' : 'internal_review',
   answersCycleId: null,
@@ -594,7 +599,12 @@ export const getThesisReview = async (user: SessionUser, reviewId: string): Prom
       id: reviewData.versionId ?? reviewData.id,
       kind: reviewData.submissionType === 'FINAL_THESIS' ? 'final' : 'draft',
       number: reviewData.versionNumber ?? 1,
-      file: { name: reviewData.filename, sizeBytes: 0, uploadedAt: reviewData.submittedAt },
+      file: {
+        name: reviewData.filename,
+        sizeBytes: 0,
+        uploadedAt: reviewData.submittedAt,
+        downloadPath: reviewData.versionId ? ENDPOINTS.lifecycle.thesisVersions.download(reviewData.versionId) : undefined,
+      },
       submittedAt: reviewData.submittedAt,
       status: reviewStatus(reviewData.status) === 'approved' ? 'approved' : reviewStatus(reviewData.status) === 'changes_requested' ? 'changes_requested' : 'internal_review',
       answersCycleId: null,
@@ -735,6 +745,43 @@ export const getClearance = (user: SessionUser, caseId: string): Promise<Clearan
   });
 
 /* ----------------------------------------------------------------- writes */
+
+/**
+ * Saves private review comments before a decision. Students never see a draft.
+ * The backend tracks the draft revision; the latest one is read first so a
+ * second tab does not overwrite newer comments silently.
+ */
+export const saveReviewDraft = async (_user: SessionUser, reviewId: string, comments: string): Promise<void> => {
+  if (APP_CONFIG.useMocks) return;
+  const institutionId = await getInstitution();
+  const current = await gale<{ draft: { revision: number | null } | null }>(ENDPOINTS.lifecycle.reviews.detail(reviewId), { institutionId });
+  await gale(ENDPOINTS.lifecycle.reviews.draft(reviewId), {
+    method: 'POST',
+    institutionId,
+    body: { expectedRevision: current.draft?.revision ?? null, comments },
+  });
+  dataChanges.notify();
+};
+
+/** Adds an immutable supervisor comment to the open title proposal without approving it. */
+export const commentOnTitleProposal = async (_user: SessionUser, caseId: string, comment: string): Promise<void> => {
+  if (APP_CONFIG.useMocks) return;
+  const institutionId = await getInstitution();
+  const view = await gale<{ caseRevision: number; latestProposal: { id: string; status: string } | null }>(ENDPOINTS.lifecycle.cases.title(caseId), {
+    institutionId,
+  });
+  const proposalId = view.latestProposal?.id;
+  if (!proposalId) throw new Error('There is no open title proposal to comment on.');
+  await withStableIdempotency(`title-comment:${caseId}:${proposalId}:${comment.trim()}`, (idempotencyKey) =>
+    gale(ENDPOINTS.lifecycle.cases.titleProposalComments(caseId, proposalId), {
+      method: 'POST',
+      institutionId,
+      idempotencyKey,
+      body: { expectedRevision: view.caseRevision, comment: comment.trim() },
+    }),
+  );
+  dataChanges.notify();
+};
 
 export const submitThesisDecision = async (user: SessionUser, reviewId: string, input: ReviewDecisionInput, expectedVersion: number) => {
   if (!APP_CONFIG.useMocks) {

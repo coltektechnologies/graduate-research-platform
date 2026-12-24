@@ -15,7 +15,7 @@ import {
   type CorrectionProgress,
   type TitleInput,
 } from '@/mocks/lifecycle/workflow';
-import type { CorrectionCycle, ResearchCase, Review, StoredFile, SubmissionKind, ThesisVersion, TitleEntry } from '@/shared/types/lifecycle';
+import type { CorrectionCycle, GraduateSchoolReceipt, ResearchCase, Review, StoredFile, SubmissionKind, ThesisVersion, TitleEntry } from '@/shared/types/lifecycle';
 import type { SessionUser } from '@/shared/types/platform';
 import { caseTitle } from '@/shared/utils/lifecycle';
 import type { StudentCaseDetail, StudentCaseListItem, StudentReviewDetail, StudentReviewRow } from '@/features/lifecycle/students/types';
@@ -117,6 +117,7 @@ interface BackendSubmissionRow {
   file: { filename: string; sizeBytes: number };
   submittedAt: string;
   review: { status: string; returnFeedback: string | null };
+  graduateSchool?: GraduateSchoolReceipt | null;
 }
 
 interface BackendCorrectionDetail {
@@ -147,10 +148,17 @@ const toStudentVersion = (item: BackendSubmissionRow): ThesisVersion => ({
   id: item.versionId,
   kind: item.submissionType === 'FINAL_THESIS' ? 'final' : 'draft',
   number: item.versionNumber,
-  file: { name: item.file.filename, sizeBytes: item.file.sizeBytes, uploadedAt: item.submittedAt },
+  file: {
+    name: item.file.filename,
+    sizeBytes: item.file.sizeBytes,
+    uploadedAt: item.submittedAt,
+    downloadPath: ENDPOINTS.lifecycle.thesisVersions.download(item.versionId),
+  },
   submittedAt: item.submittedAt,
   status: item.review.status === 'approved' || item.review.status === 'cleared' ? 'approved' : item.review.status === 'changes_requested' || item.review.status === 'returned' ? 'changes_requested' : 'internal_review',
   answersCycleId: null,
+  submissionId: item.id,
+  graduateSchool: item.graduateSchool ?? null,
 });
 
 const toStudentCorrection = (item: BackendCorrectionDetail): CorrectionCycle => ({
@@ -361,7 +369,14 @@ const getBackendStudentCaseDetail = async (
     })),
     titles: titleEntries,
     workingDraft: {
-      file: draftResponse.draft?.attachment ? { name: draftResponse.draft.attachment.filename, sizeBytes: draftResponse.draft.attachment.sizeBytes, uploadedAt: draftResponse.draft.attachment.completedAt } : null,
+      file: draftResponse.draft?.attachment
+        ? {
+            name: draftResponse.draft.attachment.filename,
+            sizeBytes: draftResponse.draft.attachment.sizeBytes,
+            uploadedAt: draftResponse.draft.attachment.completedAt,
+            downloadPath: draftResponse.draft.uploadId ? ENDPOINTS.lifecycle.uploads.download(draftResponse.draft.uploadId) : undefined,
+          }
+        : null,
       savedAt: draftResponse.draft?.updatedAt ?? null,
     },
     versions,
@@ -530,6 +545,30 @@ const uploadStudentPdf = async (institutionId: string, caseId: string, file: Sto
   }
   await gale(ENDPOINTS.lifecycle.uploads.complete(reservation.uploadId), { method: 'POST', institutionId });
   return reservation.uploadId;
+};
+
+/**
+ * Hands the internally cleared final thesis to the Graduate School. The receipt
+ * and the configured processing deadline are recorded once; a retry with the
+ * same key returns the same receipt.
+ */
+export const submitToGraduateSchool = async (_user: SessionUser, caseId: string, submissionId: string): Promise<GraduateSchoolReceipt> => {
+  if (APP_CONFIG.useMocks) throw new Error('Graduate School handoff needs the live backend.');
+  const institutionId = await resolveInstitutionId();
+  if (!institutionId) throw new Error('Select an institution workspace before submitting to the Graduate School.');
+  const caseDetail = await gale<BackendCaseDetail>(ENDPOINTS.lifecycle.cases.detail(caseId), { institutionId });
+  const keyStore = `gale:gs-handoff:${caseId}:${submissionId}:${caseDetail.revision}`;
+  const idempotencyKey = sessionStorage.getItem(keyStore) ?? crypto.randomUUID();
+  sessionStorage.setItem(keyStore, idempotencyKey);
+  const receipt = await gale<GraduateSchoolReceipt>(ENDPOINTS.lifecycle.cases.graduateSchoolSubmissions(caseId), {
+    method: 'POST',
+    institutionId,
+    idempotencyKey,
+    body: { submissionId, expectedCaseRevision: caseDetail.revision, confirmHandoff: true },
+  });
+  sessionStorage.removeItem(keyStore);
+  dataChanges.notify();
+  return receipt;
 };
 
 export const saveDraft = async (user: SessionUser, caseId: string, file: StoredFile | null, expectedVersion: number, submissionType?: 'DRAFT_THESIS' | 'FINAL_THESIS') => {

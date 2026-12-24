@@ -1,3 +1,4 @@
+import { gale, resolveInstitutionId } from '@/shared/api';
 import type { StoredFile } from '@/shared/types/lifecycle';
 import { downloadText } from '@/shared/utils/csv';
 import { formatDateTime, formatFileSize } from '@/shared/utils/format';
@@ -26,12 +27,36 @@ export const validateThesisFile = (file: Pick<File, 'name' | 'size' | 'type'>, m
 };
 
 /**
- * Downloads a stored file. File storage is not connected yet, so this saves a
- * text receipt describing the stored file instead of its content.
+ * Opens a stored file. Live files carry a `downloadPath`: the API returns a
+ * signed URL valid for about 60 seconds, which is opened at once and never
+ * cached. Mock files have no storage, so a text receipt is saved instead.
+ *
+ * The tab is opened before the request so pop-up blockers allow it.
  */
-export const downloadStoredFile = (file: StoredFile): void =>
-  downloadText(
-    `${file.name.replace(/\.pdf$/i, '')}-receipt.txt`,
-    [`File: ${file.name}`, `Size: ${formatFileSize(file.sizeBytes)}`, `Stored: ${formatDateTime(file.uploadedAt)}`, '', 'File storage is not connected in this preview build.'].join('\n'),
-    'text/plain',
-  );
+export const downloadStoredFile = (file: StoredFile, onError?: (message: string) => void): void => {
+  if (!file.downloadPath) {
+    downloadText(
+      `${file.name.replace(/\.pdf$/i, '')}-receipt.txt`,
+      [`File: ${file.name}`, `Size: ${formatFileSize(file.sizeBytes)}`, `Stored: ${formatDateTime(file.uploadedAt)}`, '', 'File storage is not connected in this preview build.'].join('\n'),
+      'text/plain',
+    );
+    return;
+  }
+  const path = file.downloadPath;
+  const tab = window.open('', '_blank');
+  void (async () => {
+    try {
+      const institutionId = (await resolveInstitutionId()) ?? undefined;
+      const { downloadUrl } = await gale<{ downloadUrl: string }>(path, { institutionId });
+      if (tab) {
+        tab.opener = null;
+        tab.location.href = downloadUrl;
+      } else {
+        window.location.assign(downloadUrl);
+      }
+    } catch (error) {
+      tab?.close();
+      onError?.(error instanceof Error ? error.message : String(error));
+    }
+  })();
+};

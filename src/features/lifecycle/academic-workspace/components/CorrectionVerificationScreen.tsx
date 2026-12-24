@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { CORRECTION_ROUTE_LABELS, CorrectionStatusBadge, downloadStoredFile } from '@/shared/components/lifecycle';
+import { CORRECTION_ROUTE_LABELS, CorrectionStatusBadge, useFileDownload } from '@/shared/components/lifecycle';
 import { Button, Card, CardHeader, ConfirmDialog, ConflictDialog, PageHeader, Panel, QueryView, SkeletonDetail, StatusBadge, Textarea } from '@/shared/components/ui';
 import { useConflict } from '@/shared/hooks/useConflict';
 import { useMutation } from '@/shared/hooks/useMutation';
@@ -18,6 +18,7 @@ const TEXT = CORRECTION_TEXT;
 type Outcome = 'clear' | 'return';
 
 function VersionRow({ title, version }: { title: string; version: ThesisVersion | null }) {
+  const download = useFileDownload();
   return (
     <div className="flex items-center justify-between gap-3">
       <div className="flex flex-col">
@@ -25,7 +26,7 @@ function VersionRow({ title, version }: { title: string; version: ThesisVersion 
         <span className="type-body text-fg">{version ? `${versionLabel(version)} · ${formatFileSize(version.file.sizeBytes)}` : '—'}</span>
       </div>
       {version && (
-        <Button variant="secondary" size="sm" leftIcon="download" onClick={() => downloadStoredFile(version.file)}>
+        <Button variant="secondary" size="sm" leftIcon="download" onClick={() => download(version.file)}>
           {TEXT.open(`v${version.number}`)}
         </Button>
       )}

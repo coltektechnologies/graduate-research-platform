@@ -8,7 +8,7 @@ import { useToast } from '@/shared/hooks/useToast';
 import type { ReviewStatus } from '@/shared/types/lifecycle';
 import { formatDate } from '@/shared/utils/format';
 import { approvedTitle } from '@/shared/utils/lifecycle';
-import { submitTitleDecision } from '@/features/lifecycle/academic-workspace/api/academicApi';
+import { commentOnTitleProposal, submitTitleDecision } from '@/features/lifecycle/academic-workspace/api/academicApi';
 import { COMMON, TITLE_REVIEW_TEXT } from '@/features/lifecycle/academic-workspace/content';
 import { useTitleReview } from '@/features/lifecycle/academic-workspace/hooks';
 import type { LinksProps, TitleReviewContext } from '@/features/lifecycle/academic-workspace/types';
@@ -21,6 +21,8 @@ function DecisionForm({ context }: { context: TitleReviewContext & { review: Non
   const user = useCurrentUser();
   const toast = useToast();
   const decide = useMutation(submitTitleDecision);
+  const addComment = useMutation(commentOnTitleProposal);
+  const canComment = context.entry.status !== 'amendment_requested';
   const { conflict, capture, clear } = useConflict();
   const [comment, setComment] = useState('');
   const [error, setError] = useState<string>();
@@ -36,6 +38,21 @@ function DecisionForm({ context }: { context: TitleReviewContext & { review: Non
       clear();
     } catch (caught) {
       setConfirming(null);
+      if (!capture(caught)) toast.error(COMMON.failed, caught instanceof Error ? caught.message : undefined);
+    }
+  };
+
+  const onComment = async () => {
+    if (!comment.trim()) {
+      setError(TEXT.commentEmpty);
+      return;
+    }
+    setError(undefined);
+    try {
+      await addComment.mutate(user, context.researchCase.id, comment);
+      setComment('');
+      toast.success(TEXT.commentAdded);
+    } catch (caught) {
       if (!capture(caught)) toast.error(COMMON.failed, caught instanceof Error ? caught.message : undefined);
     }
   };
@@ -59,6 +76,11 @@ function DecisionForm({ context }: { context: TitleReviewContext & { review: Non
         {TEXT.historyText}
       </Panel>
       <div className="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
+        {canComment && (
+          <Button variant="ghost" onClick={() => void onComment()} loading={addComment.pending} disabled={decide.pending}>
+            {TEXT.addComment}
+          </Button>
+        )}
         <Button variant="secondary" onClick={onRequestChanges} disabled={decide.pending}>
           {TEXT.requestChanges}
         </Button>

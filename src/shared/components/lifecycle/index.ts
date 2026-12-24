@@ -26,6 +26,7 @@ export {
   VERSION_STATUS_LABELS,
 } from './content';
 export { downloadStoredFile, MAX_FILE_BYTES, validateThesisFile } from './filePicker';
+export { useFileDownload } from './useFileDownload';
 export { ThesisFilePicker, type ThesisFilePickerProps } from './ThesisFilePicker';
 export {
   actionOwnerLabel,
