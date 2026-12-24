@@ -31,8 +31,14 @@ export const isMemberEmailTaken = (_email: string): boolean =>
 export const inviteMember = (_user: SessionUser, input: InviteMemberInput): Promise<Membership> =>
   live.inviteMember(input);
 
-export const updateRoles = (_user: SessionUser, id: string, roleIds: string[], _summary: string, expectedVersion: number): Promise<Membership> =>
-  live.updateRoles(id, roleIds, expectedVersion);
+export const updateRoles = (
+  _user: SessionUser,
+  id: string,
+  roleIds: string[],
+  _summary: string,
+  expectedVersion: number,
+  units: Record<string, live.UnitScope> = {},
+): Promise<Membership> => live.updateRoles(id, roleIds, expectedVersion, units);
 
 export const suspendMember = (_user: SessionUser, id: string, reason: string, expectedVersion: number): Promise<Membership> =>
   live.runMemberAction(id, 'suspend', reason, expectedVersion);

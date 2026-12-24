@@ -116,6 +116,10 @@ export const ROLES_TEXT = {
   review: 'Review changes',
   noChanges: 'No role changes to review.',
   atLeastOne: 'Keep at least one role, or deactivate the membership instead.',
+  unit: 'Department or programme',
+  unitPlaceholder: 'Choose where this role applies',
+  unitNeeded: (label: string) => `${label} applies to one department or programme. Choose which one.`,
+  noUnits: 'Add a department or programme under Academic structure first.',
   confirmTitle: 'Apply role and scope changes?',
   confirmDescription: (institution: string) =>
     `Future permissions will change for this ${institution} membership. Historical actions remain attributed to the roles and context active when those actions occurred.`,

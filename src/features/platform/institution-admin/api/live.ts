@@ -562,13 +562,20 @@ type BackendRole = keyof typeof BACKEND_ROLES;
 
 const ACADEMIC_ROLES: readonly BackendRole[] = ['academic_coordinator', 'academic_final_approver', 'academic_directory_reader'];
 
+/** Refused at institution and school scope ("Current institution authority is required"); allowed for a department or programme. */
+const UNIT_ROLES: readonly BackendRole[] = ['academic_coordinator'];
+
 /** Roles an Institution Admin can grant. Students, supervisors and examiners join through academic workflows. */
 export const LIVE_ROLES: TenantRole[] = (Object.keys(BACKEND_ROLES) as BackendRole[]).map((id) => ({
   id,
   label: BACKEND_ROLES[id],
-  scopeLabel: 'Institution',
+  scopeLabel: UNIT_ROLES.includes(id) ? 'Department or programme' : 'Institution',
   group: ACADEMIC_ROLES.includes(id) ? 'academic' : 'administration',
+  needsUnit: UNIT_ROLES.includes(id),
 }));
+
+/** A department or programme chosen for a role that needs one. */
+export interface UnitScope { kind: 'department' | 'programme'; id: string }
 
 type ScopeKind = 'institution' | 'school' | 'department' | 'programme';
 
@@ -669,7 +676,7 @@ export const inviteMember = async (input: InviteMemberInput): Promise<Membership
 };
 
 /** Adds and removes role assignments one at a time, carrying the membership revision forward. */
-export const updateRoles = async (id: string, roleIds: string[], expectedVersion: number): Promise<Membership> => {
+export const updateRoles = async (id: string, roleIds: string[], expectedVersion: number, units: Record<string, UnitScope> = {}): Promise<Membership> => {
   const current = assignments.get(id) ?? [];
   let revision = expectedVersion;
   for (const assignment of current.filter((item) => !roleIds.includes(item.role))) {
@@ -678,7 +685,7 @@ export const updateRoles = async (id: string, roleIds: string[], expectedVersion
   }
   const held = current.map((item) => item.role as string);
   for (const role of roleIds.filter((item) => !held.includes(item))) {
-    const result = await write<{ membershipRevision: number }>(API.userRoles(id), { role, scope: { kind: 'institution' }, expectedRevision: revision }, revision);
+    const result = await write<{ membershipRevision: number }>(API.userRoles(id), { role, scope: units[role] ?? { kind: 'institution' }, expectedRevision: revision }, revision);
     revision = result.membershipRevision;
   }
   return getMembership(id);
