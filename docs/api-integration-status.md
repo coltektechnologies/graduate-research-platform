@@ -74,3 +74,18 @@ Findings for the backend team:
 - No test account holds `report_exporter`, so `/reports/*` returns 403 for all of them.
 - No test account can create students or enrolments, and the Graduate School accounts cannot read academic years (needed to create a defense session). The Graduate School Administrator holds only `role.assign`, `scope.assign`, `academic_directory.read` and `academic_structure.read`.
 - The institution has no students, enrolments or research cases, so no workflow beyond the empty queues can be exercised. Student, supervisor and external examiner test accounts (or the grants to create them) are needed for a full cycle.
+
+## Findings after the live check
+
+- **Academic directory has no write API.** `/academics` offers only reads, and the UENR-DEV directory is empty, so no supervisor or external examiner can be assigned. The backend team must add academics.
+- **Student admission is switched off.** `POST /students` returns 503 on UENR-DEV ("Admission is controlled by deployment gates"). Student intake now shows the backend's own message and request reference.
+- **Fresh sign-in window.** Setup, role and invitation changes are refused with `403 FORBIDDEN` "Sign in again for recent verification" about 10 minutes after a password sign-in. The app explains this and asks the person to sign in again.
+- **Academic Coordinator needs a department or programme.** At institution or school scope the backend refuses it ("Current institution authority is required"). The Roles page now asks which department or programme.
+- **Stale CSRF cookie.** An old `gradflow_csrf` cookie made every save fail. The client now retries with each CSRF cookie it holds and asks for a fresh sign-in if none matches.
+
+## Hosting on Vercel
+
+`vercel.json` forwards `/api/*` to the backend and serves `index.html` for every other path. No environment variables or keys are required; the defaults in `.env.example` apply.
+
+- The backend team must add the hosted address (for example `https://graduate-research-platform.vercel.app`) to the approved origins, or sign-in and saves fail with `CSRF_VALIDATION_FAILED`.
+- Vercel's Hobby plan does not deploy a private organisation repository from Git ("Cannot deploy from a private GitHub organization repository on the Hobby plan"). Use a Pro team, or deploy with the Vercel CLI (`vercel --prod`).
