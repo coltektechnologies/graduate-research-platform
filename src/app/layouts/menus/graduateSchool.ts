@@ -63,6 +63,14 @@ const ITEMS = {
     domain: "examination",
     description: "Dispatch, examiner invitations and reports.",
   },
+  corrections: {
+    access: GS_ACCESS.corrections,
+    icon: "reviews",
+    title: "Corrections",
+    to: PATHS.graduateSchool.correctionCycles,
+    domain: "examination",
+    description: "Correction cycles from external reports, before the defense.",
+  },
   defenses: {
     access: GS_ACCESS.defenses,
     icon: "defenses",
@@ -116,7 +124,7 @@ export const GRADUATE_SCHOOL_MENU: NavSection[] = [
   {
     id: "examination",
     label: "Examination",
-    items: toItems(ITEMS, ["submissionValidation", "externalExamination", "defenses"]),
+    items: toItems(ITEMS, ["submissionValidation", "externalExamination", "corrections", "defenses"]),
   },
   { id: "completion", label: "Completion", items: toItems(ITEMS, ["finalApproval", "graduation", "repository"]) },
   { id: "administration", label: "Administration", items: toItems(ITEMS, ["administration", "support"]) },

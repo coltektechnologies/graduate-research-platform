@@ -1,8 +1,8 @@
-import { useRef, useState } from 'react';
+import { useState } from 'react';
 import { Link, Navigate } from 'react-router-dom';
 import { PATHS, buildPath } from '@/app/router/paths';
-import { ApiError, ENDPOINTS } from '@/shared/api';
-import { humanise, useFileDownload } from '@/shared/components/lifecycle';
+import { ApiError } from '@/shared/api';
+import { humanise } from '@/shared/components/lifecycle';
 import {
   Button,
   buttonClasses,
@@ -18,14 +18,12 @@ import {
   Select,
   SkeletonDetail,
   SkeletonList,
-  StatusBadge,
   Textarea,
 } from '@/shared/components/ui';
 import { useQuery } from '@/shared/hooks/useQuery';
 import { useToast } from '@/shared/hooks/useToast';
 import { dataChanges } from '@/mocks';
 import { formatDate, formatDateTime } from '@/shared/utils/format';
-import { isEmail } from '@/shared/utils/email';
 import {
   assignExaminer,
   cancelInvitation,
@@ -39,195 +37,20 @@ import {
   listInvitations,
   replaceExaminer,
   resendInvitation,
-  searchExaminers,
   supersedeReport,
   type Assignment,
-  type Deadlines,
   type DispatchItem,
   type ExaminerChoice,
-  type ExaminerSearch,
 } from '../api/externalApi';
 import { CLOSED_INVITATION, EXTERNAL_STATUS, EXTERNAL_TEXT } from '../content/external';
 import { useInstitutionId } from '../hooks/useStudents';
+import { choiceValid, EMPTY_CHOICE, errorText, isMissing, useDeadlines, useRetryKey } from './examinationHelpers';
+import { DeadlineFields, ExaminerPicker, NotFound, Status, ThesisButton } from './ExaminationShared';
+import { ReportDecision } from './GraduateSchoolCorrectionCycles';
 
 const TEXT = EXTERNAL_TEXT;
 const P = PATHS.graduateSchool;
 const subscribe = dataChanges.subscribe;
-
-// ---------------------------------------------------------------- shared helpers
-
-function Status({ value }: { value: string }) {
-  const known = EXTERNAL_STATUS[value];
-  return <StatusBadge tone={known?.tone ?? 'neutral'}>{known?.label ?? humanise(value)}</StatusBadge>;
-}
-
-const errorText = (error: unknown) =>
-  error instanceof ApiError && error.status === 409 ? TEXT.common.conflict : error instanceof Error ? error.message : String(error);
-
-/** One idempotency key per identical command, so a retried request is not recorded twice. */
-function useRetryKey() {
-  const ref = useRef<{ fingerprint: string; key: string } | null>(null);
-  return {
-    keyFor: (fingerprint: string) => {
-      if (ref.current?.fingerprint !== fingerprint) ref.current = { fingerprint, key: crypto.randomUUID() };
-      return ref.current.key;
-    },
-    done: () => {
-      ref.current = null;
-    },
-  };
-}
-
-const isMissing = (error: unknown) => error instanceof ApiError && (error.status === 404 || error.status === 403);
-
-function NotFound() {
-  return <EmptyState icon="externalAssignments" title={TEXT.common.notFound} description={TEXT.common.notFoundText} />;
-}
-
-const dateInput = (offsetDays: number) => {
-  const date = new Date();
-  date.setDate(date.getDate() + offsetDays);
-  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
-};
-
-/** End of the chosen day, local time. */
-const endOfDay = (value: string) => new Date(`${value}T23:59:00`).toISOString();
-
-function useDeadlines() {
-  const [response, setResponse] = useState(dateInput(7));
-  const [report, setReport] = useState(dateInput(42));
-  const valid = response !== '' && report !== '' && new Date(endOfDay(response)) > new Date() && report > response;
-  const value: Deadlines | null = valid ? { responseDueAt: endOfDay(response), reportDueAt: endOfDay(report) } : null;
-  return { response, report, setResponse, setReport, valid, value };
-}
-
-function DeadlineFields({ deadlines }: { deadlines: ReturnType<typeof useDeadlines> }) {
-  return (
-    <div className="grid gap-4 sm:grid-cols-2">
-      <Input label={TEXT.common.responseDue} type="date" size="md" min={dateInput(1)} value={deadlines.response} onChange={(e) => deadlines.setResponse(e.target.value)} />
-      <Input
-        label={TEXT.common.reportDue}
-        type="date"
-        size="md"
-        min={deadlines.response || dateInput(1)}
-        value={deadlines.report}
-        error={deadlines.valid ? undefined : TEXT.common.deadlinesError}
-        onChange={(e) => deadlines.setReport(e.target.value)}
-      />
-    </div>
-  );
-}
-
-const choiceValid = (choice: ExaminerChoice) => choice.examinerName.trim() !== '' && isEmail(choice.email.trim());
-
-/** Directory search plus name and email. The backend needs an email even for a directory academic. */
-function ExaminerPicker({ institutionId, value, onChange }: { institutionId: string; value: ExaminerChoice; onChange: (next: ExaminerChoice) => void }) {
-  const toast = useToast();
-  const [term, setTerm] = useState('');
-  const [results, setResults] = useState<ExaminerSearch | null>(null);
-  const [searching, setSearching] = useState(false);
-
-  const search = async () => {
-    const q = term.trim();
-    if (!q) return;
-    setSearching(true);
-    try {
-      setResults(await searchExaminers(institutionId, isEmail(q) ? { email: q } : { q }));
-      if (isEmail(q) && !value.email) onChange({ ...value, email: q });
-    } catch (error) {
-      toast.error(TEXT.picker.search, errorText(error));
-    } finally {
-      setSearching(false);
-    }
-  };
-
-  return (
-    <div className="flex flex-col gap-4">
-      <form
-        className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-end"
-        onSubmit={(e) => {
-          e.preventDefault();
-          void search();
-        }}
-      >
-        <Input label={TEXT.picker.search} size="md" placeholder={TEXT.picker.searchPlaceholder} value={term} onChange={(e) => setTerm(e.target.value)} />
-        <Button type="submit" variant="secondary" loading={searching}>
-          {TEXT.picker.searchAction}
-        </Button>
-      </form>
-      {results && (
-        <div className="flex flex-col gap-2">
-          {results.contactMatch && <StatusBadge tone="success">{TEXT.picker.contactMatch}</StatusBadge>}
-          {results.items.length === 0 ? (
-            <p className="type-caption text-fg-muted">{TEXT.picker.noResults}</p>
-          ) : (
-            results.items.map((item) => {
-              const selected = value.academicId === item.academicId;
-              return (
-                <div key={item.academicId} className="flex items-center justify-between gap-3 rounded-md border border-border px-3 py-2">
-                  <div className="min-w-0">
-                    <p className="type-label text-fg">{item.displayName}</p>
-                    <p className="type-caption text-fg-muted">{humanise(item.affiliation)}</p>
-                  </div>
-                  {item.eligibleFor.examination ? (
-                    <Button
-                      size="sm"
-                      variant={selected ? 'primary' : 'secondary'}
-                      onClick={() => onChange(selected ? { ...value, academicId: undefined } : { ...value, academicId: item.academicId, examinerName: item.displayName })}
-                    >
-                      {selected ? TEXT.picker.selected : TEXT.picker.select}
-                    </Button>
-                  ) : (
-                    <StatusBadge tone="neutral">{TEXT.picker.notEligible}</StatusBadge>
-                  )}
-                </div>
-              );
-            })
-          )}
-        </div>
-      )}
-      {!value.academicId && <p className="type-label text-fg">{TEXT.picker.newTitle}</p>}
-      <div className="grid gap-4 sm:grid-cols-2">
-        <Input
-          label={TEXT.picker.name}
-          size="md"
-          value={value.examinerName}
-          readOnly={Boolean(value.academicId)}
-          onChange={(e) => onChange({ ...value, examinerName: e.target.value })}
-        />
-        <Input
-          label={TEXT.picker.email}
-          type="email"
-          size="md"
-          value={value.email}
-          error={value.email.trim() !== '' && !isEmail(value.email.trim()) ? TEXT.picker.emailRequired : undefined}
-          onChange={(e) => onChange({ ...value, email: e.target.value })}
-        />
-      </div>
-      {value.academicId && (
-        <Button variant="ghost" size="sm" className="self-start" onClick={() => onChange({ email: value.email, examinerName: '' })}>
-          {TEXT.picker.clear}
-        </Button>
-      )}
-    </div>
-  );
-}
-
-const EMPTY_CHOICE: ExaminerChoice = { email: '', examinerName: '' };
-
-function ThesisButton({ versionId, filename }: { versionId: string; filename: string }) {
-  const download = useFileDownload();
-  return (
-    <Button
-      variant="secondary"
-      size="sm"
-      leftIcon="download"
-      onClick={() => download({ name: filename, sizeBytes: 0, uploadedAt: '', downloadPath: ENDPOINTS.lifecycle.thesisVersions.download(versionId) })}
-    >
-      {TEXT.common.openThesis}
-    </Button>
-  );
-}
 
 // ---------------------------------------------------------------- dispatch queue
 
@@ -834,9 +657,11 @@ export function GraduateSchoolExternalReportProcessing({ caseId }: { caseId: str
                 )}
               </Card>
             ))}
-            <Panel tone="info" title={TEXT.report.routeTitle}>
-              {TEXT.report.routeText}
-            </Panel>
+            {list
+              .filter(({ report }) => report.status === 'active')
+              .map(({ report }) => (
+                <ReportDecision key={`decision-${report.id}`} caseId={caseId} report={report} />
+              ))}
           </>
         )}
       </QueryView>

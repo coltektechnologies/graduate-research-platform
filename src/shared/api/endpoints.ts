@@ -157,6 +157,13 @@ export const ENDPOINTS = {
       submit: (id: string) => `/correction-cycles/${encodeURIComponent(id)}/submit`,
       route: (id: string) => `/correction-cycles/${encodeURIComponent(id)}/route`,
       clear: (id: string) => `/correction-cycles/${encodeURIComponent(id)}/clear`,
+      release: (id: string) => `/correction-cycles/${encodeURIComponent(id)}/release`,
+      supersede: (id: string) => `/correction-cycles/${encodeURIComponent(id)}/supersede`,
+      download: (id: string, submissionId: string) => `/correction-cycles/${encodeURIComponent(id)}/submissions/${encodeURIComponent(submissionId)}/download`,
+      create: (caseId: string) => `/research-cases/${encodeURIComponent(caseId)}/correction-cycles`,
+      routingPreview: (caseId: string, reportId: string) =>
+        `/research-cases/${encodeURIComponent(caseId)}/correction-cycles/routing-preview/${encodeURIComponent(reportId)}`,
+      defenseClearance: (caseId: string) => `/research-cases/${encodeURIComponent(caseId)}/defense-clearance`,
     },
     correctionVerifications: {
       list: '/correction-verifications',

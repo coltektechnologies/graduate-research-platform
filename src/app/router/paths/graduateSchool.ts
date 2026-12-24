@@ -18,6 +18,7 @@ export const GRADUATE_SCHOOL_PATHS = {
   supervisor: `${GRADUATE_SCHOOL}/supervisors/:supervisorId`,
   assignSupervisors: `${GRADUATE_SCHOOL}/cases/:caseId/supervisors/assign`,
   reassignSupervisor: `${GRADUATE_SCHOOL}/cases/:caseId/supervisors/:supervisorId/reassign`,
+  correctionCycles: `${GRADUATE_SCHOOL}/corrections`,
   correctionCycle: `${GRADUATE_SCHOOL}/cases/:caseId/corrections/:cycleId`,
   correctionClearance: `${GRADUATE_SCHOOL}/cases/:caseId/corrections/clearance`,
   externalDispatch: `${GRADUATE_SCHOOL}/administration/external-dispatch`,

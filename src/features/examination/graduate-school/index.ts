@@ -1,9 +1,7 @@
 // Public API for the graduate-school feature. Export only what other modules may consume.
 export { GraduateSchoolAddEnrolment } from './components/GraduateSchoolAddEnrolment';
-export {
-  GraduateSchoolCorrectionCycleOperations,
-  GraduateSchoolPostDefenseCorrectionClearance,
-} from './components/GraduateSchoolCorrections';
+export { GraduateSchoolPostDefenseCorrectionClearance } from './components/GraduateSchoolCorrections';
+export { GraduateSchoolCorrectionCycleOperations, GraduateSchoolCorrectionsQueue } from './components/GraduateSchoolCorrectionCycles';
 export { GraduateSchoolDashboard } from './components/GraduateSchoolDashboard';
 export {
   GraduateSchoolAcademicFinalApproval,

@@ -24,6 +24,7 @@ import { useToast } from '@/shared/hooks/useToast';
 import { dataChanges } from '@/mocks';
 import { formatDate, formatDateTime } from '@/shared/utils/format';
 import {
+  declineContinuation,
   getMyAssignment,
   getThesisLink,
   listMyAssignments,
@@ -122,6 +123,55 @@ export function ExaminerDashboard() {
 }
 
 // ---------------------------------------------------------------- assignment
+
+function DeclineContinuation({ assignment, onDone }: { assignment: MyAssignment; onDone: () => void }) {
+  const toast = useToast();
+  const [open, setOpen] = useState(false);
+  const [reason, setReason] = useState('');
+  const [pending, setPending] = useState(false);
+
+  const submit = async () => {
+    setPending(true);
+    try {
+      await declineContinuation(assignment.id, assignment.revision, reason);
+      setOpen(false);
+      toast.success(TEXT.assignment.declined);
+      onDone();
+    } catch (caught) {
+      toast.error(TEXT.assignment.declineContinuation, errorText(caught));
+    } finally {
+      setPending(false);
+    }
+  };
+
+  return (
+    <Panel
+      tone="info"
+      title={TEXT.assignment.continuationTitle}
+      actions={
+        <Button variant="secondary" onClick={() => setOpen(true)}>
+          {TEXT.assignment.declineContinuation}
+        </Button>
+      }
+    >
+      {TEXT.assignment.continuationText}
+      <ConfirmDialog
+        open={open}
+        onClose={() => setOpen(false)}
+        onConfirm={() => void submit()}
+        pending={pending}
+        confirmDisabled={reason.trim() === ''}
+        tone="warning"
+        icon="warning"
+        title={TEXT.assignment.declineContinuation}
+        confirmLabel={TEXT.assignment.declineContinuation}
+        cancelLabel={TEXT.common.cancel}
+      >
+        <Textarea label={TEXT.assignment.declineReason} rows={3} value={reason} onChange={(e) => setReason(e.target.value)} />
+      </ConfirmDialog>
+    </Panel>
+  );
+}
 
 const reportIdOf = (report: MyReport) => report.id ?? report.reportId ?? '';
 const isFinal = (report: MyReport) => report.status === 'active' || report.status === 'submitted';
@@ -305,6 +355,7 @@ export function ExaminerAssignment({ assignmentId }: { assignmentId: string }) {
                   ]}
                 />
               </Card>
+              {data.availableActions.some((action) => action.includes('decline')) && <DeclineContinuation assignment={data} onDone={assignment.refetch} />}
               <SubmittedReports reports={data.reports} />
               {!finalReport && (data.status === 'accepted' || data.reports.some((report) => report.status === 'superseded')) && (
                 <ReportForm assignment={data} onChanged={assignment.refetch} />

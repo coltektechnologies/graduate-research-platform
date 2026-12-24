@@ -25,6 +25,8 @@ export const GS_ACCESS = {
   submissionValidation: [ADMIN, STAFF, 'submission_validation_queue_reader'],
   /** External dispatch, invitations, reports and reminders: scoped Graduate School Staff. */
   externalExamination: [ADMIN, STAFF],
+  /** GET /correction-cycles and cycle actions: scoped Graduate School Staff. */
+  corrections: [ADMIN, STAFF],
   /** GET /defense/eligibility and sessions: defence office (defense.clear / defense.schedule). */
   defenses: [ADMIN, STAFF, MANAGEMENT],
   /** POST /research-cases/{id}/academic-final-approval. */

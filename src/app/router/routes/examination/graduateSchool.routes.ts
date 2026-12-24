@@ -31,6 +31,7 @@ const pages: RouteObject[] = [
   platformPage(P.supervisor, 'Academic profile & workload', () => import('@/app/pages/lifecycle/SupervisorProfilePage')),
   platformPage(P.assignSupervisors, 'Assign internal supervisors', () => import('@/app/pages/lifecycle/AssignSupervisorsPage')),
   platformPage(P.reassignSupervisor, 'Reassign internal supervisor', () => import('@/app/pages/lifecycle/ReassignSupervisorPage')),
+  platformPage(P.correctionCycles, 'Correction cycles', () => import('@/app/pages/examination/graduate-school/CorrectionCyclesPage')),
   platformPage(P.correctionCycle, 'Correction cycle operations', () => import('@/app/pages/lifecycle/CorrectionCyclePage')),
   platformPage(P.correctionClearance, 'Post-defense correction clearance', () => import('@/app/pages/lifecycle/CorrectionClearancePage')),
   platformPage(P.corrections, 'Post-defense correction clearance', () => import('@/app/pages/lifecycle/CorrectionClearancePage')),

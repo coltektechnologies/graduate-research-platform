@@ -46,6 +46,11 @@ export const EXAMINER_TEXT = {
     submittedTitle: 'Report submitted',
     submittedOn: (date: string) => `Submitted ${date}`,
     supersededNote: 'Superseded by Graduate School',
+    continuationTitle: 'Corrected version to re-review',
+    continuationText: 'Graduate School asked you to re-review the corrected thesis. If you cannot, decline with a reason so they can ask someone else.',
+    declineContinuation: 'Decline re-review',
+    declineReason: 'Reason',
+    declined: 'Re-review declined. Graduate School will arrange another examiner.',
     conflictDraft: 'Your draft changed in another tab or session. Reload the page to see the latest draft.',
   },
   invitation: {
