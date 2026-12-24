@@ -177,7 +177,8 @@ Graduate School (with the student creation and enrolment grants)
 │   POST /students/{id}/enrolments                  enrols them in a programme
 │   POST /research-cases                            opens the research case for that enrolment
 │   POST /research-cases/{caseId}/supervisors       connects supervisors (academics) to the case
-│   POST /external-invitations                      invites an external examiner to the thesis
+│   POST /research-cases/{caseId}/external-assignments            assigns an external examiner
+│   POST /graduate-school/external-dispatch/{caseId}/dispatch     sends the thesis and the examiner's invitation
 │   POST /defense-sessions                          schedules defenses and panels
 ▼
 Student ── proposes a title, uploads and submits the thesis, answers corrections
