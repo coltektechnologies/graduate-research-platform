@@ -409,7 +409,17 @@ const POLICY_DEFAULTS: TenantPolicy = {
   terminology: { externalExaminer: 'External Examiner', school: 'School', department: 'Department', programme: 'Programme', researchCase: 'Research case', defense: 'Defense' },
   deadlines: { internalReviewDays: 14, externalInvitationDays: 7, externalReportDays: 30, correctionVerificationDays: 7, reminderDays: [7, 2, 0], overdueEveryDays: 3 },
   correctionRouting: { approved: 'no_correction', minor: 'internal_verification', major: 'external_rereview', reexamination: 'external_rereview_required' },
-  defenseOutcomes: { outcomes: [], rules: null },
+  // The five outcomes the backend defines (OUTCOME_KEYS). Labels are replaced by the institution's saved labels.
+  defenseOutcomes: {
+    outcomes: [
+      { id: 'out_pass', label: 'Pass', category: 'completed', meaning: 'No mandatory post-defense correction stage.' },
+      { id: 'out_minor', label: 'Pass with Minor Corrections', category: 'corrections', meaning: 'Requires post-defense correction clearance.' },
+      { id: 'out_major', label: 'Pass with Major Corrections', category: 'corrections', meaning: 'Requires post-defense correction clearance.' },
+      { id: 'out_redefense', label: 'Re-defense Required', category: 'redefense', meaning: 'Opens the path to a later defense attempt.' },
+      { id: 'out_fail', label: 'Fail', category: 'failed', meaning: 'Ends the defense path without a further attempt.' },
+    ],
+    rules: null,
+  },
   repository: { defaultVisibility: 'institution', enabled: { public: true, institution: true, restricted: true, embargoed: true }, embargoDefaultMonths: 0 },
   branding: { displayName: '', shortName: '', logoInitials: '', logoUrl: null, graduateSchoolEmail: '', supportEmail: '', phone: '', address: '' },
   version: 0,
