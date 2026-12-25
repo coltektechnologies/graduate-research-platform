@@ -3,8 +3,9 @@ import { Outlet, ScrollRestoration, useNavigation } from 'react-router-dom';
 import { useRouteMeta } from '@/app/router/useRouteMeta';
 import { APP_CONFIG } from '@/shared/config/app';
 import { cn } from '@/shared/utils/cn';
+import { ChatWidget } from './chat/ChatWidget';
 
-/** Top-level layout: document title, scroll restoration and a navigation progress bar. */
+/** Top-level layout: document title, scroll restoration, a navigation progress bar and the public chat button. */
 export function RootLayout() {
   const meta = useRouteMeta();
   const navigation = useNavigation();
@@ -25,6 +26,7 @@ export function RootLayout() {
       />
       <Outlet />
       <ScrollRestoration />
+      <ChatWidget />
     </>
   );
 }

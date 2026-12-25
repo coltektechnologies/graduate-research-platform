@@ -5,11 +5,13 @@ import react from '@vitejs/plugin-react';
 import { defineConfig, loadEnv } from 'vite';
 
 const DEFAULT_API_TARGET = 'https://gradflow-backend.onrender.com';
+const DEFAULT_CHAT_TARGET = 'http://localhost:8000';
 
 // https://vite.dev/config/
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, fileURLToPath(new URL('.', import.meta.url)), 'VITE_');
   const apiTarget = env.VITE_API_PROXY_TARGET || DEFAULT_API_TARGET;
+  const chatTarget = env.VITE_CHAT_PROXY_TARGET || DEFAULT_CHAT_TARGET;
 
   return {
     plugins: [react(), tailwindcss()],
@@ -26,6 +28,12 @@ export default defineConfig(({ mode }) => {
       port: 5173,
       // Forward /api to the backend so the session and CSRF cookies are same-origin in dev.
       proxy: {
+        // Gale Assistant chat API: /chat/api/... -> <chatbot>/api/..., same-origin like on Vercel.
+        '/chat': {
+          target: chatTarget,
+          changeOrigin: true,
+          rewrite: (path) => path.replace(/^\/chat/, ''),
+        },
         '/api': {
           target: apiTarget,
           changeOrigin: true,
