@@ -3,7 +3,7 @@ import { Icon } from '@/shared/components/icons';
 import type { FeatureItem } from '@/features/platform/website/types';
 import { Container } from '../common/Container';
 import { fadeUp, group, onceInView } from '../motion/presets';
-import { HomeHeading } from './HomeHeading';
+import { SectionIntro } from '../common/SectionIntro';
 
 export interface SecurityBandProps {
   eyebrow: string;
@@ -18,7 +18,7 @@ export function SecurityBand({ eyebrow, title, text, items }: SecurityBandProps)
     <section className="bg-auth-panel py-16 sm:py-24">
       <Container>
         <motion.div {...onceInView} variants={group(0.1)} className="grid gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)] lg:gap-16">
-          <HomeHeading eyebrow={eyebrow} title={title} text={text} inverse />
+          <SectionIntro eyebrow={eyebrow} title={title} text={text} inverse />
           <ul className="flex flex-col gap-6">
             {items.map((item) => (
               <motion.li key={item.title} variants={fadeUp} className="flex gap-4">

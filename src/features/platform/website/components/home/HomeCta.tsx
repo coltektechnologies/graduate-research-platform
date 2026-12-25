@@ -4,7 +4,7 @@ import { buttonClasses } from '@/shared/components/ui';
 import type { WebsiteLink } from '@/features/platform/website/types';
 import { Container } from '../common/Container';
 import { fadeUp, group, hoverLift, onceInView } from '../motion/presets';
-import { HomeHeading } from './HomeHeading';
+import { SectionIntro } from '../common/SectionIntro';
 
 export interface HomeCtaProps {
   title: string;
@@ -21,7 +21,7 @@ export function HomeCta({ title, text, primaryAction, secondaryAction }: HomeCta
     <section className="py-16 sm:py-24">
       <Container>
         <motion.div {...onceInView} variants={group(0.1)} className="flex flex-col items-center gap-8 text-center">
-          <HomeHeading title={title} text={text} className="items-center" />
+          <SectionIntro title={title} text={text} className="items-center" />
           <motion.div variants={fadeUp} className="flex flex-col gap-3 min-[420px]:flex-row">
             <MotionLink to={primaryAction.to} {...hoverLift} className={buttonClasses({ variant: 'primary', size: 'lg' })}>
               {primaryAction.label}

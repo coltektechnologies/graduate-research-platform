@@ -2,7 +2,7 @@ import { motion } from 'motion/react';
 import { cn } from '@/shared/utils/cn';
 import { fadeUp } from '../motion/presets';
 
-export interface HomeHeadingProps {
+export interface SectionIntroProps {
   eyebrow?: string;
   title: string;
   text?: string;
@@ -11,8 +11,8 @@ export interface HomeHeadingProps {
   className?: string;
 }
 
-/** Eyebrow, serif title and intro line for a home section. Animates with its parent group. */
-export function HomeHeading({ eyebrow, title, text, inverse, className }: HomeHeadingProps) {
+/** Eyebrow, serif title and intro line for a section. Animates with its parent group. */
+export function SectionIntro({ eyebrow, title, text, inverse, className }: SectionIntroProps) {
   return (
     <motion.div variants={fadeUp} className={cn('flex max-w-2xl flex-col gap-3', className)}>
       {eyebrow && <p className={cn('type-label', inverse ? 'text-brand-teal' : 'text-primary')}>{eyebrow}</p>}

@@ -4,7 +4,7 @@ import { cn } from '@/shared/utils/cn';
 import type { RoleCardContent } from '@/features/platform/website/types';
 import { Container } from '../common/Container';
 import { fadeUp, group, hoverLift, onceInView } from '../motion/presets';
-import { HomeHeading } from './HomeHeading';
+import { SectionIntro } from '../common/SectionIntro';
 
 const TONES: Record<RoleCardContent['tone'], string> = {
   teal: 'bg-accent-soft text-accent',
@@ -25,7 +25,7 @@ export function RolesSection({ eyebrow, title, items }: RolesSectionProps) {
     <section className="py-16 sm:py-24">
       <Container>
         <motion.div {...onceInView} variants={group(0.08)} className="flex flex-col gap-12">
-          <HomeHeading eyebrow={eyebrow} title={title} />
+          <SectionIntro eyebrow={eyebrow} title={title} />
           <ul className="grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
             {items.map((role) => (
               <motion.li

@@ -67,7 +67,7 @@ function FloatingCap() {
         animate={reduce ? undefined : { y: [0, -6, 0] }}
         transition={{ delay: CARD_IN + 0.8, duration: 4, repeat: Infinity, ease: 'easeInOut' }}
       >
-        <path d="M24 40v16c0 6 11 11 24 11s24-5 24-11V40L48 52z" className="fill-brand-navy stroke-on-dark" strokeWidth="2" />
+        <path d="M24 40v16c0 6 11 11 24 11s24-5 24-11V40L48 52z" className="fill-brand-teal stroke-on-dark" strokeWidth="2" />
         <path d="M4 30 48 8l44 22-44 22z" className="fill-brand-teal stroke-on-dark" strokeWidth="2" strokeLinejoin="round" />
         <path d="M80 34v22" strokeWidth="3" strokeLinecap="round" className="stroke-warning" />
         <circle cx="80" cy="60" r="5" className="fill-warning" />
@@ -88,10 +88,10 @@ export function JourneyCard({ title, progress, nodes, record }: HomeJourneyConte
       animate={{ opacity: 1, y: 0, scale: 1 }}
       transition={{ delay: 0.15, duration: CARD_IN + 0.15, ease: EASE_OUT }}
     >
-      <div aria-hidden="true" className="absolute -inset-6 z-0 rounded-full bg-auth-panel-card/70 blur-2xl sm:-inset-10" />
+      <div aria-hidden="true" className="absolute -inset-6 z-0 rounded-full bg-accent/15 blur-2xl sm:-inset-10" />
       <FloatingCap />
 
-      <figure className="relative flex flex-col gap-6 rounded-xl bg-surface p-5 shadow-lg sm:p-7">
+      <figure className="relative flex flex-col gap-6 rounded-xl border border-illus-line bg-surface p-5 shadow-lg sm:p-7">
         <figcaption className="flex items-center justify-between gap-4 pr-12 sm:pr-14">
           <span className="type-caption font-semibold tracking-[0.08em] text-fg-muted uppercase">{title}</span>
           <span className="shrink-0 rounded-pill bg-primary-soft px-2.5 py-0.5 type-caption text-primary">{progress}</span>

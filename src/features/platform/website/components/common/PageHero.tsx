@@ -1,39 +1,46 @@
+import { motion } from 'motion/react';
 import type { ReactNode } from 'react';
-import { cn } from '@/shared/utils/cn';
 import type { PageHeroContent } from '@/features/platform/website/types';
+import { EASE_OUT, fadeUp, group } from '../motion/presets';
 import { Container } from './Container';
-import { Eyebrow } from './Eyebrow';
+import { HeroEyebrow } from './HeroEyebrow';
 
 export interface PageHeroProps {
   content: PageHeroContent;
-  /** Illustration shown on the right (below the text on mobile). */
-  visual?: ReactNode;
+  /** Buttons under the text. */
   actions?: ReactNode;
-  /** Extra content under the hero, e.g. a highlights strip. */
-  footer?: ReactNode;
-  /** Adds space at the bottom so the next section can overlap the hero. */
-  overlap?: boolean;
+  /** Picture on the right. */
+  visual: ReactNode;
 }
 
-/** Top section of every website page: gradient background, text left, visual right. */
-export function PageHero({ content, visual, actions, footer, overlap = false }: PageHeroProps) {
+/** Top of each public page: light gradient, text on the left, picture on the right. */
+export function PageHero({ content, actions, visual }: PageHeroProps) {
   return (
     <section className="relative overflow-hidden bg-hero">
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute -top-28 -right-28 size-72 animate-float rounded-full bg-accent/10 sm:size-96"
-      />
-      <Container className={cn('relative pt-8 pb-10 sm:pt-12 lg:pt-14', overlap ? 'pb-24 sm:pb-28' : 'lg:pb-16')}>
-        <div className="grid items-center gap-10 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] lg:gap-10">
-          <div className="flex animate-slide-in flex-col items-start gap-5">
-            <Eyebrow label={content.eyebrow} />
-            <h1 className="type-hero text-fg">{content.title}</h1>
-            <p className="max-w-xl type-lead text-fg-muted">{content.text}</p>
-            {actions && <div className="mt-1 flex w-full flex-col gap-3 sm:w-auto sm:flex-row">{actions}</div>}
-          </div>
-          {visual && <div className="min-w-0 animate-rise [animation-delay:120ms]">{visual}</div>}
-        </div>
-        {footer && <div className="mt-8">{footer}</div>}
+      <div aria-hidden="true" className="pointer-events-none absolute -top-32 -right-32 size-96 rounded-full bg-accent/10" />
+      <Container className="relative grid items-center gap-12 pt-14 pb-16 sm:pt-20 lg:grid-cols-2 lg:gap-14 lg:pt-24 lg:pb-24">
+        <motion.div variants={group(0.1, 0.05)} initial="hidden" animate="show" className="flex max-w-xl flex-col gap-6">
+          <HeroEyebrow label={content.eyebrow} />
+          <motion.h1 variants={fadeUp} className="text-4xl leading-[1.1] font-semibold tracking-tight text-fg sm:text-5xl lg:text-[3.1rem]">
+            {content.title}
+          </motion.h1>
+          <motion.p variants={fadeUp} className="text-lg leading-relaxed text-fg-muted">
+            {content.text}
+          </motion.p>
+          {actions && (
+            <motion.div variants={fadeUp} className="flex flex-col gap-3 pt-2 min-[420px]:flex-row">
+              {actions}
+            </motion.div>
+          )}
+        </motion.div>
+        <motion.div
+          className="min-w-0"
+          initial={{ opacity: 0, y: 28 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.2, duration: 0.6, ease: EASE_OUT }}
+        >
+          {visual}
+        </motion.div>
       </Container>
     </section>
   );

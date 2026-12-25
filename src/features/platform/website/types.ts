@@ -128,3 +128,90 @@ export interface SampleRecord {
   meta: string;
   visibility: Chip;
 }
+
+/* Public pages (Product, How it works, For universities, Repository, Security, About) */
+
+/** Colour family for icon tiles, chips and bars on the public pages. */
+export type Tone = "blue" | "teal" | "violet" | "amber" | "green" | "slate";
+
+/** Card with an icon tile, a title and one or two sentences. */
+export interface IconCard {
+  title: string;
+  text: string;
+  icon: IconName;
+  tone?: Tone;
+}
+
+/** Heading block above a section. */
+export interface SectionIntroContent {
+  eyebrow?: string;
+  title: string;
+  text?: string;
+}
+
+/** One person or office in the Product hero picture. */
+export interface FlowStop {
+  label: string;
+  caption: string;
+  figure: "person" | "document" | "building";
+  status: "done" | "now" | "next";
+}
+
+/** One step tile in the How it works hero picture. */
+export interface JourneyStep {
+  label: string;
+  icon: IconName;
+  tone: "sky" | "teal" | "gold" | "green" | "violet";
+}
+
+/** One row of the How it works stage table. */
+export interface StageRow {
+  title: string;
+  text: string;
+  owner: string;
+  status: string;
+  ownerTone: Tone;
+  /** Owned outside the institution, e.g. external examination. */
+  external?: boolean;
+}
+
+export interface StageGroup {
+  name: string;
+  range: string;
+  stages: StageRow[];
+}
+
+/** Figure tile in the For universities overview picture. */
+export interface OverviewStat {
+  label: string;
+  value: string;
+  alert?: boolean;
+  tone: Tone;
+}
+
+/** Case row in the For universities overview picture. */
+export interface OverviewCase {
+  title: string;
+  meta: string;
+  owner: string;
+  stage: string;
+  tone: Tone;
+}
+
+/** A point around the centre of the institution hub picture. */
+export interface HubStop extends HubPoint {
+  tone: Tone;
+}
+
+/** A labelled step with a colour, e.g. a publication or support-access step. */
+export interface ToneStep {
+  label: string;
+  text: string;
+  tone: Tone;
+}
+
+/** A coloured chip. */
+export interface ToneChip {
+  label: string;
+  tone: Tone;
+}
