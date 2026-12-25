@@ -3,6 +3,7 @@ import { Button, Field, Input, Select, controlClasses, type SelectOption } from 
 import { useToast } from '@/shared/hooks/useToast';
 import { cn } from '@/shared/utils/cn';
 import { isEmail } from '@/shared/utils/email';
+import { sendEnquiry } from '@/features/platform/website/api/sendEnquiry';
 
 export interface ContactFormContent {
   roles: SelectOption[];
@@ -10,6 +11,13 @@ export interface ContactFormContent {
   successTitle: string;
   successText: string;
   errorTitle: string;
+  /** Shown when the enquiry could not be sent. */
+  failedTitle: string;
+  /** Used when the mail service refuses without saying why. */
+  failedText: string;
+  networkText: string;
+  /** Shown when no access key is set for this build. */
+  unavailableText: string;
 }
 
 const EMPTY = { name: '', institution: '', email: '', role: '', message: '' };
@@ -25,20 +33,22 @@ const validate = (values: Values): Errors => {
   return errors;
 };
 
-/** Enquiry form. Checks the fields, then confirms with a toast. Not yet connected to a backend. */
+/** Enquiry form. Checks the fields, emails the enquiry to the Gale inbox, then confirms with a toast. */
 export function ContactForm({ content }: { content: ContactFormContent }) {
   const toast = useToast();
   const messageId = useId();
   const [values, setValues] = useState<Values>(EMPTY);
   const [errors, setErrors] = useState<Errors>({});
   const [sending, setSending] = useState(false);
+  // Spam trap: people never see this field, bots tend to fill it.
+  const [trap, setTrap] = useState('');
 
   const update = (key: keyof Values) => (value: string) => {
     setValues((current) => ({ ...current, [key]: value }));
     setErrors((current) => ({ ...current, [key]: undefined }));
   };
 
-  const onSubmit = (event: FormEvent) => {
+  const onSubmit = async (event: FormEvent) => {
     event.preventDefault();
     const found = validate(values);
     setErrors(found);
@@ -47,15 +57,29 @@ export function ContactForm({ content }: { content: ContactFormContent }) {
       return;
     }
     setSending(true);
-    window.setTimeout(() => {
-      setSending(false);
+    const role = content.roles.find((option) => option.value === values.role)?.label ?? values.role;
+    const result = await sendEnquiry({ ...values, role }, { isBot: trap !== '' });
+    setSending(false);
+    if (result.ok) {
       setValues(EMPTY);
       toast.success(content.successTitle, content.successText);
-    }, 700);
+    } else if (result.reason === 'rejected') {
+      toast.error(content.failedTitle, result.message ?? content.failedText);
+    } else if (result.reason === 'network') {
+      toast.error(content.failedTitle, content.networkText);
+    } else {
+      toast.error(content.failedTitle, content.unavailableText);
+    }
   };
 
   return (
-    <form noValidate onSubmit={onSubmit} className="flex flex-col gap-4">
+    <form noValidate onSubmit={(event) => void onSubmit(event)} className="relative flex flex-col gap-4">
+      <div aria-hidden="true" className="absolute -left-[9999px] size-px overflow-hidden">
+        <label>
+          Leave this empty
+          <input type="text" name="botcheck" tabIndex={-1} autoComplete="off" value={trap} onChange={(e) => setTrap(e.target.value)} />
+        </label>
+      </div>
       <div className="grid gap-4">
         <Input label="Name" required value={values.name} error={errors.name} onChange={(e) => update('name')(e.target.value)} placeholder="Your full name" />
         <Input label="Institution" required value={values.institution} error={errors.institution} onChange={(e) => update('institution')(e.target.value)} placeholder="University or college" />

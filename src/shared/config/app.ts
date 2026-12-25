@@ -21,6 +21,11 @@ export const APP_CONFIG = {
   supportEmail: import.meta.env.VITE_SUPPORT_EMAIL ?? 'support@example.edu',
   apiBaseUrl: import.meta.env.VITE_API_BASE_URL ?? '/api/v1',
   apiTimeoutMs: Number(import.meta.env.VITE_API_TIMEOUT_MS ?? 15000),
+  /** Website enquiry form. The key is public by design: Web3Forms only emails its owner's inbox. */
+  enquiry: {
+    endpoint: 'https://api.web3forms.com/submit',
+    accessKey: import.meta.env.VITE_WEB3FORMS_ACCESS_KEY ?? '',
+  },
   email: {
     /** Domains allowed for platform staff invitations. Empty means any provider. */
     platformStaffDomains: parseEmailDomains(import.meta.env.VITE_PLATFORM_STAFF_EMAIL_DOMAINS),

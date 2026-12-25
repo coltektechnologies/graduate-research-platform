@@ -8,6 +8,8 @@ interface ImportMetaEnv {
   readonly VITE_API_PROXY_TARGET?: string;
   /** Optional comma-separated domains for platform staff emails. Empty allows any provider. */
   readonly VITE_PLATFORM_STAFF_EMAIL_DOMAINS?: string;
+  /** Web3Forms access key: website enquiries are emailed to the inbox it belongs to. */
+  readonly VITE_WEB3FORMS_ACCESS_KEY?: string;
 }
 
 interface ImportMeta {
