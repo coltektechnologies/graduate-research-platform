@@ -348,6 +348,10 @@ export const ABOUT = {
       successText:
         "Thank you. Our team will contact you within two working days.",
       errorTitle: "Please check the highlighted fields",
+      failedTitle: "Your enquiry wasn't sent",
+      failedText: "Please try again in a moment.",
+      networkText: "We couldn't reach the mail service. Check your connection and try again.",
+      unavailableText: "The enquiry form isn't connected yet. Please try again later.",
     } satisfies ContactFormContent,
     topics: {
       title: "Institutional conversations",
