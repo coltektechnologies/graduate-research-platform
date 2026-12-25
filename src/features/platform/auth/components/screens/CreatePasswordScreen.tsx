@@ -61,8 +61,6 @@ export function CreatePasswordScreen({ tenantKey, email = null, links, onDone }:
   return (
     <AuthLayout panel={institutionPanel(tenant.data?.name)} contextLabel={AUTH_TEXT.secureSignIn}>
       <AuthCard
-        badge={TEXT.badge}
-        eyebrow={TEXT.eyebrow}
         title={TEXT.title}
         description={usesCode ? (email ? CODE_TEXT.description(email) : CODE_TEXT.descriptionNoEmail) : TEXT.description}
         after={<p className="px-1 text-caption text-fg-muted">{TEXT.footnote}</p>}

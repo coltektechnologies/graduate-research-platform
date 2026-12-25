@@ -47,7 +47,6 @@ export function PlatformSignInScreen({ links, onNext }: PlatformSignInScreenProp
   return (
     <AuthLayout panel={platformPanel()} contextLabel={TEXT.contextLabel}>
       <AuthCard
-        eyebrow={TEXT.eyebrow}
         title={TEXT.title}
         description={TEXT.description}
         shakeKey={attempts}

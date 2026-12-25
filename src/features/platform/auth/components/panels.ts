@@ -2,16 +2,23 @@ import { joinMeta } from "@/shared/utils/format";
 import { AUTH_TEXT, INSTITUTION_PANEL, PLATFORM_PANEL } from "../content/auth";
 import type { AuthPanelContent } from "./AuthLayout";
 
-/** Left panel for institution screens. The title is empty until the institution loads. */
+/**
+ * Left panel for institution screens. The institution name sits above the headline;
+ * it shows a loading line until the institution loads, and a neutral label when none is known.
+ */
 export const institutionPanel = (
   institutionName: string | undefined,
   card?: AuthPanelContent["card"],
 ): AuthPanelContent => ({
-  eyebrow: INSTITUTION_PANEL.eyebrow,
-  title: institutionName,
+  eyebrow:
+    institutionName === undefined
+      ? undefined
+      : institutionName === AUTH_TEXT.institutionFallback.name
+        ? INSTITUTION_PANEL.eyebrow
+        : institutionName,
+  title: INSTITUTION_PANEL.title,
   description: INSTITUTION_PANEL.description,
   card: card ?? INSTITUTION_PANEL.card,
-  footnote: card ? undefined : INSTITUTION_PANEL.footnote,
 });
 
 /** Institution lookup state used by the helpers below. */

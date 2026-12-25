@@ -2,13 +2,14 @@ import type { AuthErrorCode } from '../types';
 
 /** Left panel shown on institution screens. The institution name is added at runtime. */
 export const INSTITUTION_PANEL = {
+  /** Shown above the headline when no institution is known. */
   eyebrow: 'University workspace',
-  description: 'Graduate research management, supervision and examination workflow.',
+  title: 'Graduate research, from proposal to graduation.',
+  description: 'Supervision, examination and defense records for your university, in one secure place.',
   card: {
     title: 'A protected academic workspace',
-    items: ['Institution-managed access', 'Versioned thesis records', 'Auditable review history'],
+    items: ['Access managed by your university', 'Every review on record'],
   },
-  footnote: 'Gale keeps academic records scoped to the correct institution and authorized role.',
 } as const;
 
 /** Left panel shown on platform operator screens. */
@@ -25,28 +26,24 @@ export const PLATFORM_PANEL = {
 
 export const AUTH_TEXT = {
   secureSignIn: 'Secure sign-in',
+  illustrationLabel: 'A thesis passing supervisor review, examination and defense on its way to graduation',
   /** Shown when no institution is known, so no school is assumed by default. */
   institutionFallback: {
     name: 'Sign in to your institution',
     shortName: 'Your institution',
   },
   institutionSignIn: {
-    eyebrow: 'Institution sign in',
-    title: 'Welcome back',
-    description: 'Use the account your university invited or verified for you.',
-    emailLabel: 'Email address',
-    emailPlaceholder: 'name@example.com',
-    emailHint: 'Use the email your institution registered you with.',
+    title: 'Sign in',
+    description: 'Use the account your university set up for you.',
+    emailLabel: 'University email',
+    emailPlaceholder: 'name@university.edu',
     passwordLabel: 'Password',
-    passwordHint: 'Passwords are never shown or emailed.',
     forgotPassword: 'Forgot password?',
     submit: 'Sign in',
-    needAccess: 'Need access?',
-    noRegistrationTitle: 'No public registration',
-    noRegistrationText: 'Student and staff access is created or verified by the institution.',
-    trouble: 'Having trouble accessing your account?',
+    noRegistrationText: 'New to Gale? There is no public sign-up. Your Graduate School sends you an invitation by email.',
+    trouble: 'Trouble signing in?',
     getHelp: 'Get help',
-    platformLink: 'COLTEK staff? Use platform sign in',
+    platformLink: 'COLTEK staff sign-in',
     /** Shown when the institution asks for an emailed code after the password. */
     emailStep: {
       eyebrow: 'Check your email',

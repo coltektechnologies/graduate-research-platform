@@ -76,7 +76,7 @@ export function ExaminerInvitationScreen({ onAccepted }: ExaminerInvitationScree
 
   return (
     <AuthLayout panel={PANEL}>
-      <AuthCard badge={TEXT.badge} eyebrow={TEXT.eyebrow} title={TEXT.title} description={TEXT.description}>
+      <AuthCard title={TEXT.title} description={TEXT.description}>
         {declined ? (
           <Panel tone="success" icon title={TEXT.declined}>
             {TEXT.done}
