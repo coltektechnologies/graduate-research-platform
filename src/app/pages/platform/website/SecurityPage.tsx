@@ -1,13 +1,17 @@
-import { CardGridSection, CtaCard, InfoPanel, PageHero, ShieldVisual } from '@/features/platform/website';
+import { MotionConfig } from 'motion/react';
+import { AccessSteps, CtaBand, IconCardGrid, PageHero, RevealSection, SectionIntro, ShieldVisual } from '@/features/platform/website/pages';
 import { SECURITY } from './content/pages';
 
 export default function SecurityPage() {
   return (
-    <>
+    <MotionConfig reducedMotion="user">
       <PageHero content={SECURITY.hero} visual={<ShieldVisual boxes={SECURITY.shield} />} />
-      <CardGridSection title="Security principles" items={SECURITY.principles} columns={2} numbered titlesOnMobile />
-      <InfoPanel {...SECURITY.panel} stackSteps />
-      <CtaCard content={SECURITY.cta} />
-    </>
+      <RevealSection className="flex flex-col gap-10">
+        <SectionIntro {...SECURITY.principlesIntro} />
+        <IconCardGrid items={SECURITY.principles} />
+      </RevealSection>
+      <AccessSteps {...SECURITY.access} />
+      <CtaBand content={SECURITY.cta} tone="navy" />
+    </MotionConfig>
   );
 }
