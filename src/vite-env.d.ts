@@ -10,6 +10,8 @@ interface ImportMetaEnv {
   readonly VITE_PLATFORM_STAFF_EMAIL_DOMAINS?: string;
   /** Web3Forms access key: website enquiries are emailed to the inbox it belongs to. */
   readonly VITE_WEB3FORMS_ACCESS_KEY?: string;
+  /** Address of the Gale Assistant chat script. Empty hides the chat button. */
+  readonly VITE_CHAT_WIDGET_URL?: string;
 }
 
 interface ImportMeta {

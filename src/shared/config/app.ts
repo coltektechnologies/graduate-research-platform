@@ -26,6 +26,15 @@ export const APP_CONFIG = {
     endpoint: 'https://api.web3forms.com/submit',
     accessKey: import.meta.env.VITE_WEB3FORMS_ACCESS_KEY ?? '',
   },
+  /**
+   * Gale Assistant chat button on the public pages. The chat API is reached through this site's
+   * own /chat path (rewrites in vercel.json to the API on Render and the script on Vercel; a proxy in
+   * vite.config.ts in development), so its cookie is first-party.
+   */
+  chat: {
+    widgetUrl: import.meta.env.VITE_CHAT_WIDGET_URL ?? '',
+    apiPath: '/chat',
+  },
   email: {
     /** Domains allowed for platform staff invitations. Empty means any provider. */
     platformStaffDomains: parseEmailDomains(import.meta.env.VITE_PLATFORM_STAFF_EMAIL_DOMAINS),
