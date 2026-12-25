@@ -37,8 +37,6 @@ export function ResetLinkSentScreen({ tenantKey, email, links }: ResetLinkSentSc
       contextLabel={getSecureSignInLabel(tenant.data?.shortName)}
     >
       <AuthCard
-        badge={TEXT.badge}
-        eyebrow={TEXT.eyebrow}
         title={TEXT.title}
         description={TEXT.description}
         after={

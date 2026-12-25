@@ -65,8 +65,6 @@ export function InvitationScreen({ token, onActivated, onExpired, onSetupRequire
   return (
     <AuthLayout panel={institutionPanel(details?.institutionName)} contextLabel={AUTH_TEXT.secureSignIn}>
       <AuthCard
-        badge={TEXT.badge}
-        eyebrow={TEXT.eyebrow}
         title={TEXT.title}
         description={TEXT.description}
         after={

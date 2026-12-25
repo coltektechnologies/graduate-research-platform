@@ -3,10 +3,11 @@ import { Icon } from "@/shared/components/icons";
 import { Skeleton } from "@/shared/components/ui";
 import { APP_CONFIG } from "@/shared/config/app";
 import { cn } from "@/shared/utils/cn";
-import { staggerStyle } from "@/shared/utils/stagger";
+import { AuthIllustration } from "./AuthIllustration";
 
 export interface AuthPanelContent {
-  eyebrow: string;
+  /** Small line above the headline, e.g. the institution name. Undefined shows a loading line. */
+  eyebrow?: string;
   /** Leave empty to show a loading line while the title loads. */
   title?: string;
   description?: string;
@@ -17,100 +18,78 @@ export interface AuthPanelContent {
 
 export interface AuthLayoutProps {
   panel: AuthPanelContent;
-  /** Small pill in the top-right corner, e.g. "Secure sign-in · UENR". Falls back to a neutral label when no institution is known. */
+  /** Kept for callers; the redesigned layout no longer shows a corner pill. */
   contextLabel?: string;
   children: ReactNode;
 }
 
-/** Gale mark used on signed-out screens. */
+/** Gale mark used on signed-out screens: a graduation cap on a teal tile. */
 export function AuthBrand() {
   return (
     <div className="flex items-center gap-3">
-      <span className="inline-flex size-10 items-center justify-center rounded-sm bg-brand-teal type-label text-on-dark">
-        {APP_CONFIG.workspace.mark}
-      </span>
-      <span className="type-section text-on-dark">
-        {APP_CONFIG.workspace.name}
-      </span>
+      <svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true" className="shrink-0">
+        <rect width="40" height="40" rx="10" className="fill-brand-teal" />
+        <path d="M8 17 20 11l12 6-12 6z" className="fill-auth-panel" />
+        <path d="M13 20v6c0 2 3.5 3.5 7 3.5s7-1.5 7-3.5v-6" fill="none" strokeWidth="2.2" strokeLinecap="round" className="stroke-auth-panel" />
+      </svg>
+      <span className="text-[1.375rem] font-semibold tracking-tight text-on-dark">{APP_CONFIG.workspace.name}</span>
     </div>
   );
 }
 
-/** Split layout for signed-out screens: brand panel on the left, the form card on the right. */
-export function AuthLayout({ panel, contextLabel, children }: AuthLayoutProps) {
+/**
+ * Split layout for signed-out screens: an illustrated brand panel on the left and
+ * the form on a plain white side on the right. On small screens the panel sits on top.
+ */
+export function AuthLayout({ panel, children }: AuthLayoutProps) {
   return (
-    <div className="relative grid min-h-dvh overflow-hidden bg-auth-canvas lg:grid-cols-2">
-      {/* Decorative shapes */}
-      <span
-        aria-hidden="true"
-        className="pointer-events-none absolute -top-24 left-[calc(50%-9rem)] z-5 hidden size-56 animate-float rounded-full bg-brand-blue lg:block"
-      />
-      <span
-        aria-hidden="true"
-        className="pointer-events-none absolute -bottom-52 -left-40 z-5 hidden size-64 animate-float rounded-full bg-brand-teal [animation-delay:1.5s] lg:block"
-      />
+    <div className="grid min-h-dvh bg-surface lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]">
+      <aside className="relative flex flex-col justify-between gap-8 overflow-hidden bg-auth-panel px-6 py-7 text-on-dark sm:px-10 lg:min-h-dvh lg:px-14 lg:py-12">
+        <AuthBrand />
 
-      <aside className="relative flex flex-col gap-6 bg-auth-panel px-6 py-8 text-on-dark sm:px-10 lg:min-h-dvh lg:gap-0 lg:px-14 lg:py-12">
-        <div className="relative z-10">
-          <AuthBrand />
-        </div>
+        <AuthIllustration className="mx-auto hidden w-full max-w-[38rem] animate-rise sm:block" />
 
-        {/* Heading, card and note sit together in the middle of the panel. */}
-        <div className="relative z-10 flex max-w-md flex-col gap-6 lg:my-auto lg:gap-8 lg:py-10">
-          <div className="flex flex-col gap-3">
+        <div className="flex max-w-xl flex-col gap-3.5">
+          {panel.eyebrow === undefined ? (
+            <Skeleton className="h-4 w-48 bg-on-dark/15" />
+          ) : (
             <p className="type-label text-brand-teal uppercase">{panel.eyebrow}</p>
-            {panel.title ? (
-              <h1 className="type-page-title text-on-dark lg:type-display">{panel.title}</h1>
-            ) : (
-              <Skeleton className="h-8 w-72 bg-on-dark/15" />
-            )}
-            {panel.description && <p className="hidden type-body text-on-dark/70 sm:block">{panel.description}</p>}
-          </div>
-          {panel.card && (
-            <div className="hidden animate-rise flex-col gap-4 rounded-md border border-on-dark/10 bg-auth-panel-card p-6 shadow-md lg:flex">
-              <p className="type-card-heading text-on-dark">{panel.card.title}</p>
-              {panel.card.text && <p className="type-body text-on-dark/70">{panel.card.text}</p>}
-              {panel.card.items && (
-                <ul className="stagger flex flex-col gap-3">
-                  {panel.card.items.map((item, index) => (
-                    <li key={item} style={staggerStyle(index + 2)} className="flex items-center gap-2.5 type-body text-on-dark/85">
-                      <span className="inline-flex size-5 shrink-0 items-center justify-center rounded-full bg-brand-teal/15">
-                        <Icon name="check" size="xs" className="text-brand-teal" />
-                      </span>
-                      {item}
-                    </li>
-                  ))}
-                </ul>
-              )}
+          )}
+          {panel.title ? (
+            <p className="font-serif text-[1.75rem] leading-tight font-semibold tracking-tight text-on-dark lg:text-[2.5rem]">{panel.title}</p>
+          ) : (
+            <Skeleton className="h-9 w-80 bg-on-dark/15" />
+          )}
+          {panel.description && <p className="hidden type-body text-on-dark/75 sm:block">{panel.description}</p>}
+          {panel.card?.items && (
+            <ul className="mt-1.5 hidden flex-wrap gap-x-5 gap-y-2 sm:flex">
+              {panel.card.items.map((item) => (
+                <li key={item} className="inline-flex items-center gap-2 type-body text-on-dark/90">
+                  <Icon name="check" size="xs" className="text-brand-teal" />
+                  {item}
+                </li>
+              ))}
+            </ul>
+          )}
+          {panel.card?.text && (
+            <div className="mt-1.5 hidden flex-col gap-1 sm:flex">
+              <p className="type-body-medium text-on-dark">{panel.card.title}</p>
+              <p className="type-body text-on-dark/75">{panel.card.text}</p>
             </div>
           )}
           {panel.footnote && <p className="hidden type-caption text-on-dark/60 lg:block">{panel.footnote}</p>}
+          {panel.footerLinks && <p className="hidden type-caption text-on-dark/60 lg:block">{panel.footerLinks.join(' · ')}</p>}
         </div>
-
-        {panel.footerLinks && (
-          <p className="relative z-10 hidden type-caption text-on-dark/60 lg:block">{panel.footerLinks.join(' · ')}</p>
-        )}
       </aside>
 
-      <main className="relative z-10 flex flex-col items-center justify-center gap-4 px-4 py-10 sm:px-8">
-        {contextLabel && (
-          <p className="inline-flex items-center gap-1.5 self-end rounded-pill border border-border bg-surface px-3 py-1.5 type-label text-fg-muted shadow-xs lg:absolute lg:top-6 lg:right-8">
-            <Icon name="lock" size="xs" className="text-success" />
-            {contextLabel}
-          </p>
-        )}
-        {children}
-      </main>
+      <main className="flex flex-col items-center justify-center px-6 py-10 sm:px-8 lg:py-12">{children}</main>
     </div>
   );
 }
 
 export interface AuthCardProps {
-  eyebrow?: string;
   title: string;
   description?: string;
-  /** Pill shown above the card, e.g. "Reset password". */
-  badge?: string;
   children: ReactNode;
   /** Content shown under the card. */
   after?: ReactNode;
@@ -119,47 +98,28 @@ export interface AuthCardProps {
   className?: string;
 }
 
-/** White form card used by every signed-out screen. */
+/** Form block used by every signed-out screen. It sits straight on the white side, without a card. */
 export function AuthCard({
-  eyebrow,
   title,
   description,
-  badge,
   children,
   after,
   shakeKey = 0,
   className,
 }: AuthCardProps) {
   return (
-    <div className="flex w-full max-w-md flex-col gap-4">
-      {badge && (
-        <span className="w-fit animate-rise rounded-pill border border-primary/20 bg-primary-soft px-3 py-1 type-label text-primary">
-          {badge}
-        </span>
-      )}
+    <div className="flex w-full max-w-[25rem] flex-col gap-8">
       <section
         key={shakeKey}
-        className={cn(
-          "flex flex-col gap-6 rounded-lg border border-border bg-surface p-6 shadow-lg sm:p-8",
-          shakeKey > 0 ? "animate-shake" : "animate-pop-in",
-          className,
-        )}
+        className={cn("flex flex-col gap-6", shakeKey > 0 ? "animate-shake" : "animate-rise", className)}
       >
         <header className="flex flex-col gap-2">
-          {eyebrow && (
-            <p className="type-label text-primary uppercase">
-              {eyebrow}
-            </p>
-          )}
-          <h2 className="type-page-title text-fg">{title}</h2>
-          {description && (
-            <p className="type-body text-fg-muted">{description}</p>
-          )}
+          <h1 className="text-[1.875rem] leading-tight font-semibold tracking-tight text-fg">{title}</h1>
+          {description && <p className="type-body text-fg-muted">{description}</p>}
         </header>
         {children}
       </section>
-      {/* Content under the card sits on the dark background, so it uses the dark theme colours. */}
-      {after && <div data-theme="dark">{after}</div>}
+      {after && <div className="border-t border-border pt-5">{after}</div>}
     </div>
   );
 }

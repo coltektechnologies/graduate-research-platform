@@ -35,7 +35,6 @@ export function ExpiredInvitationScreen({
       contextLabel={getSecureSignInLabel()}
     >
       <AuthCard
-        eyebrow={TEXT.eyebrow}
         title={TEXT.title}
         description={TEXT.description}
         after={

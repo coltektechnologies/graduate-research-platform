@@ -41,7 +41,6 @@ export function AccessUnavailableScreen({
       contextLabel={getSecureSignInLabel(tenant.data?.shortName)}
     >
       <AuthCard
-        eyebrow={TEXT.eyebrow}
         title={TEXT.title}
         description={TEXT.description}
         after={

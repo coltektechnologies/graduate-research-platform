@@ -109,7 +109,7 @@ export function InstitutionSignInScreen({ tenantKey, links, onSignedIn, onSuspen
   if (codeSentTo) {
     return (
       <AuthLayout panel={institutionPanel(institutionTitle(tenant))} contextLabel={secureSignInLabel(tenant.data?.shortName)}>
-        <AuthCard key="code" eyebrow={STEP.eyebrow} title={STEP.title} description={STEP.description(codeSentTo)} shakeKey={attempts}>
+        <AuthCard key="code" title={STEP.title} description={STEP.description(codeSentTo)} shakeKey={attempts}>
           <form noValidate onSubmit={(event) => void onVerify(event)} className="flex animate-rise flex-col gap-4">
             <CodeInput label={STEP.codeLabel} hint={STEP.codeHint} value={code} onChange={setCode} error={codeError} />
             <Button type="submit" size="lg" fullWidth loading={verify.pending}>
@@ -140,21 +140,18 @@ export function InstitutionSignInScreen({ tenantKey, links, onSignedIn, onSuspen
       contextLabel={secureSignInLabel(tenant.data?.shortName)}
     >
       <AuthCard
-        eyebrow={TEXT.eyebrow}
         title={TEXT.title}
         description={TEXT.description}
         shakeKey={attempts}
         after={
-          <div className="flex animate-rise flex-col items-center gap-3 rounded-md border border-border bg-surface/60 px-5 py-4 text-center [animation-delay:150ms]">
-            <p className="inline-flex flex-wrap items-center justify-center gap-x-1.5 gap-y-1 type-body text-fg-muted">
-              <Icon name="support" size="sm" className="text-primary" />
-              {TEXT.trouble}
+          <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 type-body text-fg-muted">
+            <p>
+              {TEXT.trouble}{' '}
               <Link to={links.help} className="type-body-medium text-primary underline-offset-4 hover:underline">
                 {TEXT.getHelp}
               </Link>
             </p>
-            <span aria-hidden="true" className="h-px w-12 bg-border" />
-            <Link to={links.platformSignIn} className="type-caption text-fg-muted transition-colors hover:text-primary hover:underline">
+            <Link to={links.platformSignIn} className="text-fg-muted underline-offset-4 transition-colors hover:text-primary hover:underline">
               {TEXT.platformLink}
             </Link>
           </div>
@@ -172,39 +169,36 @@ export function InstitutionSignInScreen({ tenantKey, links, onSignedIn, onSuspen
             autoComplete="username"
             leftIcon="mail"
             placeholder={TEXT.emailPlaceholder}
-            hint={TEXT.emailHint}
             value={email}
             error={fieldErrors.email}
             onChange={(event) => setEmail(event.target.value)}
           />
           <div className="flex flex-col gap-2">
+            <div className="flex items-baseline justify-between gap-3">
+              <label htmlFor="sign-in-password" className="type-label text-fg">
+                {TEXT.passwordLabel}
+              </label>
+              <Link to={links.forgotPassword} className="type-label text-primary underline-offset-4 hover:underline">
+                {TEXT.forgotPassword}
+              </Link>
+            </div>
             <PasswordInput
-              label={TEXT.passwordLabel}
+              id="sign-in-password"
               autoComplete="current-password"
-              hint={TEXT.passwordHint}
               value={password}
               error={fieldErrors.password}
               onChange={(event) => setPassword(event.target.value)}
             />
-            <Link to={links.forgotPassword} className="self-end type-label text-primary hover:underline">
-              {TEXT.forgotPassword}
-            </Link>
           </div>
           <Button type="submit" size="lg" fullWidth loading={signIn.pending}>
             {TEXT.submit}
           </Button>
         </form>
 
-        <div className="flex flex-col gap-3">
-          <p className="flex items-center gap-3 type-label text-fg-subtle uppercase">
-            <span className="h-px flex-1 bg-border" />
-            {TEXT.needAccess}
-            <span className="h-px flex-1 bg-border" />
-          </p>
-          <Panel size="sm" title={TEXT.noRegistrationTitle}>
-            {TEXT.noRegistrationText}
-          </Panel>
-        </div>
+        <p className="flex items-start gap-3 rounded-md bg-surface-muted px-4 py-3.5 type-body text-fg-muted">
+          <Icon name="info" size="sm" className="mt-0.5 shrink-0 text-primary" />
+          {TEXT.noRegistrationText}
+        </p>
       </AuthCard>
     </AuthLayout>
   );

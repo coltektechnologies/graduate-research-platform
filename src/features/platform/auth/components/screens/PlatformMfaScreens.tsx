@@ -212,11 +212,11 @@ export function PlatformMfaSetupScreen({ links, onSignedIn }: PlatformMfaScreenP
       contextLabel={AUTH_TEXT.platformSignIn.contextLabel}
     >
       {result ? (
-        <AuthCard key="codes" eyebrow={SETUP.eyebrow} title={SETUP.recoveryTitle} description={SETUP.recoveryDescription}>
+        <AuthCard key="codes" title={SETUP.recoveryTitle} description={SETUP.recoveryDescription}>
           <RecoveryCodes codes={result.codes} onContinue={() => finish(result.role)} />
         </AuthCard>
       ) : (
-        <AuthCard key="scan" eyebrow={SETUP.eyebrow} title={SETUP.title} description={SETUP.description} shakeKey={form.attempts}>
+        <AuthCard key="scan" title={SETUP.title} description={SETUP.description} shakeKey={form.attempts}>
           {!ready || setup.status === 'error' ? (
             <NoPendingSignIn to={links.platformSignIn} />
           ) : (
