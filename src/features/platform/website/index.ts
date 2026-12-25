@@ -18,12 +18,8 @@ export { Reveal } from './components/common/Reveal';
 export { SectionHeading } from './components/common/SectionHeading';
 export { StepPills } from './components/common/StepPills';
 
-// Home page sections
-export { ArchiveFlowSection } from './components/home/ArchiveFlowSection';
-export { HighlightStrip } from './components/home/HighlightStrip';
-export { HomeHero } from './components/home/HomeHero';
-export { OutcomesSection } from './components/home/OutcomesSection';
-export { RolesSection } from './components/home/RolesSection';
+// Home page sections live in './home', imported only by the home page,
+// so the animation library loads with that page and not with every page.
 
 // Other page sections
 export { AboutIntro } from './components/about/AboutIntro';
@@ -39,7 +35,6 @@ export { ControlPlane } from './components/visuals/ControlPlane';
 export { DiscoverVisual } from './components/visuals/DiscoverVisual';
 export { HubPoints } from './components/visuals/HubPoints';
 export { JourneyIcons } from './components/visuals/JourneyIcons';
-export { JourneyMap } from './components/visuals/JourneyMap';
 export { MissionCard } from './components/visuals/MissionCard';
 export { PeopleFlow } from './components/visuals/PeopleFlow';
 export { ShieldVisual } from './components/visuals/ShieldVisual';

@@ -163,8 +163,7 @@
 
   /* Fonts */
   --font-sans: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif; /* app */
-  --font-website: var(--font-sans); /* website uses the same Inter grades */
-  --font-serif: 'Source Serif 4', Georgia, 'Times New Roman', serif; /* headline on the signed-out brand panel */
+  --font-website: 'Plus Jakarta Sans', var(--font-sans); /* public website and signed-out pages */
 
   /* Font weights. The design uses 400, 500 and 600 only, so bold renders as semibold. */
   --font-weight-regular: 400;
@@ -672,6 +671,11 @@
     line-height: var(--text-body--line-height);
     letter-spacing: 0;
     transition: background-color 200ms, color 200ms;
+  }
+
+  /* Plus Jakarta Sans has a narrow space; open it up a little so words separate clearly. */
+  .font-website {
+    word-spacing: 0.08em;
   }
 
   #root {

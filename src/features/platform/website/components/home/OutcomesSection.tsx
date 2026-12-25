@@ -1,30 +1,22 @@
+import { motion } from 'motion/react';
 import type { FeatureItem } from '@/features/platform/website/types';
 import { Container } from '../common/Container';
-import { FeatureCard, type FeatureCardProps } from '../common/FeatureCard';
-import { Reveal } from '../common/Reveal';
-import { SectionHeading } from '../common/SectionHeading';
+import { fadeUp, group, onceInView } from '../motion/presets';
 
-const STYLES: Pick<FeatureCardProps, 'accent' | 'tint'>[] = [
-  { accent: 'blue', tint: 'blue' },
-  { accent: 'teal', tint: 'teal' },
-  { accent: 'blue', tint: 'violet' },
-];
-
-/** Three numbered outcome cards with a coloured left edge and a soft tint. */
-export function OutcomesSection({ title, items }: { title: string; items: FeatureItem[] }) {
+/** Three outcomes, numbered, separated by thin rules. */
+export function OutcomesSection({ items }: { items: FeatureItem[] }) {
   return (
-    <section className="py-10 sm:py-14">
-      <Container className="flex flex-col gap-8">
-        <Reveal>
-          <SectionHeading title={title} />
-        </Reveal>
-        <div className="grid gap-4 sm:gap-5 md:grid-cols-3">
+    <section className="pb-16 sm:pb-24">
+      <Container>
+        <motion.ol {...onceInView} variants={group(0.1)} className="grid gap-8 border-t border-border pt-12 md:grid-cols-3 md:gap-10">
           {items.map((item, index) => (
-            <Reveal key={item.title} delay={index * 90}>
-              <FeatureCard item={item} number={index + 1} {...STYLES[index % STYLES.length]} />
-            </Reveal>
+            <motion.li key={item.title} variants={fadeUp} className="flex flex-col gap-2">
+              <span className="text-3xl font-semibold text-primary">{String(index + 1).padStart(2, '0')}</span>
+              <h3 className="type-card-heading text-fg">{item.title}</h3>
+              {item.text && <p className="type-body text-fg-muted">{item.text}</p>}
+            </motion.li>
           ))}
-        </div>
+        </motion.ol>
       </Container>
     </section>
   );

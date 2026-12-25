@@ -43,13 +43,39 @@ export interface TimelineStage {
   status: string;
 }
 
-/** One stop on the home page journey map. */
+/** One stop on the home page journey card. */
 export interface JourneyNode {
   step: string;
   label: string;
   caption: string;
-  /** Raised and coloured to show the current stage. */
-  highlight?: boolean;
+  /** done: passed, shown with a check. now: the current stage. next: still ahead. */
+  state: "done" | "now" | "next";
+}
+
+/** The journey card in the home hero. */
+export interface HomeJourneyContent {
+  title: string;
+  /** Short progress label, e.g. "Step 3 of 5". */
+  progress: string;
+  nodes: JourneyNode[];
+  record: { title: string; badge: string; items: string[] };
+}
+
+/** One stage in the home page "How it works" row. */
+export interface HomeStep {
+  step: string;
+  title: string;
+  text: string;
+  /** Early stages get the teal bar, later ones the blue. */
+  early?: boolean;
+}
+
+/** A role card on the home page. */
+export interface RoleCardContent {
+  title: string;
+  icon: IconName;
+  tone: "teal" | "violet" | "blue" | "amber";
+  points: string[];
 }
 
 /** Illustration accent colours, mapped to tokens in the visuals. */

@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import { GaleMark } from '@/shared/components/brand/GaleMark';
 import { cn } from '@/shared/utils/cn';
 import type { LogoContent } from '@/features/platform/website/types';
 
@@ -10,16 +11,7 @@ export interface LogoProps {
   className?: string;
 }
 
-/** First letter of up to two words, e.g. "Gale" → "G". */
-const initials = (name: string) =>
-  name
-    .split(/\s+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((word) => word.charAt(0).toUpperCase())
-    .join('');
-
-/** Logo image, or a monogram until one is added, followed by the product name. */
+/** Logo image, or Gale's cap mark until one is added, followed by the product name. */
 export function Logo({ logo, to, inverse = false, className }: LogoProps) {
   return (
     <Link
@@ -34,15 +26,7 @@ export function Logo({ logo, to, inverse = false, className }: LogoProps) {
       {logo.src ? (
         <img src={logo.src} alt="" className="h-8 w-auto" />
       ) : (
-        <span
-          aria-hidden="true"
-          className={cn(
-            'inline-flex size-8 items-center justify-center rounded-sm type-label transition-transform duration-300 group-hover:rotate-[-6deg]',
-            inverse ? 'bg-on-dark text-brand-navy' : 'bg-brand-navy text-on-dark dark:bg-primary',
-          )}
-        >
-          {initials(logo.name)}
-        </span>
+        <GaleMark className="size-9 transition-transform duration-300 group-hover:rotate-[-6deg]" />
       )}
       <span className="type-section tracking-tight">{logo.name}</span>
     </Link>

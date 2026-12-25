@@ -1,25 +1,28 @@
+import { MotionConfig } from 'motion/react';
 import {
-  ArchiveFlowSection,
-  DarkBanner,
+  HomeCta,
   HomeHero,
   OutcomesSection,
   RolesSection,
-} from '@/features/platform/website';
+  SecurityBand,
+  StepsSection,
+} from '@/features/platform/website/home';
 import {
   HOME_ACTIONS,
-  HOME_ARCHIVE_FLOW,
-  HOME_BOUNDARIES,
+  HOME_CTA,
   HOME_HERO,
   HOME_HIGHLIGHTS,
   HOME_JOURNEY,
   HOME_OUTCOMES,
   HOME_ROLES,
+  HOME_SECURITY,
+  HOME_STEPS,
 } from './content/home';
 
-/** Home page: arranges the sections in order. */
+/** Home page: arranges the sections in order. Animations follow the visitor's reduce-motion setting. */
 export default function HomePage() {
   return (
-    <>
+    <MotionConfig reducedMotion="user">
       <HomeHero
         content={HOME_HERO}
         primaryAction={HOME_ACTIONS.primary}
@@ -27,10 +30,11 @@ export default function HomePage() {
         journey={HOME_JOURNEY}
         highlights={HOME_HIGHLIGHTS}
       />
-      <OutcomesSection title={HOME_OUTCOMES.title} items={HOME_OUTCOMES.items} />
-      <ArchiveFlowSection {...HOME_ARCHIVE_FLOW} />
-      <RolesSection title={HOME_ROLES.title} items={HOME_ROLES.items} />
-      <DarkBanner {...HOME_BOUNDARIES} />
-    </>
+      <StepsSection {...HOME_STEPS} />
+      <RolesSection {...HOME_ROLES} />
+      <OutcomesSection items={HOME_OUTCOMES} />
+      <SecurityBand {...HOME_SECURITY} />
+      <HomeCta {...HOME_CTA} primaryAction={HOME_ACTIONS.primary} secondaryAction={HOME_ACTIONS.secondary} />
+    </MotionConfig>
   );
 }

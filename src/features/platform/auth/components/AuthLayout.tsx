@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { Icon } from "@/shared/components/icons";
+import { GaleMark } from "@/shared/components/brand/GaleMark";
 import { Skeleton } from "@/shared/components/ui";
 import { APP_CONFIG } from "@/shared/config/app";
 import { cn } from "@/shared/utils/cn";
@@ -27,11 +28,7 @@ export interface AuthLayoutProps {
 export function AuthBrand() {
   return (
     <div className="flex items-center gap-3">
-      <svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true" className="shrink-0">
-        <rect width="40" height="40" rx="10" className="fill-brand-teal" />
-        <path d="M8 17 20 11l12 6-12 6z" className="fill-auth-panel" />
-        <path d="M13 20v6c0 2 3.5 3.5 7 3.5s7-1.5 7-3.5v-6" fill="none" strokeWidth="2.2" strokeLinecap="round" className="stroke-auth-panel" />
-      </svg>
+      <GaleMark />
       <span className="text-[1.375rem] font-semibold tracking-tight text-on-dark">{APP_CONFIG.workspace.name}</span>
     </div>
   );
@@ -43,7 +40,7 @@ export function AuthBrand() {
  */
 export function AuthLayout({ panel, children }: AuthLayoutProps) {
   return (
-    <div className="grid min-h-dvh bg-surface lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]">
+    <div className="grid min-h-dvh bg-surface font-website lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]">
       <aside className="relative flex flex-col justify-between gap-8 overflow-hidden bg-auth-panel px-6 py-7 text-on-dark sm:px-10 lg:min-h-dvh lg:px-14 lg:py-12">
         <AuthBrand />
 
@@ -56,7 +53,7 @@ export function AuthLayout({ panel, children }: AuthLayoutProps) {
             <p className="type-label text-brand-teal uppercase">{panel.eyebrow}</p>
           )}
           {panel.title ? (
-            <p className="font-serif text-[1.75rem] leading-tight font-semibold tracking-tight text-on-dark lg:text-[2.5rem]">{panel.title}</p>
+            <p className="text-[1.75rem] leading-tight font-semibold tracking-tight text-on-dark lg:text-[2.5rem]">{panel.title}</p>
           ) : (
             <Skeleton className="h-9 w-80 bg-on-dark/15" />
           )}
