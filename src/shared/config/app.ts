@@ -28,7 +28,8 @@ export const APP_CONFIG = {
   },
   /**
    * Gale Assistant chat button on the public pages. The chat API is reached through this site's
-   * own /chat path (a rewrite in vercel.json, a proxy in vite.config.ts), so its cookie is first-party.
+   * own /chat path (rewrites in vercel.json to the API on Render and the script on Vercel; a proxy in
+   * vite.config.ts in development), so its cookie is first-party.
    */
   chat: {
     widgetUrl: import.meta.env.VITE_CHAT_WIDGET_URL ?? '',
