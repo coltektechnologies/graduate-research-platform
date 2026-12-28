@@ -192,3 +192,52 @@ The requirements add two rules that shape the connections:
 
 - A person is one profile per institution, reused across enrolments and roles (BR-010). Identifiers such as an index number belong to the enrolment, not the person (BR-011).
 - Role names are bundles. The server checks individual permissions (chapter 6.6), which is why each account above carries only the capabilities it was granted.
+
+## Re-test, 28 December 2026
+
+The backend team updated the API. The spec now has 262 operations: one added, 31 changed, none removed, no schema changes. Every operation was called again with the four UENR-DEV accounts, using real record IDs for reads; writes were only sent in ways the backend must refuse (random record ID, or an empty body where fields are required).
+
+### What changed in the API
+
+| Area | Change |
+|---|---|
+| New endpoint | `GET /institution-users/role-options?kind=&id=` lists the personnel roles and responsibilities the signed-in person may give at a scope. |
+| Academic invitations | `POST /institution-users/invitations` accepts `purpose: "academic"` with `affiliation: internal \| external`, a scope and an optional profile. Acceptance can return `academic_registered`. |
+| Roles | Academic Final Approver, Graduation Officer, Hold Manager and Title Amendment Finaliser can no longer be invited or assigned. Their work moved to Graduate School Staff and Administrators. |
+| Final approval | Two steps: the Primary Supervisor sends `action: "supervisor_signoff"`, then GS Staff or an Administrator sends `action: "approve"`. New field `supervisorSignoffId`. |
+| Graduation | Two steps: GS Staff or an Administrator sends `action: "prepare"` (returns a `preparationId`); only an Administrator sends `action: "confirm"`. There is no endpoint to list preparations. |
+| Holds | Placed and cleared by scoped GS Staff or an Administrator. |
+| Examiner count | `requiredExaminerCount` on programmes; `externalExamination` (institution default and per-qualification overrides) in configuration. `titleAmendmentPolicy` is now read-only. |
+| Queues | Validation and dispatch rows carry `examinerRequirement`, `examinerSlotsOccupied`, `examinerReportsReceived`. |
+| Titles | A student may withdraw a pending amendment (`decision: "withdraw"`); new status `withdrawn`, history kind `amendment_withdrawn`. |
+| Defense eligibility | New fields `originalExaminationComplete`, `sourceReportIds`, `pendingCorrectionReportIds`. |
+
+### Accounts now
+
+| Account | Roles | Scope | New capabilities |
+|---|---|---|---|
+| Institution Administrator | `institution_admin` | Institution | `academic.internal_invite` |
+| Graduate School Administrator | `graduate_school_admin`, `graduate_school_management`, `report_exporter` | Institution and one school (the last two roles: school only) | `academic.internal_invite`, `academic.external_invite`, `academic.external_directory_read`, `graduation.prepare` |
+| Graduate School Staff | `graduate_school_staff` | One programme | the same four, for the programme |
+| Repository Officer | `repository_officer` | One department | none |
+
+### Reads that changed since 24 December
+
+| Endpoint | IA | GSA | GSS | RO |
+|---|---|---|---|---|
+| `/students` | 0 | 3 | 3 | 0 |
+| `/research-cases` | 0 | 5 | 3 | 0 |
+| `/graduation/queue` | 0 | 6 | 4 | 0 |
+| `/graduation/{enrolmentId}`, `/enrolments/{id}/holds` | 404 | ✓ | ✓ | 404 |
+| `/external-examiners/search` | ✗ 403 | ✓ | ✓ (was 403) | ✗ 403 |
+| `/institution-users/role-options` (new) | ✓ | ✓ | ✗ 403 | ✗ 403 |
+| `/reports/*` institution-wide | ✗ 403 | ✗ 403 | ✗ 403 | ✗ 403 |
+| `/reports/*` for the GSA's school | – | ✓ | – | – |
+| `/exports/{id}` (random ID) | 404 (was 503) | 404 | 404 | 404 |
+
+The academic directory is still empty, so supervisors cannot be assigned until academics are invited; GS roles still cannot read academic years. All five cases are at `research_active`, next action `assign_supervisors`.
+
+### Still open with the backend team
+
+1. Graduation preparations cannot be listed, so an Administrator cannot confirm a preparation made by Staff; the frontend lets Staff prepare and has Administrators prepare and confirm in one step.
+2. Invitation emails link to `https://graduate-research-platform.vercel.app/accept-invitation#token=…` even when testing locally; the link address cannot be chosen per request.
