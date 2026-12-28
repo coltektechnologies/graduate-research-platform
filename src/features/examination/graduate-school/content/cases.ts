@@ -1,4 +1,5 @@
 export const CASES_TEXT = {
+  noActions: 'Nothing for you to do on this case at its current stage.',
   title: 'Research cases',
   description: 'Every research case in your scope, with its stage, action owner and next step.',
   search: 'Search case ID, student, identifier or title',

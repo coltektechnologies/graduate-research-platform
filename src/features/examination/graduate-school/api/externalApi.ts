@@ -8,10 +8,37 @@ const E = ENDPOINTS.examination;
  * institution header, which switches the backend to the staff view.
  */
 
+// ---------------------------------------------------------------- examiner requirement
+
+/** How many external examiners the thesis needs and where that number comes from. */
+export interface ExaminerRequirement {
+  requiredCount: number | null;
+  /** programme, qualification, institution, unconfigured or legacy_assignment. */
+  source: string;
+  configurationRevision: number | null;
+  programmeRevision: number | null;
+}
+
+/** Examiner fields carried by the validation and dispatch queues. */
+export interface ExaminerProgress {
+  examinerRequirement?: ExaminerRequirement;
+  examinerSlotsOccupied?: number;
+  examinerReportsReceived?: number;
+}
+
+/** "Examiners 1 of 2 · 0 reports received", or a note that the count is not configured. Empty when the backend sent nothing. */
+export function examinerSummary(item: ExaminerProgress): string {
+  const requirement = item.examinerRequirement;
+  if (!requirement) return '';
+  if (requirement.requiredCount === null) return 'Examiner count not configured';
+  const reports = item.examinerReportsReceived ?? 0;
+  return `Examiners ${item.examinerSlotsOccupied ?? 0} of ${requirement.requiredCount} · ${reports} report${reports === 1 ? '' : 's'} received`;
+}
+
 // ---------------------------------------------------------------- dispatch queue
 
 /** A validated thesis waiting for an external examiner. */
-export interface DispatchItem {
+export interface DispatchItem extends ExaminerProgress {
   /** Graduate School processing record id. */
   id: string;
   caseId: string;

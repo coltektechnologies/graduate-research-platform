@@ -22,6 +22,8 @@ export interface ValidationChecklistItem {
 
 export interface SubmissionValidation {
   caseId: string;
+  /** "Examiners 1 of 2 · 0 reports received"; empty when the backend sends no examiner fields. */
+  examiners?: string;
   student: string;
   thesisVersion: string;
   submitted: string;

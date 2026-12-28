@@ -99,6 +99,7 @@ export const TITLE_STATUS_LABELS: Record<TitleStatus, string> = {
   changes_requested: 'Changes requested',
   approved: 'Approved',
   amendment_requested: 'Amendment requested',
+  withdrawn: 'Withdrawn',
 };
 
 export const TITLE_STATUS_TONES: Record<TitleStatus, BadgeTone> = {
@@ -106,6 +107,7 @@ export const TITLE_STATUS_TONES: Record<TitleStatus, BadgeTone> = {
   changes_requested: 'warning',
   approved: 'success',
   amendment_requested: 'info',
+  withdrawn: 'neutral',
 };
 
 export const CORRECTION_STATUS_LABELS: Record<CorrectionStatus, string> = {

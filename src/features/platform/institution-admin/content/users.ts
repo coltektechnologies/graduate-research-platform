@@ -68,6 +68,8 @@ export const MEMBERSHIP_TEXT = {
 } as const;
 
 export const INVITE_TEXT = {
+  rolesLoading: 'Loading roles…',
+  noRolesHere: 'You cannot invite anyone at this scope',
   title: 'Invite user',
   description: 'Create an institution membership and assign the minimum required role/scope.',
   email: 'Email',

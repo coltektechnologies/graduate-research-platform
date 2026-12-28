@@ -188,6 +188,19 @@ export const BRANDING_TEXT = {
 } as const;
 
 export const SUPERVISION_RULE_TEXT = {
+  examiners: {
+    title: 'External examiners',
+    description:
+      'How many external examiners a thesis needs. A count set on a programme wins, then its qualification level, then the institution default.',
+    institutionDefault: 'Institution default',
+    notSet: 'Not set',
+    forLevel: (level: string) => `${level} theses`,
+    useDefault: 'Use default',
+    reasonHint: 'Recorded in the audit log.',
+    invalid: 'Enter whole numbers from 1 to 20, or leave a field blank.',
+    save: 'Save examiner counts',
+    saved: 'Examiner counts saved',
+  },
   title: 'Supervision rule',
   description: 'The default supervisor team for every research case. A programme can set its own count under Academic setup → Programmes.',
   back: 'Workflows & policy',

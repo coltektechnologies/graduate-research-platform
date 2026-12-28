@@ -126,6 +126,8 @@ export const AUTH_TEXT = {
     scopeText: 'Activation grants only the institution membership or assignment authorized by this invitation.',
     success: 'Account activated',
     successDetail: 'Welcome to Gale.',
+    registered: 'Registration complete',
+    registeredDetail: 'You are registered as an external examiner. You will be invited when a thesis is assigned to you.',
     /** Used when the backend does not share invitation details before acceptance. */
     unknown: {
       institution: 'Your Gale invitation',

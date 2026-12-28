@@ -70,6 +70,8 @@ export const ENDPOINTS = {
       users: '/institution-users',
       user: (id: string) => `/institution-users/${encodeURIComponent(id)}`,
       userInvitations: '/institution-users/invitations',
+      /** Roles the signed-in person may give at a scope: ?kind=institution|school|department|programme&id=. */
+      userRoleOptions: '/institution-users/role-options',
       userRoles: (id: string) => `/institution-users/${encodeURIComponent(id)}/roles`,
       userRole: (id: string, assignmentId: string) => `/institution-users/${encodeURIComponent(id)}/roles/${encodeURIComponent(assignmentId)}`,
       userAction: (id: string, action: string) => `/institution-users/${encodeURIComponent(id)}/${action}`,

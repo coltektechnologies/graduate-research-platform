@@ -1,4 +1,5 @@
 import { ApiError, ENDPOINTS, gale, resolveInstitutionId } from '@/shared/api';
+import { examinerSummary, type ExaminerProgress } from './externalApi';
 import type { SubmissionValidation, ValidationStatus } from '../types/workflows';
 
 export interface CreateResearchCaseInput {
@@ -140,7 +141,7 @@ export interface ResearchTitleHistoryPage {
   };
 }
 
-interface ValidationDto {
+interface ValidationDto extends ExaminerProgress {
   id: string;
   caseId: string;
   submissionId: string;
@@ -165,6 +166,8 @@ interface ValidationPage {
 
 export interface GraduateSchoolSubmissionValidation extends SubmissionValidation {
   submissionId: string;
+  /** "Examiners 1 of 2 · 0 reports received"; empty when not reported. */
+  examiners: string;
   processingRevision: number;
   caseRevision: number;
   availableActions: string[];
@@ -176,6 +179,7 @@ const validationStatus = (value: string): ValidationStatus =>
 const toValidation = (item: ValidationDto): GraduateSchoolSubmissionValidation => ({
   caseId: item.caseId,
   submissionId: item.submissionId,
+  examiners: examinerSummary(item),
   student: item.studentName,
   thesisVersion: `Final Thesis v${item.versionNumber}`,
   submitted: `Submitted ${new Date(item.receivedAt).toLocaleDateString()}`,

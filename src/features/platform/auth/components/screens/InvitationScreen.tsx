@@ -19,10 +19,12 @@ export interface InvitationScreenProps {
   onExpired: () => void;
   /** Platform staff invitations continue to authenticator setup. */
   onSetupRequired: () => void;
+  /** External examiners registered in advance: no session, so continue to sign-in. */
+  onRegistered?: () => void;
 }
 
 /** Activate an account from an institution invitation. */
-export function InvitationScreen({ token, onActivated, onExpired, onSetupRequired }: InvitationScreenProps) {
+export function InvitationScreen({ token, onActivated, onExpired, onSetupRequired, onRegistered }: InvitationScreenProps) {
   const invitation = useInvitation(token);
   const toast = useToast();
   const activate = useMutation(activateInvitation);
@@ -46,6 +48,11 @@ export function InvitationScreen({ token, onActivated, onExpired, onSetupRequire
     try {
       const result = await activate.mutate(details.token, password);
       if ('next' in result) {
+        if (result.next === 'registered') {
+          toast.success(TEXT.registered, TEXT.registeredDetail);
+          onRegistered?.();
+          return;
+        }
         onSetupRequired();
         return;
       }

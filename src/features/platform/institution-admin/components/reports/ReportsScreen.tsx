@@ -64,7 +64,10 @@ export function ReportsScreen({ links }: LinksProps) {
           }));
           return (
             <div key={dataset} className="flex animate-rise flex-col gap-3">
-              <p className="type-caption text-fg-muted">{TEXT.total(table.total)}</p>
+              <p className="type-caption text-fg-muted">
+                {TEXT.total(table.total)}
+                {table.scope && table.scope.kind !== 'institution' ? ` · ${TEXT.scopeNote(table.scope.kind)}` : ''}
+              </p>
               <Table columns={columns} data={table.rows} rowKey={(row, index) => `${index}-${String(row[0])}`} empty={TEXT.empty} caption={DATASETS[family][dataset]} />
             </div>
           );

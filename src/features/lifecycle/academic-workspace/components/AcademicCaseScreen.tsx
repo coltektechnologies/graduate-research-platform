@@ -17,6 +17,7 @@ import { approvedTitle, caseTitle, latestTitle, versionLabel } from '@/shared/ut
 import { CASE_TEXT, COMMON, ROLE_LABELS } from '@/features/lifecycle/academic-workspace/content';
 import { useAcademicCase } from '@/features/lifecycle/academic-workspace/hooks';
 import type { AcademicCaseDetail, AcademicLinks, LinksProps } from '@/features/lifecycle/academic-workspace/types';
+import { FinalSignoffCard } from './FinalSignoffCard';
 import { workHref } from './workLinks';
 
 const TEXT = CASE_TEXT;
@@ -96,6 +97,8 @@ function CaseDetail({ detail, links }: { detail: AcademicCaseDetail; links: Acad
           </div>
         </div>
       </Card>
+
+      <FinalSignoffCard caseId={caseId} />
 
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
         <Card padding="lg">

@@ -53,7 +53,7 @@ export interface SignedIn {
 export type InstitutionSignInResult = SignedIn | { next: 'email_code'; email: string };
 
 /** Second step for a privileged invitation: authenticator setup. */
-export type InvitationResult = SignedIn | { next: 'mfa_setup' };
+export type InvitationResult = SignedIn | { next: 'mfa_setup' } | { next: 'registered' };
 
 /** Details for authenticator setup: the key typed into the app, and the full link for a QR code. */
 export interface AuthenticatorSetup {

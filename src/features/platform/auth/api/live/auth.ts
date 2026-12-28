@@ -204,6 +204,14 @@ export const acceptInvitation = (token: string, password: string): Promise<Invit
       return { next: 'mfa_setup' };
     }
     if (result.status === 'invitation_declined') throw new AuthError('invitation_not_found');
+    if (result.status === 'academic_registered') {
+      // Directory registration only: there may be no session to start. Signing in comes later.
+      try {
+        return await startSession();
+      } catch {
+        return { next: 'registered' };
+      }
+    }
     return startSession();
   }, 'invitation_expired', { INVALID_VERIFICATION_CHALLENGE: 'invitation_expired', BAD_REQUEST: 'invitation_not_found' });
 

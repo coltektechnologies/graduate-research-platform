@@ -89,6 +89,19 @@ export const STUDENTS_TEXT = {
 } as const;
 
 export const CASE_TEXT = {
+  signoff: {
+    title: 'Final thesis sign-off',
+    text: 'As Primary Supervisor, sign off the exact final thesis version and the passing defense outcome. Graduate School Staff or an Administrator then records academic final approval, which closes the case.',
+    button: 'Sign off final thesis',
+    confirmTitle: 'Sign off the final thesis?',
+    confirmText: 'You confirm this exact thesis version and defense outcome. The Graduate School then records final approval.',
+    confirmLabel: 'Sign off',
+    done: 'Final thesis signed off',
+    failed: 'The sign-off could not be recorded',
+    signed: 'You have signed off the final thesis. The Graduate School records final approval next.',
+    approved: 'Academic final approval has been recorded.',
+    conflict: 'This case changed since you opened it. Review it again.',
+  },
   approvedTitle: 'Approved research title',
   proposedTitle: 'Proposed research title',
   actionOwner: 'Current action owner',

@@ -21,9 +21,11 @@ import { useToast } from "@/shared/hooks/useToast";
 import { cn } from "@/shared/utils/cn";
 import { staggerStyle } from "@/shared/utils/stagger";
 import {
+  assignableRoles,
   tenantRoles,
   updateRoles,
 } from "@/features/platform/institution-admin/api/usersApi";
+import { useQuery } from "@/shared/hooks/useQuery";
 import { IA_COMMON } from "@/features/platform/institution-admin/content/common";
 import {
   MEMBERSHIP_TEXT,
@@ -53,7 +55,6 @@ function RolesForm({ member, links }: { member: MembershipView } & LinksProps) {
   const navigate = useNavigate();
   const save = useMutation(updateRoles);
   const { conflict, capture, clear } = useConflict();
-  const roles = tenantRoles();
   const [selected, setSelected] = useState<string[]>(member.roleIds);
   const [error, setError] = useState<string>();
   const [confirming, setConfirming] = useState(false);
@@ -63,6 +64,12 @@ function RolesForm({ member, links }: { member: MembershipView } & LinksProps) {
     (item) => item.active,
   );
   const programmes = (useProgrammes().data ?? []).filter((item) => item.active);
+  // Roles the backend lets this person give, plus the member's current roles so old ones can still be removed.
+  const firstDepartment = departments[0]?.id;
+  const offered = useQuery(`ia:assignable-roles:${firstDepartment ?? ""}`, () => assignableRoles(firstDepartment));
+  const roles = tenantRoles().filter(
+    (role) => member.roleIds.includes(role.id) || (offered.data ?? []).some((item) => item.id === role.id),
+  );
   const unitOptions = [
     ...departments.map((item) => ({
       value: `department:${item.id}`,

@@ -14,7 +14,39 @@ export const OFFICIAL_FIELD_NAMES: Record<OfficialField, string> = {
 
 export const subscribeToTenant = live.subscribeToBackend;
 
+/** Every known role, for labelling existing assignments and filtering the user list. */
 export const tenantRoles = () => (live.LIVE_ROLES);
+
+const rolesById = (ids: readonly string[]) => live.LIVE_ROLES.filter((role) => ids.includes(role.id));
+
+/**
+ * Roles an invitation can start with at this scope, from GET /institution-users/role-options.
+ * Falls back to the roles the API accepts when the options cannot be read.
+ */
+export async function invitableRoles(scope: live.RoleScope) {
+  try {
+    const options = await live.getRoleOptions(scope);
+    return rolesById(options.personnel.filter((id) => live.INVITE_ROLE_IDS.includes(id)));
+  } catch {
+    return rolesById(live.INVITE_ROLE_IDS);
+  }
+}
+
+/**
+ * Roles that can be added to an existing member: what the signed-in person may give
+ * institution-wide, plus unit roles (such as Academic Coordinator) offered for a department.
+ */
+export async function assignableRoles(departmentId?: string) {
+  try {
+    const scopes: live.RoleScope[] = [{ kind: 'institution' }];
+    if (departmentId) scopes.push({ kind: 'department', id: departmentId });
+    const results = await Promise.all(scopes.map((scope) => live.getRoleOptions(scope)));
+    const ids = new Set(results.flatMap((options) => [...options.personnel, ...options.responsibilities]));
+    return rolesById(live.ASSIGN_ROLE_IDS.filter((id) => ids.has(id)));
+  } catch {
+    return rolesById(live.ASSIGN_ROLE_IDS);
+  }
+}
 
 export const getInstitutionDashboard = (user: SessionUser): Promise<InstitutionDashboard> =>
   live.getInstitutionDashboard(user.context);

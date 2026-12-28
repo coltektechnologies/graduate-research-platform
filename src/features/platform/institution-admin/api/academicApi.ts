@@ -73,7 +73,10 @@ export type ProgrammeInput = Pick<Programme, 'name' | 'code' | 'level' | 'depart
 export const createProgramme = (_user: SessionUser, input: ProgrammeInput): Promise<Programme> =>
   live.createProgramme(input);
 
-export type ProgrammeConfig = Pick<Programme, 'active' | 'minimumSupervisors' | 'supervisorCategories' | 'internalReviewRequirement' | 'correctionReviewDays'>;
+export type ProgrammeConfig = Pick<
+  Programme,
+  'active' | 'minimumSupervisors' | 'examinerCount' | 'supervisorCategories' | 'internalReviewRequirement' | 'correctionReviewDays'
+>;
 
 export const saveProgrammeConfig = (_user: SessionUser, id: string, config: ProgrammeConfig, expectedVersion: number): Promise<Programme> =>
   live.saveProgrammeConfig(id, config, expectedVersion);

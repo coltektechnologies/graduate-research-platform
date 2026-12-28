@@ -28,7 +28,10 @@ import { useResearchCase } from '../hooks/useResearchCase';
 import { useResearchCaseTimeline } from '../hooks/useResearchCaseTimeline';
 import { useResearchCaseTitle } from '../hooks/useResearchCaseTitle';
 import { useResearchTitleHistory } from '../hooks/useResearchTitleHistory';
-import { useEnrolmentsWithoutCase } from '../hooks/useStudents';
+import { useEnrolmentsWithoutCase, useInstitutionId } from '../hooks/useStudents';
+import { listCycles } from '../api/correctionsApi';
+import { useQuery } from '@/shared/hooks/useQuery';
+import { GS_ACCESS } from '@/app/layouts/menus/access';
 import { CaseSupervisorsPanel } from './CaseSupervisorsPanel';
 
 const ACTION_OWNERS = [
@@ -187,6 +190,12 @@ export function GraduateSchoolResearchCaseDetail({ caseId }: { caseId: string })
   const detail = useResearchCase(caseId);
   const title = useResearchCaseTitle(caseId);
   const toast = useToast();
+  const access = useAccess();
+  const institutionId = useInstitutionId();
+  // This case's correction cycles, newest first, so the link opens a real cycle.
+  const cycles = useQuery(`gs:case-cycles:${institutionId}:${caseId}`, () =>
+    listCycles(institutionId, { caseId }).then((rows) => [...rows].sort((x, y) => y.createdAt.localeCompare(x.createdAt))),
+  );
   const [titleComment, setTitleComment] = useState('');
   const [titleWritePending, setTitleWritePending] = useState(false);
   const titleRetry = useRef<{ fingerprint: string; key: string } | null>(null);
@@ -254,11 +263,38 @@ export function GraduateSchoolResearchCaseDetail({ caseId }: { caseId: string })
 
   const validationPath = buildPath(PATHS.graduateSchool.vettingCase, { caseId });
   const dispatchPath = buildPath(PATHS.graduateSchool.externalDispatchDetail, { caseId });
-  const correctionPath = buildPath(PATHS.graduateSchool.correctionCycle, { caseId, cycleId: 1 });
+  const latestCycle = cycles.data?.[0];
+  const correctionPath = latestCycle ? buildPath(PATHS.graduateSchool.correctionCycle, { caseId, cycleId: latestCycle.id }) : null;
   const clearancePath = buildPath(PATHS.graduateSchool.correctionClearance, { caseId });
   const approvalPath = buildPath(PATHS.graduateSchool.finalApproval, { caseId });
   const reportPath = buildPath(PATHS.graduateSchool.externalReport, { caseId });
   const assignSupervisorsPath = buildPath(PATHS.graduateSchool.assignSupervisors, { caseId });
+
+  // Offer each action only at the stage it belongs to and to the roles that can take it.
+  const stage = researchCase.currentStage;
+  const at = (...stages: string[]) => stages.includes(stage);
+  const role = (...keys: string[]) => !access.live || access.hasRole(...keys);
+  const actions = [
+    {
+      label: 'Assign supervisors',
+      to: assignSupervisorsPath,
+      show: researchCase.nextAction === 'assign_supervisors' && role('graduate_school_admin', 'graduate_school_management', 'academic_coordinator'),
+    },
+    { label: TEXT.validation.title, to: validationPath, show: at('ready_for_graduate_school', 'graduate_school_processing') && role(...GS_ACCESS.submissionValidation) },
+    {
+      label: TEXT.dispatch.title,
+      to: dispatchPath,
+      show: at('awaiting_external_dispatch', 'external_invitation_pending', 'external_review_active', 'external_report_received') && role(...GS_ACCESS.externalExamination),
+    },
+    {
+      label: TEXT.cases.processReport,
+      to: reportPath,
+      show: at('external_report_received', 'corrections_active', 'correction_internal_verification') && role(...GS_ACCESS.externalExamination),
+    },
+    { label: TEXT.cases.viewCorrections, to: correctionPath, show: Boolean(correctionPath) && role(...GS_ACCESS.corrections) },
+    { label: TEXT.correction.clearanceTitle, to: clearancePath, show: at('post_defense_corrections') && role(...GS_ACCESS.corrections) },
+    { label: TEXT.finalApproval.title, to: approvalPath, show: at('defense_completed', 'post_defense_corrections', 'closed') && role(...GS_ACCESS.finalApproval) },
+  ].filter((item): item is { label: string; to: string; show: true } => item.show && Boolean(item.to));
 
   return (
     <div className="flex animate-rise flex-col gap-6">
@@ -402,20 +438,15 @@ export function GraduateSchoolResearchCaseDetail({ caseId }: { caseId: string })
         ) : (
           <p className="mt-2 text-body text-fg-muted">No title information available.</p>
         )}
-        <div className="mt-4 flex flex-wrap gap-2">
-          <Link to={validationPath} className={buttonClasses({ variant: 'secondary', size: 'sm' })}>
-            {TEXT.validation.title}
-          </Link>
-          <Link to={dispatchPath} className={buttonClasses({ variant: 'secondary', size: 'sm' })}>
-            {TEXT.dispatch.title}
-          </Link>
-          <Link to={assignSupervisorsPath} className={buttonClasses({ variant: 'secondary', size: 'sm' })}>
-            Assign supervisors
-          </Link>
-          <Link to={reportPath} className={buttonClasses({ variant: 'secondary', size: 'sm' })}>
-            {TEXT.cases.processReport}
-          </Link>
-        </div>
+        {actions.length > 0 && (
+          <div className="mt-4 flex flex-wrap gap-2">
+            {actions.map((action) => (
+              <Link key={action.label} to={action.to} className={buttonClasses({ variant: 'secondary', size: 'sm' })}>
+                {action.label}
+              </Link>
+            ))}
+          </div>
+        )}
       </Card>
       <div className="grid gap-4 md:grid-cols-3">
         <StageCard label={CASES_TEXT.stageCard} value={stageLabel(researchCase.currentStage)} detail={CASES_TEXT.updated(new Date(researchCase.updatedAt).toLocaleDateString())} tone={stageTone(researchCase.currentStage)} />
@@ -451,19 +482,15 @@ export function GraduateSchoolResearchCaseDetail({ caseId }: { caseId: string })
         <Card padding="lg">
           <h2 className="mb-4 text-body font-semibold text-fg">{TEXT.cases.operations}</h2>
           <div className="flex flex-col gap-3">
-            {[
-              { label: TEXT.cases.processReport, to: reportPath },
-              { label: TEXT.cases.viewVersions, to: validationPath },
-              { label: TEXT.cases.viewAssignments, to: dispatchPath },
-              { label: TEXT.cases.viewDispatch, to: dispatchPath },
-              { label: TEXT.cases.viewCorrections, to: correctionPath },
-              { label: TEXT.correction.clearanceTitle, to: clearancePath },
-              { label: TEXT.finalApproval.title, to: approvalPath },
-            ].map(({ label, to }) => (
-              <Link key={label} to={to} className="text-caption font-medium text-primary hover:text-primary-hover">
-                {label}
-              </Link>
-            ))}
+            {actions.length === 0 ? (
+              <p className="text-caption text-fg-muted">{CASES_TEXT.noActions}</p>
+            ) : (
+              actions.map(({ label, to }) => (
+                <Link key={label} to={to} className="text-caption font-medium text-primary hover:text-primary-hover">
+                  {label}
+                </Link>
+              ))
+            )}
           </div>
         </Card>
       </div>
