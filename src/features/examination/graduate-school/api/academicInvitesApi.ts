@@ -41,10 +41,6 @@ export function inviteScopes(capabilities: readonly Capability[], affiliation: A
     });
 }
 
-/** True when this person may invite academics of either affiliation somewhere. */
-export const canInviteAcademics = (capabilities: readonly Capability[]): boolean =>
-  capabilities.some((grant) => grant.capability === CAPABILITY.internal || grant.capability === CAPABILITY.external);
-
 const clean = (profile: AcademicInviteInput['profile']) => {
   const entries = Object.entries(profile ?? {})
     .map(([key, value]) => [key, value?.trim()] as const)
