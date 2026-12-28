@@ -146,6 +146,13 @@ export const OVERVIEW_TEXT = {
 } as const;
 
 export const TITLE_TEXT = {
+  withdraw: {
+    button: 'Withdraw amendment',
+    title: 'Withdraw your title amendment?',
+    text: 'Your current approved title stays official. You can request a new amendment later.',
+    confirm: 'Withdraw amendment',
+    done: 'Title amendment withdrawn',
+  },
   title: 'Research title',
   description: 'Propose, review and preserve the approved title history.',
   current: 'Current approved title',

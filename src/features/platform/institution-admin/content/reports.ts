@@ -33,6 +33,8 @@ export const REPORTS_TEXT = {
   familyLabel: 'Report family',
   dataset: 'Report',
   total: (count: number) => `${count.toLocaleString()} in total`,
+  /** Shown when the person's report role covers one unit, not the whole institution. */
+  scopeNote: (kind: string) => `Figures for your ${kind} only: your report permission covers this ${kind}, not the whole institution.`,
   columns: {
     kind: 'Item',
     status: 'Status',

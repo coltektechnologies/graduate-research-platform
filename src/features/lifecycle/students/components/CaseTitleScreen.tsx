@@ -1,6 +1,6 @@
 import { useRef, useState, type FormEvent } from 'react';
 import { TitleStatusBadge } from '@/shared/components/lifecycle';
-import { Button, Card, CardHeader, ConflictDialog, Dialog, Input, Panel, Textarea } from '@/shared/components/ui';
+import { Button, Card, CardHeader, ConfirmDialog, ConflictDialog, Dialog, Input, Panel, Textarea } from '@/shared/components/ui';
 import { useConflict } from '@/shared/hooks/useConflict';
 import { useMutation } from '@/shared/hooks/useMutation';
 import { useCurrentUser } from '@/shared/hooks/useSession';
@@ -8,7 +8,7 @@ import { useToast } from '@/shared/hooks/useToast';
 import type { ResearchCase } from '@/shared/types/lifecycle';
 import { formatDate } from '@/shared/utils/format';
 import { approvedTitle, latestTitle } from '@/shared/utils/lifecycle';
-import { proposeTitle } from '@/features/lifecycle/students/api/studentApi';
+import { proposeTitle, withdrawTitleAmendment } from '@/features/lifecycle/students/api/studentApi';
 import { COMMON, TITLE_TEXT } from '@/features/lifecycle/students/content';
 import type { CaseScreenProps } from '@/features/lifecycle/students/types';
 import { CaseFrame } from './CaseFrame';
@@ -98,6 +98,47 @@ function TitleDialog({ open, onClose, researchCase, amendment }: TitleDialogProp
   );
 }
 
+/** Withdraw a pending title amendment; the current approved title stays official. */
+function WithdrawAmendment({ caseId }: { caseId: string }) {
+  const user = useCurrentUser();
+  const toast = useToast();
+  const withdraw = useMutation(withdrawTitleAmendment);
+  const [open, setOpen] = useState(false);
+  const key = useRef<string | null>(null);
+  const W = TEXT.withdraw;
+
+  const confirm = async () => {
+    key.current ??= crypto.randomUUID();
+    try {
+      await withdraw.mutate(user, caseId, key.current);
+      key.current = null;
+      toast.success(W.done);
+      setOpen(false);
+    } catch (caught) {
+      toast.error(COMMON.saveFailed, caught instanceof Error ? caught.message : undefined);
+    }
+  };
+
+  return (
+    <>
+      <Button variant="secondary" onClick={() => setOpen(true)}>
+        {W.button}
+      </Button>
+      <ConfirmDialog
+        open={open}
+        onClose={() => setOpen(false)}
+        onConfirm={() => void confirm()}
+        pending={withdraw.pending}
+        title={W.title}
+        description={W.text}
+        tone="warning"
+        icon="warning"
+        confirmLabel={W.confirm}
+      />
+    </>
+  );
+}
+
 /** Title proposal, approval state and preserved history (Figma S04). */
 export function CaseTitleScreen({ caseId, links }: CaseScreenProps) {
   const [dialogOpen, setDialogOpen] = useState(false);
@@ -129,6 +170,7 @@ export function CaseTitleScreen({ caseId, links }: CaseScreenProps) {
                     {actionLabel}
                   </Button>
                 )}
+                {researchCase.status === 'active' && latest?.status === 'amendment_requested' && <WithdrawAmendment caseId={researchCase.id} />}
               </div>
             </Card>
 

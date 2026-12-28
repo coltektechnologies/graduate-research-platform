@@ -22,6 +22,7 @@ export default function InvitationPage() {
   const [token] = useState(() => readToken(params));
   const onExpired = useCallback(() => void navigate(PATHS.auth.invitationExpired, { replace: true }), [navigate]);
   const onSetupRequired = useCallback(() => void navigate(PATHS.auth.platformMfaSetup, { replace: true }), [navigate]);
+  const onRegistered = useCallback(() => void navigate(PATHS.auth.signIn, { replace: true }), [navigate]);
 
-  return <InvitationScreen token={token} onActivated={goHome} onExpired={onExpired} onSetupRequired={onSetupRequired} />;
+  return <InvitationScreen token={token} onActivated={goHome} onExpired={onExpired} onSetupRequired={onSetupRequired} onRegistered={onRegistered} />;
 }

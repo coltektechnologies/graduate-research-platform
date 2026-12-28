@@ -101,6 +101,7 @@ function ValidationQueueRow({ item }: { item: SubmissionValidation }) {
       <div>
         <p className="text-body text-fg">{item.thesisVersion}</p>
         <p className="mt-1 text-caption text-fg-muted">{item.submitted}</p>
+        {item.examiners && <p className="mt-1 text-caption text-fg-muted">{item.examiners}</p>}
       </div>
       <StatusBadge tone={tone}>{item.status}</StatusBadge>
       <Link

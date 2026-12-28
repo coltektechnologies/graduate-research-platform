@@ -59,6 +59,8 @@ export interface Programme {
   level: QualificationLevel;
   active: boolean;
   minimumSupervisors: number;
+  /** External examiners this programme needs; null inherits the qualification or institution default. */
+  examinerCount?: number | null;
   supervisorCategories: ('primary' | 'co')[];
   internalReviewRequirement: 'all_reviewers' | 'majority' | 'single';
   correctionReviewDays: number;

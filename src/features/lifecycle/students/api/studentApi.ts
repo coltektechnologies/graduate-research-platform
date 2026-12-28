@@ -261,12 +261,21 @@ const getBackendStudentCaseDetail = async (
   const titleEntries: TitleEntry[] = titleHistory.map((event) => ({
     id: event.id,
     title: event.title ?? detail.currentApprovedTitle ?? 'Research title',
-    status: event.kind === 'proposal_approved' || event.kind === 'amendment_approved' ? 'approved' : event.kind === 'changes_requested' || event.kind === 'amendment_rejected' ? 'changes_requested' : event.kind === 'amendment_requested' ? 'amendment_requested' : 'submitted',
+    status:
+      event.kind === 'proposal_approved' || event.kind === 'amendment_approved'
+        ? 'approved'
+        : event.kind === 'changes_requested' || event.kind === 'amendment_rejected'
+          ? 'changes_requested'
+          : event.kind === 'amendment_requested'
+            ? 'amendment_requested'
+            : event.kind === 'amendment_withdrawn'
+              ? 'withdrawn'
+              : 'submitted',
     at: event.createdAt,
     note: event.kind === 'amendment_requested' ? event.reason ?? '' : '',
     comment: event.reason,
     decidedBy: null,
-    decidedAt: event.kind === 'proposal_approved' || event.kind === 'changes_requested' || event.kind === 'amendment_approved' || event.kind === 'amendment_rejected' ? event.createdAt : null,
+    decidedAt: ['proposal_approved', 'changes_requested', 'amendment_approved', 'amendment_rejected', 'amendment_withdrawn'].includes(event.kind) ? event.createdAt : null,
   }));
   const activity = timeline.map((event) => ({
     id: event.id,
@@ -417,6 +426,27 @@ export const proposeTitle = async (
         ? { expectedRevision: currentTitle.caseRevision, title: input.title.trim(), reason: input.note.trim() }
         : { expectedRevision: currentTitle.caseRevision, title: input.title.trim() },
     });
+};
+
+/**
+ * Withdraws the student's pending title amendment before it is finally approved
+ * (POST title-amendments/{id}/decide with decision=withdraw). The approved title stays.
+ */
+export const withdrawTitleAmendment = async (_user: SessionUser, caseId: string, idempotencyKey: string) => {
+  const institutionId = await resolveInstitutionId();
+  if (!institutionId) throw new Error('Select an institution workspace before changing your research title.');
+  const view = await gale<{ caseRevision: number; pendingAmendmentId: string | null; availableActions: string[] }>(ENDPOINTS.lifecycle.cases.title(caseId), {
+    institutionId,
+  });
+  if (!view.pendingAmendmentId || !view.availableActions.includes('withdraw_title_amendment')) {
+    throw new Error('This title amendment can no longer be withdrawn.');
+  }
+  return gale<{ caseId: string; caseRevision: number }>(ENDPOINTS.lifecycle.cases.titleAmendmentDecision(caseId, view.pendingAmendmentId), {
+    method: 'POST',
+    institutionId,
+    idempotencyKey,
+    body: { expectedRevision: view.caseRevision, decision: 'withdraw' },
+  });
 };
 
 const uploadStudentPdf = async (institutionId: string, caseId: string, file: StoredFile): Promise<string> => {

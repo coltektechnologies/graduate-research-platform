@@ -30,7 +30,7 @@ export interface SupervisionMember {
   specialisation: string;
 }
 
-export type TitleStatus = 'submitted' | 'changes_requested' | 'approved' | 'amendment_requested';
+export type TitleStatus = 'submitted' | 'changes_requested' | 'approved' | 'amendment_requested' | 'withdrawn';
 
 export interface TitleEntry {
   id: string;

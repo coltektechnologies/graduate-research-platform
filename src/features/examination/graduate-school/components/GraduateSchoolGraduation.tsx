@@ -27,9 +27,14 @@ import {
   listGraduationRecords,
   listHolds,
   placeHold,
+  isPreparation,
   recordGraduation,
   recordGraduationBulk,
   type AcademicYearOption,
+  type BulkGraduationResult,
+  type GraduationInput,
+  type GraduationResult,
+  type GraduationStep,
   type GraduationCandidate,
   type Hold,
 } from '../api/completionApi';
@@ -103,8 +108,11 @@ function GraduationQueuePanel() {
   const [recording, setRecording] = useState<GraduationCandidate[] | null>(null);
   const [holdsFor, setHoldsFor] = useState<GraduationCandidate | null>(null);
 
-  const canRecord = !access.live || access.hasRole('graduation_officer');
-  const canHold = !access.live || access.hasRole('hold_manager');
+  // Graduate School Staff or an Administrator prepares; only an Administrator confirms.
+  const canConfirm = !access.live || access.hasRole('graduate_school_admin');
+  const canRecord = canConfirm || access.can('graduation.prepare') || access.hasRole('graduate_school_staff');
+  // Holds: scoped Graduate School Staff or an Administrator.
+  const canHold = !access.live || access.hasRole('graduate_school_admin', 'graduate_school_staff');
 
   const toggle = (id: string) =>
     setSelected((current) => {
@@ -144,7 +152,7 @@ function GraduationQueuePanel() {
                 <Card padding="md" className="flex flex-wrap items-center justify-between gap-3">
                   <span className="text-body text-fg">{TEXT.selected(chosen.length)}</span>
                   <Button size="sm" onClick={() => setRecording(chosen)}>
-                    {TEXT.recordSelected}
+                    {canConfirm ? TEXT.recordSelected : TEXT.prepareSelected}
                   </Button>
                 </Card>
               )}
@@ -192,7 +200,7 @@ function GraduationQueuePanel() {
                           )}
                           {canRecord && item.availableActions.includes('record') && (
                             <Button size="sm" onClick={() => setRecording([item])}>
-                              {TEXT.record}
+                              {canConfirm ? TEXT.record : TEXT.prepare}
                             </Button>
                           )}
                         </div>
@@ -204,6 +212,7 @@ function GraduationQueuePanel() {
               {recording && (
                 <RecordGraduationDialog
                   candidates={recording}
+                  confirm={canConfirm}
                   years={data.academicYearOptions}
                   onClose={() => setRecording(null)}
                   onDone={(message) => {
@@ -234,13 +243,22 @@ function GraduationQueuePanel() {
 
 // ---------------------------------------------------------------- record
 
+/** Blocked reasons from a single or bulk result, as one line. */
+const resultProblem = (result: GraduationResult | BulkGraduationResult): string => {
+  const reasons = 'processed' in result ? result.blocked.flatMap((item) => item.blockedReasons ?? []) : (result.blockedReasons ?? []);
+  return [...new Set(reasons)].map(humanise).join(' · ');
+};
+
 function RecordGraduationDialog({
   candidates,
+  confirm,
   years,
   onClose,
   onDone,
 }: {
   candidates: GraduationCandidate[];
+  /** Administrators prepare and confirm; Staff only prepare. */
+  confirm: boolean;
   years: AcademicYearOption[];
   onClose: () => void;
   onDone: (message: string) => void;
@@ -258,24 +276,44 @@ function RecordGraduationDialog({
       setProblem(TEXT.recordMissing);
       return;
     }
-    const input = { officialDate, academicYearId };
-    const key = retry.keyFor(JSON.stringify({ input, ids: candidates.map((item) => item.enrolmentId) }));
+    const input: GraduationInput = { officialDate, academicYearId };
+    const ids = candidates.map((item) => item.enrolmentId);
+    const [single] = candidates;
+    const send = (step: GraduationStep, key: string) =>
+      candidates.length === 1 && single
+        ? recordGraduation(institutionId, single, input, step, key)
+        : recordGraduationBulk(institutionId, candidates, input, step, key);
     setSaving(true);
     setProblem('');
     try {
-      const [single] = candidates;
-      if (candidates.length === 1 && single) {
-        const result = await recordGraduation(institutionId, single, input, key);
+      const prepared = await send({ action: 'prepare' }, retry.keyFor(JSON.stringify({ step: 'prepare', input, ids })));
+      if (!isPreparation(prepared)) {
+        // The backend answered with a result straight away (for example, now blocked).
         retry.done();
-        if (result.status === 'graduated') onDone(TEXT.recorded(1));
-        else setProblem((result.blockedReasons ?? []).map(humanise).join(' · ') || TEXT.bulkBlocked(1));
+        setProblem(resultProblem(prepared) || TEXT.bulkBlocked(candidates.length));
         return;
       }
-      const result = await recordGraduationBulk(institutionId, candidates, input, key);
+      if (!confirm) {
+        retry.done();
+        onDone(TEXT.prepared(prepared.entries.length));
+        return;
+      }
+      const result = await send(
+        { action: 'confirm', preparationId: prepared.preparationId },
+        retry.keyFor(JSON.stringify({ step: 'confirm', id: prepared.preparationId })),
+      );
       retry.done();
-      if (result.blocked.length) toast.warning(TEXT.bulkBlocked(result.blocked.length));
-      if (result.failed.length) toast.error(TEXT.bulkFailed(result.failed.length));
-      onDone(TEXT.recorded(result.processed.length));
+      if (isPreparation(result)) {
+        onDone(TEXT.prepared(result.entries.length));
+      } else if ('processed' in result) {
+        if (result.blocked.length) toast.warning(TEXT.bulkBlocked(result.blocked.length));
+        if (result.failed.length) toast.error(TEXT.bulkFailed(result.failed.length));
+        onDone(TEXT.recorded(result.processed.length));
+      } else if (result.status === 'graduated') {
+        onDone(TEXT.recorded(1));
+      } else {
+        setProblem(resultProblem(result) || TEXT.bulkBlocked(1));
+      }
     } catch (error) {
       setProblem(errorText(error));
     } finally {
@@ -290,12 +328,12 @@ function RecordGraduationDialog({
       onConfirm={() => void submit()}
       pending={saving}
       confirmDisabled={years.length === 0}
-      title={TEXT.recordTitle}
-      description={TEXT.recordText}
+      title={confirm ? TEXT.recordTitle : TEXT.prepareTitle}
+      description={confirm ? TEXT.recordText : TEXT.prepareText}
       summary={candidates.map((item) => item.studentName).join(' · ')}
       tone="warning"
       icon="warning"
-      confirmLabel={TEXT.record}
+      confirmLabel={confirm ? TEXT.record : TEXT.prepare}
     >
       <div className="flex flex-col gap-3">
         {years.length === 0 ? (

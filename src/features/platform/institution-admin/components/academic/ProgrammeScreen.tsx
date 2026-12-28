@@ -77,26 +77,30 @@ function ConfigForm({ programme, links }: { programme: ProgrammeView; links: Ins
   const [config, setConfig] = useState<ProgrammeConfig>({
     active: programme.active,
     minimumSupervisors: programme.minimumSupervisors,
+    examinerCount: programme.examinerCount ?? null,
     supervisorCategories: programme.supervisorCategories,
     internalReviewRequirement: programme.internalReviewRequirement,
     correctionReviewDays: programme.correctionReviewDays,
   });
   const [minimum, setMinimum] = useState(String(programme.minimumSupervisors || ''));
   const [days] = useState(String(programme.correctionReviewDays));
-  const [errors, setErrors] = useState<{ minimum?: string; days?: string; categories?: string }>({});
+  const [examiners, setExaminers] = useState(programme.examinerCount ? String(programme.examinerCount) : '');
+  const [errors, setErrors] = useState<{ minimum?: string; days?: string; categories?: string; examiners?: string }>({});
 
   const submit = async (version: number) => {
     const minimumValue = Number(minimum);
     const daysValue = Number(days);
+    const examinerValue = examiners ? Number(examiners) : null;
     const next = {
+      examiners: examinerValue === null || (Number.isInteger(examinerValue) && examinerValue >= 1 && examinerValue <= 20) ? undefined : TEXT.examinersError,
       minimum: Number.isInteger(minimumValue) && minimumValue >= 1 && minimumValue <= 5 ? undefined : TEXT.minimumError,
       days: Number.isInteger(daysValue) && daysValue >= 1 && daysValue <= 60 ? undefined : TEXT.daysError,
       categories: config.supervisorCategories.length > 0 ? undefined : TEXT.categoryError,
     };
     setErrors(next);
-    if (next.minimum || next.days || next.categories) return;
+    if (next.minimum || next.days || next.categories || next.examiners) return;
     try {
-      await save.mutate(user, programme.id, { ...config, minimumSupervisors: minimumValue, correctionReviewDays: daysValue }, version);
+      await save.mutate(user, programme.id, { ...config, minimumSupervisors: minimumValue, examinerCount: examinerValue, correctionReviewDays: daysValue }, version);
       clear();
       toast.success(TEXT.saved);
     } catch (caught) {
@@ -127,6 +131,17 @@ function ConfigForm({ programme, links }: { programme: ProgrammeView; links: Ins
           <Input label={TEXT.expected} inputMode="numeric" size="md" value={minimum} error={errors.minimum} onChange={(e) => setMinimum(e.target.value.replace(/\D/g, ''))} containerClassName="max-w-48" />
           {live.categories}
           <p className="type-caption text-fg-muted">{TEXT.supervisionNote}</p>
+          <Input
+            label={TEXT.examiners}
+            inputMode="numeric"
+            size="md"
+            placeholder={TEXT.examinersInherit}
+            value={examiners}
+            error={errors.examiners}
+            onChange={(e) => setExaminers(e.target.value.replace(/\D/g, ''))}
+            containerClassName="max-w-48"
+          />
+          <p className="type-caption text-fg-muted">{TEXT.examinersNote}</p>
         </Card>
         {live.policy}
       </div>

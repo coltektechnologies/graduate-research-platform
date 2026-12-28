@@ -1,4 +1,4 @@
-import { ENDPOINTS, resolveInstitutionId } from '@/shared/api';
+import { ENDPOINTS, reportScopeQuery, resolveInstitutionId, withReportScope, type ReportScope } from '@/shared/api';
 import { APP_CONFIG } from '@/shared/config/app';
 import { backendChanges, call, humanise, oneLine } from '@/features/platform/live/request';
 import { downloadText } from '@/shared/utils/csv';
@@ -41,6 +41,8 @@ export interface ReportTable {
   columns: string[];
   rows: (string | number)[][];
   total: number;
+  /** The organizational scope the figures cover (institution-wide unless the person's report role is narrower). */
+  scope?: ReportScope;
 }
 
 interface CountRow {
@@ -103,15 +105,14 @@ const toTable = (items: BackendRow[], total: number): ReportTable => {
 
 const isManagement = (dataset: ReportDataset) => dataset in MANAGEMENT_DATASETS;
 
-const liveReport = async (dataset: ReportDataset): Promise<ReportTable> => {
-  const institutionId = await requireInstitution();
+const readReport = async (institutionId: string, dataset: ReportDataset, scope: ReportScope) => {
   const path = isManagement(dataset) ? API.management : API.operational;
   const items: BackendRow[] = [];
   let total = 0;
   let after: string | undefined;
   for (let page = 0; page < 10; page += 1) {
     const result = await call<{ items: BackendRow[]; total: number; nextCursor: string | null }>(path, {
-      query: { dataset, scopeKind: 'institution', limit: 50, after },
+      query: { dataset, ...reportScopeQuery(scope), limit: 50, after },
       institutionId,
     });
     items.push(...result.items);
@@ -119,7 +120,14 @@ const liveReport = async (dataset: ReportDataset): Promise<ReportTable> => {
     if (!result.nextCursor) break;
     after = result.nextCursor;
   }
-  return toTable(items, total);
+  return { items, total };
+};
+
+/** Institution-wide when allowed, otherwise the person's own report scope (for example one school). */
+const liveReport = async (dataset: ReportDataset): Promise<ReportTable> => {
+  const institutionId = await requireInstitution();
+  const { scope, result } = await withReportScope(institutionId, (target) => readReport(institutionId, dataset, target));
+  return { ...toTable(result.items, result.total), scope };
 };
 
 export const getReport = (dataset: ReportDataset): Promise<ReportTable> =>

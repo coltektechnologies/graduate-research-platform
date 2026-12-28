@@ -41,6 +41,7 @@ import {
   type Assignment,
   type DispatchItem,
   type ExaminerChoice,
+  examinerSummary,
 } from '../api/externalApi';
 import { CLOSED_INVITATION, EXTERNAL_STATUS, EXTERNAL_TEXT } from '../content/external';
 import { useInstitutionId } from '../hooks/useStudents';
@@ -96,6 +97,7 @@ export function GraduateSchoolExternalDispatch() {
                       <p className="text-caption text-fg-muted">
                         {TEXT.common.version(item.versionNumber)}
                         {item.dueAt ? ` · ${TEXT.queue.due(formatDate(item.dueAt))}` : ''}
+                        {examinerSummary(item) ? ` · ${examinerSummary(item)}` : ''}
                       </p>
                     </div>
                     <div className="flex flex-wrap gap-2">

@@ -110,7 +110,10 @@ export function GraduateSchoolAcademicFinalApproval({ caseId }: { caseId: string
   return (
     <QueryView query={readiness}>
       {(data) => {
-        const canApprove = data.availableActions.includes('approve') && (!access.live || access.hasRole('academic_final_approver'));
+        // The backend lists 'approve' only for an actor it allows; the role check keeps other roles from seeing the button.
+        const canApprove =
+          data.availableActions.includes('approve') &&
+          (!access.live || access.hasRole('graduate_school_admin', 'graduate_school_staff', 'academic_final_approver'));
         const approve = async () => {
           if (retry.current?.revision !== data.caseRevision) retry.current = { revision: data.caseRevision, key: crypto.randomUUID() };
           setSaving(true);
@@ -141,6 +144,7 @@ export function GraduateSchoolAcademicFinalApproval({ caseId }: { caseId: string
                 items={[
                   { label: TEXT.outcome, value: humanise(data.outcomeCategory) },
                   { label: TEXT.stage, value: stageLabel(data.stage) },
+                  { label: TEXT.signoff, value: data.supervisorSignoffId ? TEXT.signedOff : TEXT.notSignedOff },
                   {
                     label: TEXT.status,
                     value: data.approvedAt ? TEXT.approvedOn(new Date(data.approvedAt).toLocaleDateString()) : (TEXT.states[data.status] ?? humanise(data.status)),

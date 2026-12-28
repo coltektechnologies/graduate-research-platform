@@ -1,7 +1,8 @@
 export const COMPLETION_TEXT = {
   finalApproval: {
     queueTitle: 'Final approval',
-    queueDescription: 'Theses with a passing defence outcome and cleared corrections, waiting for academic final approval.',
+    queueDescription:
+      'Theses with a passing defence outcome and cleared corrections. The Primary Supervisor signs off first, then Graduate School Staff or an Administrator records final approval.',
     queueError: 'The final approval queue could not be loaded',
     queueEmpty: 'Nothing waiting for final approval',
     queueEmptyText: 'Cases appear here once the defence outcome is recorded and any post-defence corrections are cleared.',
@@ -11,6 +12,9 @@ export const COMPLETION_TEXT = {
     back: 'Back to final approval',
     outcome: 'Defence outcome',
     stage: 'Stage',
+    signoff: 'Primary Supervisor sign-off',
+    signedOff: 'Signed off',
+    notSignedOff: 'Waiting for the Primary Supervisor',
     status: 'Readiness',
     approvedOn: (date: string) => `Approved ${date}`,
     blockedTitle: 'Not ready for final approval',
@@ -44,13 +48,21 @@ export const COMPLETION_TEXT = {
     selected: (count: number) => `${count} selected`,
     recordSelected: 'Record graduation for selected',
     record: 'Record graduation',
+    prepareSelected: 'Prepare graduation for selected',
+    prepare: 'Prepare graduation',
+    prepareTitle: 'Prepare graduation?',
+    prepareText:
+      'The backend checks every prerequisite and hold and saves a preparation. A Graduate School Administrator must confirm it before a graduation record is written.',
+    prepared: (count: number) =>
+      `Graduation prepared for ${count} student${count === 1 ? '' : 's'}. A Graduate School Administrator must confirm it.`,
     holds: 'Holds',
     activeHolds: (count: number) => `${count} active hold${count === 1 ? '' : 's'}`,
     officialDate: 'Official graduation date',
     academicYear: 'Academic year',
     choose: 'Choose…',
     recordTitle: 'Record graduation?',
-    recordText: 'The backend re-checks every prerequisite and hold before writing an immutable graduation record.',
+    recordText:
+      'The backend prepares the graduation, then confirms it: it re-checks every prerequisite and hold before writing an immutable graduation record.',
     recordMissing: 'Choose the official date and academic year.',
     recorded: (count: number) => `${count} graduation${count === 1 ? '' : 's'} recorded`,
     bulkBlocked: (count: number) => `${count} could not be recorded because they are now blocked`,

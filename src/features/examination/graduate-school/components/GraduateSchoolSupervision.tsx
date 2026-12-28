@@ -18,6 +18,7 @@ import {
   buttonClasses,
 } from '@/shared/components/ui';
 import { useAccess } from '@/shared/hooks/useAccess';
+import { useSession } from '@/shared/hooks/useSession';
 import { useToast } from '@/shared/hooks/useToast';
 import {
   assignSupervisors,
@@ -27,6 +28,8 @@ import {
   type SupervisorResponsibility,
 } from '../api/casesApi';
 import { SUPERVISION_TEXT as TEXT } from '../content/supervision';
+import { canInviteAcademics } from '../api/academicInvitesApi';
+import { InviteAcademicDialog } from './InviteAcademicDialog';
 import {
   useAcademicProfile,
   useAcademics,
@@ -79,12 +82,34 @@ function Metric({ label, value }: { label: string; value: number }) {
 export function GraduateSchoolSupervisors() {
   const [query, setQuery] = useState('');
   const [affiliation, setAffiliation] = useState('');
+  const [inviting, setInviting] = useState(false);
   const search = useDebounced(query);
   const academics = useAcademics({ q: search, affiliation });
+  const capabilities = useSession().user?.access?.capabilities;
+  // Before access details load (or without them) keep the button; the backend still checks.
+  const canInvite = capabilities ? canInviteAcademics(capabilities) : true;
+  const directoryForbidden = academics.error instanceof ApiError && academics.error.status === 403;
 
   return (
     <div className="flex animate-rise flex-col gap-6">
-      <PageHeader title={TEXT.directoryTitle} description={TEXT.directoryDescription} />
+      <PageHeader
+        title={TEXT.directoryTitle}
+        description={TEXT.directoryDescription}
+        actions={
+          canInvite && (
+            <Button leftIcon="plus" onClick={() => setInviting(true)}>
+              {TEXT.invite.button}
+            </Button>
+          )
+        }
+      />
+      <InviteAcademicDialog open={inviting} onClose={() => setInviting(false)} onSent={() => academics.refetch()} />
+      {directoryForbidden ? (
+        <Panel tone="info" size="sm">
+          {TEXT.directoryNotAllowed}
+        </Panel>
+      ) : (
+      <>
       <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_12rem]">
         <Input aria-label={TEXT.search} placeholder={TEXT.search} leftIcon="search" value={query} onChange={(event) => setQuery(event.target.value)} />
         <Select
@@ -127,6 +152,8 @@ export function GraduateSchoolSupervisors() {
           </ul>
         )}
       </QueryView>
+      </>
+      )}
     </div>
   );
 }

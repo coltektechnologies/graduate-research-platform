@@ -646,3 +646,45 @@ export const submitClearanceDecision = (_user: SessionUser, _clearanceId: string
 };
 
 export type { ReviewDecisionInput, VerificationInput };
+
+// ------------------------------------------------------------ final thesis sign-off
+
+/** The part of the academic final approval view the Primary Supervisor needs. */
+export interface FinalSignoffView {
+  caseId: string;
+  caseRevision: number;
+  stage: string;
+  outcomeId: string | null;
+  outcomeCategory: string | null;
+  versionId: string | null;
+  supervisorSignoffId: string | null;
+  approvedAt: string | null;
+  status: string;
+  blockedReasons: string[];
+  availableActions: string[];
+}
+
+/** GET /research-cases/{caseId}/academic-final-approval. */
+export async function getFinalSignoff(caseId: string): Promise<FinalSignoffView> {
+  return gale<FinalSignoffView>(ENDPOINTS.examination.academicFinalApproval(caseId), { institutionId: await getInstitution() });
+}
+
+/**
+ * The Primary Supervisor signs off the exact thesis version and passing defense outcome
+ * (action=supervisor_signoff). Graduate School Staff or an Administrator then confirms.
+ */
+export async function signOffFinalThesis(view: FinalSignoffView, idempotencyKey: string): Promise<FinalSignoffView> {
+  const result = await gale<FinalSignoffView>(ENDPOINTS.examination.academicFinalApproval(view.caseId), {
+    method: 'POST',
+    institutionId: await getInstitution(),
+    idempotencyKey,
+    body: {
+      action: 'supervisor_signoff',
+      expectedCaseRevision: view.caseRevision,
+      expectedOutcomeId: view.outcomeId,
+      expectedVersionId: view.versionId,
+    },
+  });
+  dataChanges.notify();
+  return result;
+}

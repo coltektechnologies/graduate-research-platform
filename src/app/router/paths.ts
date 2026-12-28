@@ -32,6 +32,8 @@ export const PATHS = {
     resetLinkSent: '/forgot-password/sent',
     createPassword: '/reset-password',
     invitation: '/invitation',
+    /** The address the backend puts in invitation emails: /accept-invitation#token=… */
+    acceptInvitation: '/accept-invitation',
     invitationExpired: '/invitation/expired',
     /** Link in the external examiner's invitation email. */
     examinerInvitation: '/examiner-invitation',

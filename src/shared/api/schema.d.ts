@@ -1509,6 +1509,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/institution-users/role-options": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List scoped personnel and delegation choices
+         * @description Shows choices from your current assignment authority for the selected organizational scope. Recipient eligibility and recent verification are checked separately on writes.
+         */
+        get: operations["InstitutionUsersController_roleOptions_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/institution-users/{membershipId}": {
         parameters: {
             query?: never;
@@ -1540,7 +1560,7 @@ export interface paths {
         put?: never;
         /**
          * Issue a time-limited institution invitation
-         * @description Provide an approved recipient and an initial role and scope. The issuer needs current F6 delegation and recent verification. A successful provider submission preserves the one-time 72-hour expiry and provides delivery state. Reuse the same idempotency key after an uncertain response. Use a fresh key for a new invitation after the cooldown. To cancel, submit action=cancel with the invitation ID from issuance. An eligible issuer or Institution Administrator can cancel within that institution. Verified existing academics accept using their current session with recent verification. New personnel establish a password through the same acceptance route. Directory and queue-reader grants are assigned after eligibility is established.
+         * @description For personnel provide an approved recipient, role and scope. For academic onboarding send purpose=academic, affiliation=internal or external, a recipient and authorized scope, and optional profile details. Internal acceptance establishes an affiliation and active membership without a personnel grant. Advance external registration creates a directory affiliation without an institutional membership or thesis access. The issuer needs current F6 delegation and recent verification. A successful provider submission preserves the one-time 72-hour expiry and provides delivery state. Reuse the same idempotency key after an uncertain response. Use a fresh key for a new invitation after the cooldown. To cancel, submit action=cancel with the invitation ID from issuance. An eligible issuer or Institution Administrator can cancel within that institution. Verified existing academics accept using their current session with recent verification. New personnel establish a password through the same acceptance route. Directory and queue-reader grants are assigned after eligibility is established.
          */
         post: operations["InstitutionUsersController_invite_v1"];
         delete?: never;
@@ -3072,7 +3092,7 @@ export interface paths {
         put?: never;
         /**
          * Request an amendment to the approved title
-         * @description The student who owns an active case proposes a different title and provides a reason. The current approved title stays official while the frozen institution policy route collects decisions. The result is the current title view; identical retries are safe.
+         * @description The student who owns an active case proposes a different title and provides a reason. The current approved title stays official until all required decisions are recorded. The result is the current title view; identical retries are safe.
          */
         post: operations["ResearchTitleController_requestAmendment_v1"];
         delete?: never;
@@ -3092,7 +3112,7 @@ export interface paths {
         put?: never;
         /**
          * Decide a title amendment
-         * @description An eligible current supervisor records an academic approve or reject vote under the route captured when the request was created. If institution settings require Graduate School finalization, a scoped finalizer makes the final decision after academic approval; recent verification may be required. A rejection needs a reason. The approved title changes only on final approval. The result is the current title view; identical retries are safe.
+         * @description The current Primary Supervisor decides. After the thesis has first been formally handed to Graduate School for external examination, scoped Graduate School Staff or an Administrator must finalize following academic approval. Recent verification can be required for finalization. A rejection needs a reason. The student who owns the case may submit decision=withdraw before final approval. The approved title changes only on final approval. The result is the current title view; identical retries are safe.
          */
         post: operations["ResearchTitleController_decideAmendment_v1"];
         delete?: never;
@@ -4356,7 +4376,7 @@ export interface paths {
         put?: never;
         /**
          * Record final academic thesis approval
-         * @description A current scoped Academic Final Approver confirms the exact passing defense outcome and final thesis version. This irreversible academic action closes the research case and hands it to repository processing. The interface must ask for context-specific confirmation.
+         * @description The current Primary Supervisor submits action=supervisor_signoff for the exact thesis and passing defense outcome. Then scoped Graduate School Staff or an Administrator confirms that signed version and any required correction evidence. This irreversible academic action closes the research case and hands it to repository processing. The interface must ask for context-specific confirmation.
          */
         post: operations["AcademicCompletionController_approve_v1"];
         delete?: never;
@@ -4628,7 +4648,7 @@ export interface paths {
         put?: never;
         /**
          * Place a graduation-blocking institutional hold
-         * @description A scoped hold manager sets an effective date and explicitly chooses expiry behavior when an expiry is supplied.
+         * @description Scoped Graduate School Staff or an Administrator sets an effective date and explicitly chooses expiry behavior when an expiry is supplied.
          */
         post: operations["InstitutionalHoldController_place_v1"];
         delete?: never;
@@ -4728,7 +4748,7 @@ export interface paths {
         put?: never;
         /**
          * Record graduation for an eligible subset
-         * @description Processes at most 100 distinct enrolments with the same official date and academic year. Returns processed, blocked and failed arrays.
+         * @description Graduate School Staff or an Administrator submits action=prepare for up to 100 candidates. Only an Administrator confirms a current preparation. Confirmation returns processed, blocked and failed arrays.
          */
         post: operations["GraduationController_bulk_v1"];
         delete?: never;
@@ -4748,7 +4768,7 @@ export interface paths {
         put?: never;
         /**
          * Record one graduation
-         * @description Re-evaluates all prerequisites and holds under the enrolment lock, then writes one immutable record.
+         * @description Staff or an Administrator may submit action=prepare. Only an Administrator confirms the preparation. Confirmation revalidates prerequisites and holds under the enrolment lock before writing a record.
          */
         post: operations["GraduationController_record_v1"];
         delete?: never;
@@ -7584,6 +7604,22 @@ export interface operations {
                              * @description Current outcome or lifecycle state for this object. Read the documented variants for this operation.
                              * @enum {string}
                              */
+                            status: "academic_registered";
+                            /**
+                             * Format: uuid
+                             * @description Server-assigned UUID of the enclosing record.
+                             */
+                            institutionId: string;
+                            /**
+                             * Format: uuid
+                             * @description Server-assigned UUID of the enclosing record.
+                             */
+                            academicId: string;
+                        } | {
+                            /**
+                             * @description Current outcome or lifecycle state for this object. Read the documented variants for this operation.
+                             * @enum {string}
+                             */
                             status: "mfa_setup_required";
                             /** @description Sensitive, short-lived enrollment token returned by privileged activation. Return it unchanged to MFA setup and confirmation. */
                             setupToken: string;
@@ -7931,6 +7967,22 @@ export interface operations {
                              * @description Server-assigned UUID of the enclosing record.
                              */
                             membershipId: string;
+                        } | {
+                            /**
+                             * @description Current outcome or lifecycle state for this object. Read the documented variants for this operation.
+                             * @enum {string}
+                             */
+                            status: "academic_registered";
+                            /**
+                             * Format: uuid
+                             * @description Server-assigned UUID of the enclosing record.
+                             */
+                            institutionId: string;
+                            /**
+                             * Format: uuid
+                             * @description Server-assigned UUID of the enclosing record.
+                             */
+                            academicId: string;
                         } | {
                             /**
                              * @description Current outcome or lifecycle state for this object. Read the documented variants for this operation.
@@ -15076,6 +15128,8 @@ export interface operations {
                                 departmentId: string;
                                 /** @description Institution-defined graduate qualification label, such as MPhil. */
                                 qualificationLevel: string;
+                                /** @description Independent programme examiner-count override. Null inherits the applicable policy. */
+                                requiredExaminerCount: number | null;
                                 /** @description Positive programme-specific override. Null clears the override and leaves policy resolution to applicable future configuration. */
                                 requiredSupervisorCount: number | null;
                             }[];
@@ -15231,6 +15285,7 @@ export interface operations {
                     qualificationLevel: string;
                     /** @description Positive programme-specific override. Null clears the override and leaves policy resolution to applicable future configuration. */
                     requiredSupervisorCount?: number | null;
+                    requiredExaminerCount?: number | null;
                 };
             };
         };
@@ -15273,6 +15328,8 @@ export interface operations {
                             departmentId: string;
                             /** @description Institution-defined graduate qualification label, such as MPhil. */
                             qualificationLevel: string;
+                            /** @description Independent programme examiner-count override. Null inherits the applicable policy. */
+                            requiredExaminerCount: number | null;
                             /** @description Positive programme-specific override. Null clears the override and leaves policy resolution to applicable future configuration. */
                             requiredSupervisorCount: number | null;
                         };
@@ -15528,6 +15585,8 @@ export interface operations {
                             departmentId: string;
                             /** @description Institution-defined graduate qualification label, such as MPhil. */
                             qualificationLevel: string;
+                            /** @description Independent programme examiner-count override. Null inherits the applicable policy. */
+                            requiredExaminerCount: number | null;
                             /** @description Positive programme-specific override. Null clears the override and leaves policy resolution to applicable future configuration. */
                             requiredSupervisorCount: number | null;
                         };
@@ -15679,6 +15738,7 @@ export interface operations {
                     qualificationLevel?: string;
                     /** @description Positive programme-specific override. Null clears the override and leaves policy resolution to applicable future configuration. */
                     requiredSupervisorCount?: number | null;
+                    requiredExaminerCount?: number | null;
                 } | {
                     /**
                      * @description Use update for supported metadata or deactivate to retire an active record while preserving its ID.
@@ -15729,6 +15789,8 @@ export interface operations {
                             departmentId: string;
                             /** @description Institution-defined graduate qualification label, such as MPhil. */
                             qualificationLevel: string;
+                            /** @description Independent programme examiner-count override. Null inherits the applicable policy. */
+                            requiredExaminerCount: number | null;
                             /** @description Positive programme-specific override. Null clears the override and leaves policy resolution to applicable future configuration. */
                             requiredSupervisorCount: number | null;
                         };
@@ -17221,6 +17283,13 @@ export interface operations {
                                     programmeLabels: string[];
                                 }[];
                             };
+                            /** @description Independent institutional and qualification-level examiner counts. Null means no policy is configured. */
+                            externalExamination: {
+                                institutionDefault: number | null;
+                                qualificationOverrides: {
+                                    [key: string]: number;
+                                };
+                            } | null;
                             internalReviewTiming: {
                                 durationDays: number | null;
                                 dueSoonDays: number | null;
@@ -17229,7 +17298,11 @@ export interface operations {
                                 durationDays: number | null;
                                 dueSoonDays: number | null;
                             };
-                            titleAmendmentPolicy: {
+                            /**
+                             * @deprecated
+                             * @description Historical policy setting. Current amendment routing depends on formal thesis handoff.
+                             */
+                            readonly titleAmendmentPolicy: {
                                 academic: {
                                     /** @enum {string} */
                                     mode: "primary";
@@ -17513,6 +17586,12 @@ export interface operations {
                             durationDays: number | null;
                             dueSoonDays: number | null;
                         };
+                        externalExamination?: {
+                            institutionDefault: number | null;
+                            qualificationOverrides: {
+                                [key: string]: number;
+                            };
+                        } | null;
                         externalReportRecommendations?: {
                             key: string;
                             label: string;
@@ -17536,22 +17615,6 @@ export interface operations {
                         externalReReviewHandoff?: "fresh_invitation" | "direct_continuation" | null;
                         /** @enum {string} */
                         studentExternalReportVisibility?: "instructions_only" | "full_after_release";
-                        /** @description Replace the title amendment route. Null restores the Primary Supervisor default. */
-                        titleAmendmentPolicy?: {
-                            academic: {
-                                /** @enum {string} */
-                                mode: "primary";
-                            } | {
-                                /** @enum {string} */
-                                mode: "all";
-                            } | {
-                                /** @enum {string} */
-                                mode: "minimum";
-                                approvals: number;
-                                primaryRequired: boolean;
-                            };
-                            graduateSchoolFinalization: boolean;
-                        } | null;
                         /** @description Initial title approval policy. Null restores the Primary Supervisor default. */
                         titleProposalPolicy?: ({
                             /** @enum {string} */
@@ -17724,6 +17787,13 @@ export interface operations {
                                     programmeLabels: string[];
                                 }[];
                             };
+                            /** @description Independent institutional and qualification-level examiner counts. Null means no policy is configured. */
+                            externalExamination: {
+                                institutionDefault: number | null;
+                                qualificationOverrides: {
+                                    [key: string]: number;
+                                };
+                            } | null;
                             internalReviewTiming: {
                                 durationDays: number | null;
                                 dueSoonDays: number | null;
@@ -17732,7 +17802,11 @@ export interface operations {
                                 durationDays: number | null;
                                 dueSoonDays: number | null;
                             };
-                            titleAmendmentPolicy: {
+                            /**
+                             * @deprecated
+                             * @description Historical policy setting. Current amendment routing depends on formal thesis handoff.
+                             */
+                            readonly titleAmendmentPolicy: {
                                 academic: {
                                     /** @enum {string} */
                                     mode: "primary";
@@ -19418,6 +19492,15 @@ export interface operations {
                                 dueAt: string | null;
                                 /** @enum {string} */
                                 attention: "normal" | "due_soon" | "overdue" | "blocked" | "manual_attention_required";
+                                examinerReportsReceived: number;
+                                examinerSlotsOccupied: number;
+                                examinerRequirement: {
+                                    requiredCount: number | null;
+                                    /** @enum {string} */
+                                    source: "programme" | "qualification" | "institution" | "unconfigured" | "legacy_assignment";
+                                    configurationRevision: number | null;
+                                    programmeRevision: number | null;
+                                };
                                 reason: string | null;
                                 availableActions: string[];
                             }[];
@@ -19628,6 +19711,15 @@ export interface operations {
                                 dueAt: string | null;
                                 /** @enum {string} */
                                 attention: "normal" | "due_soon" | "overdue" | "blocked" | "manual_attention_required";
+                                examinerReportsReceived: number;
+                                examinerSlotsOccupied: number;
+                                examinerRequirement: {
+                                    requiredCount: number | null;
+                                    /** @enum {string} */
+                                    source: "programme" | "qualification" | "institution" | "unconfigured" | "legacy_assignment";
+                                    configurationRevision: number | null;
+                                    programmeRevision: number | null;
+                                };
                                 reason: string | null;
                                 availableActions: string[];
                             }[];
@@ -19817,6 +19909,15 @@ export interface operations {
                             dueAt: string | null;
                             /** @enum {string} */
                             attention: "normal" | "due_soon" | "overdue" | "blocked" | "manual_attention_required";
+                            examinerReportsReceived: number;
+                            examinerSlotsOccupied: number;
+                            examinerRequirement: {
+                                requiredCount: number | null;
+                                /** @enum {string} */
+                                source: "programme" | "qualification" | "institution" | "unconfigured" | "legacy_assignment";
+                                configurationRevision: number | null;
+                                programmeRevision: number | null;
+                            };
                             reason: string | null;
                             availableActions: string[];
                             reports: {
@@ -20040,6 +20141,15 @@ export interface operations {
                                 dueAt: string | null;
                                 /** @enum {string} */
                                 attention: "normal" | "due_soon" | "overdue" | "blocked" | "manual_attention_required";
+                                examinerReportsReceived: number;
+                                examinerSlotsOccupied: number;
+                                examinerRequirement: {
+                                    requiredCount: number | null;
+                                    /** @enum {string} */
+                                    source: "programme" | "qualification" | "institution" | "unconfigured" | "legacy_assignment";
+                                    configurationRevision: number | null;
+                                    programmeRevision: number | null;
+                                };
                                 reason: string | null;
                                 availableActions: string[];
                                 reports: {
@@ -20267,6 +20377,15 @@ export interface operations {
                                 dueAt: string | null;
                                 /** @enum {string} */
                                 attention: "normal" | "due_soon" | "overdue" | "blocked" | "manual_attention_required";
+                                examinerReportsReceived: number;
+                                examinerSlotsOccupied: number;
+                                examinerRequirement: {
+                                    requiredCount: number | null;
+                                    /** @enum {string} */
+                                    source: "programme" | "qualification" | "institution" | "unconfigured" | "legacy_assignment";
+                                    configurationRevision: number | null;
+                                    programmeRevision: number | null;
+                                };
                                 reason: string | null;
                                 availableActions: string[];
                                 reports: {
@@ -25867,6 +25986,141 @@ export interface operations {
             };
         };
     };
+    InstitutionUsersController_roleOptions_v1: {
+        parameters: {
+            query: {
+                /**
+                 * @description Kind of organizational scope to check.
+                 * @example school
+                 */
+                kind: "institution" | "school" | "department" | "programme";
+                /**
+                 * @description Required for school, department or programme. Omit for institution scope.
+                 * @example aab648a0-3f1d-4adf-a5f2-7fecf8072924
+                 */
+                id?: string;
+            };
+            header: {
+                /**
+                 * @description Active institution UUID from GET /api/v1/me/contexts.
+                 * @example 625aac04-bf78-44f9-86f7-9ed228ce12a1
+                 */
+                "x-institution-id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description List scoped personnel and delegation choices */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {boolean} */
+                        success: true;
+                        data: {
+                            personnel: {
+                                /**
+                                 * @description Governed role key from the institution authorization catalogue.
+                                 * @enum {string}
+                                 */
+                                key: "institution_admin" | "graduate_school_admin" | "graduate_school_staff" | "graduate_school_management" | "title_amendment_finalizer" | "academic_final_approver" | "repository_officer" | "hold_manager" | "graduation_officer" | "support_handler" | "report_exporter" | "academic_directory_reader" | "submission_validation_queue_reader" | "academic_coordinator";
+                                /** @description Business-facing label. */
+                                label: string;
+                            }[];
+                            responsibilities: {
+                                /**
+                                 * @description Governed role key from the institution authorization catalogue.
+                                 * @enum {string}
+                                 */
+                                key: "institution_admin" | "graduate_school_admin" | "graduate_school_staff" | "graduate_school_management" | "title_amendment_finalizer" | "academic_final_approver" | "repository_officer" | "hold_manager" | "graduation_officer" | "support_handler" | "report_exporter" | "academic_directory_reader" | "submission_validation_queue_reader" | "academic_coordinator";
+                                /** @description Business-facing label. */
+                                label: string;
+                            }[];
+                        };
+                        meta: {
+                            requestId: string;
+                        };
+                    };
+                };
+            };
+            /** @description Request failed. Use the stable error code for handling. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {boolean} */
+                        success: false;
+                        error: {
+                            code: string;
+                            message: string;
+                            details: unknown;
+                            requestId: string;
+                        };
+                    };
+                };
+            };
+            /** @description Request failed. Use the stable error code for handling. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {boolean} */
+                        success: false;
+                        error: {
+                            code: string;
+                            message: string;
+                            details: unknown;
+                            requestId: string;
+                        };
+                    };
+                };
+            };
+            /** @description Request failed. Use the stable error code for handling. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {boolean} */
+                        success: false;
+                        error: {
+                            code: string;
+                            message: string;
+                            details: unknown;
+                            requestId: string;
+                        };
+                    };
+                };
+            };
+            /** @description Request failed. Use the stable error code for handling. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {boolean} */
+                        success: false;
+                        error: {
+                            code: string;
+                            message: string;
+                            details: unknown;
+                            requestId: string;
+                        };
+                    };
+                };
+            };
+        };
+    };
     InstitutionUsersController_detail_v1: {
         parameters: {
             query?: never;
@@ -26082,7 +26336,7 @@ export interface operations {
                     email: string;
                     recipientName: string;
                     /** @enum {string} */
-                    role: "institution_admin" | "graduate_school_admin" | "graduate_school_staff" | "graduate_school_management" | "academic_final_approver" | "repository_officer" | "hold_manager" | "graduation_officer" | "academic_coordinator" | "academic_directory_reader" | "submission_validation_queue_reader";
+                    role: "institution_admin" | "graduate_school_admin" | "graduate_school_staff" | "graduate_school_management" | "academic_coordinator" | "repository_officer";
                     scope: {
                         /** @enum {string} */
                         kind: "institution";
@@ -26101,6 +26355,37 @@ export interface operations {
                         kind: "programme";
                         /** Format: uuid */
                         id: string;
+                    };
+                } | {
+                    /** @enum {string} */
+                    purpose: "academic";
+                    /** @enum {string} */
+                    affiliation: "internal" | "external";
+                    email: string;
+                    recipientName: string;
+                    scope: {
+                        /** @enum {string} */
+                        kind: "institution";
+                    } | {
+                        /** @enum {string} */
+                        kind: "school";
+                        /** Format: uuid */
+                        id: string;
+                    } | {
+                        /** @enum {string} */
+                        kind: "department";
+                        /** Format: uuid */
+                        id: string;
+                    } | {
+                        /** @enum {string} */
+                        kind: "programme";
+                        /** Format: uuid */
+                        id: string;
+                    };
+                    profile?: {
+                        title?: string;
+                        specialization?: string;
+                        organizationLabel?: string;
                     };
                 } | {
                     /** @enum {string} */
@@ -26369,7 +26654,7 @@ export interface operations {
             content: {
                 "application/json": {
                     /** @enum {string} */
-                    role: "institution_admin" | "graduate_school_admin" | "graduate_school_staff" | "graduate_school_management" | "title_amendment_finalizer" | "academic_final_approver" | "repository_officer" | "hold_manager" | "graduation_officer" | "academic_coordinator" | "report_exporter" | "academic_directory_reader" | "submission_validation_queue_reader" | "support_handler";
+                    role: "institution_admin" | "graduate_school_admin" | "graduate_school_staff" | "graduate_school_management" | "academic_coordinator" | "repository_officer" | "academic_directory_reader" | "submission_validation_queue_reader" | "report_exporter" | "support_handler";
                     scope: {
                         /** @enum {string} */
                         kind: "institution";
@@ -44177,7 +44462,7 @@ export interface operations {
                                 proposedTitle: string | null;
                                 requestReason: string | null;
                                 /** @enum {string} */
-                                status: "pending" | "approved" | "rejected";
+                                status: "pending" | "approved" | "rejected" | "withdrawn";
                                 decisionReason: string | null;
                                 /** Format: date-time */
                                 requestedAt: string;
@@ -44203,7 +44488,7 @@ export interface operations {
                                 remaining: number;
                             } | null;
                             /** @description Actions the current actor may attempt now. Sensitive finalization can still require recent verification. */
-                            availableActions: ("submit_title_proposal" | "request_title_amendment" | "comment_on_title_proposal" | "approve_title_proposal" | "request_title_changes" | "decide_title_amendment" | "finalize_title_amendment")[];
+                            availableActions: ("submit_title_proposal" | "request_title_amendment" | "comment_on_title_proposal" | "approve_title_proposal" | "request_title_changes" | "decide_title_amendment" | "finalize_title_amendment" | "withdraw_title_amendment")[];
                             /** @description Newest 25 events. Use title/history and historyPage to continue. */
                             history: {
                                 /** Format: uuid */
@@ -44213,7 +44498,7 @@ export interface operations {
                                 /** Format: uuid */
                                 caseId: string;
                                 /** @enum {string} */
-                                kind: "proposal_submitted" | "proposal_commented" | "proposal_vote_approved" | "changes_requested" | "proposal_approved" | "amendment_requested" | "amendment_vote_approved" | "amendment_vote_rejected" | "amendment_approved" | "amendment_rejected";
+                                kind: "proposal_submitted" | "proposal_commented" | "proposal_vote_approved" | "changes_requested" | "proposal_approved" | "amendment_requested" | "amendment_vote_approved" | "amendment_vote_rejected" | "amendment_approved" | "amendment_rejected" | "amendment_withdrawn";
                                 title: string | null;
                                 reason: string | null;
                                 /** Format: uuid */
@@ -44419,7 +44704,7 @@ export interface operations {
                                 /** Format: uuid */
                                 caseId: string;
                                 /** @enum {string} */
-                                kind: "proposal_submitted" | "proposal_commented" | "proposal_vote_approved" | "changes_requested" | "proposal_approved" | "amendment_requested" | "amendment_vote_approved" | "amendment_vote_rejected" | "amendment_approved" | "amendment_rejected";
+                                kind: "proposal_submitted" | "proposal_commented" | "proposal_vote_approved" | "changes_requested" | "proposal_approved" | "amendment_requested" | "amendment_vote_approved" | "amendment_vote_rejected" | "amendment_approved" | "amendment_rejected" | "amendment_withdrawn";
                                 title: string | null;
                                 reason: string | null;
                                 /** Format: uuid */
@@ -44660,7 +44945,7 @@ export interface operations {
                                 proposedTitle: string | null;
                                 requestReason: string | null;
                                 /** @enum {string} */
-                                status: "pending" | "approved" | "rejected";
+                                status: "pending" | "approved" | "rejected" | "withdrawn";
                                 decisionReason: string | null;
                                 /** Format: date-time */
                                 requestedAt: string;
@@ -44686,7 +44971,7 @@ export interface operations {
                                 remaining: number;
                             } | null;
                             /** @description Actions the current actor may attempt now. Sensitive finalization can still require recent verification. */
-                            availableActions: ("submit_title_proposal" | "request_title_amendment" | "comment_on_title_proposal" | "approve_title_proposal" | "request_title_changes" | "decide_title_amendment" | "finalize_title_amendment")[];
+                            availableActions: ("submit_title_proposal" | "request_title_amendment" | "comment_on_title_proposal" | "approve_title_proposal" | "request_title_changes" | "decide_title_amendment" | "finalize_title_amendment" | "withdraw_title_amendment")[];
                             /** @description Newest 25 events. Use title/history and historyPage to continue. */
                             history: {
                                 /** Format: uuid */
@@ -44696,7 +44981,7 @@ export interface operations {
                                 /** Format: uuid */
                                 caseId: string;
                                 /** @enum {string} */
-                                kind: "proposal_submitted" | "proposal_commented" | "proposal_vote_approved" | "changes_requested" | "proposal_approved" | "amendment_requested" | "amendment_vote_approved" | "amendment_vote_rejected" | "amendment_approved" | "amendment_rejected";
+                                kind: "proposal_submitted" | "proposal_commented" | "proposal_vote_approved" | "changes_requested" | "proposal_approved" | "amendment_requested" | "amendment_vote_approved" | "amendment_vote_rejected" | "amendment_approved" | "amendment_rejected" | "amendment_withdrawn";
                                 title: string | null;
                                 reason: string | null;
                                 /** Format: uuid */
@@ -44929,7 +45214,7 @@ export interface operations {
                                 proposedTitle: string | null;
                                 requestReason: string | null;
                                 /** @enum {string} */
-                                status: "pending" | "approved" | "rejected";
+                                status: "pending" | "approved" | "rejected" | "withdrawn";
                                 decisionReason: string | null;
                                 /** Format: date-time */
                                 requestedAt: string;
@@ -44955,7 +45240,7 @@ export interface operations {
                                 remaining: number;
                             } | null;
                             /** @description Actions the current actor may attempt now. Sensitive finalization can still require recent verification. */
-                            availableActions: ("submit_title_proposal" | "request_title_amendment" | "comment_on_title_proposal" | "approve_title_proposal" | "request_title_changes" | "decide_title_amendment" | "finalize_title_amendment")[];
+                            availableActions: ("submit_title_proposal" | "request_title_amendment" | "comment_on_title_proposal" | "approve_title_proposal" | "request_title_changes" | "decide_title_amendment" | "finalize_title_amendment" | "withdraw_title_amendment")[];
                             /** @description Newest 25 events. Use title/history and historyPage to continue. */
                             history: {
                                 /** Format: uuid */
@@ -44965,7 +45250,7 @@ export interface operations {
                                 /** Format: uuid */
                                 caseId: string;
                                 /** @enum {string} */
-                                kind: "proposal_submitted" | "proposal_commented" | "proposal_vote_approved" | "changes_requested" | "proposal_approved" | "amendment_requested" | "amendment_vote_approved" | "amendment_vote_rejected" | "amendment_approved" | "amendment_rejected";
+                                kind: "proposal_submitted" | "proposal_commented" | "proposal_vote_approved" | "changes_requested" | "proposal_approved" | "amendment_requested" | "amendment_vote_approved" | "amendment_vote_rejected" | "amendment_approved" | "amendment_rejected" | "amendment_withdrawn";
                                 title: string | null;
                                 reason: string | null;
                                 /** Format: uuid */
@@ -45199,7 +45484,7 @@ export interface operations {
                                 proposedTitle: string | null;
                                 requestReason: string | null;
                                 /** @enum {string} */
-                                status: "pending" | "approved" | "rejected";
+                                status: "pending" | "approved" | "rejected" | "withdrawn";
                                 decisionReason: string | null;
                                 /** Format: date-time */
                                 requestedAt: string;
@@ -45225,7 +45510,7 @@ export interface operations {
                                 remaining: number;
                             } | null;
                             /** @description Actions the current actor may attempt now. Sensitive finalization can still require recent verification. */
-                            availableActions: ("submit_title_proposal" | "request_title_amendment" | "comment_on_title_proposal" | "approve_title_proposal" | "request_title_changes" | "decide_title_amendment" | "finalize_title_amendment")[];
+                            availableActions: ("submit_title_proposal" | "request_title_amendment" | "comment_on_title_proposal" | "approve_title_proposal" | "request_title_changes" | "decide_title_amendment" | "finalize_title_amendment" | "withdraw_title_amendment")[];
                             /** @description Newest 25 events. Use title/history and historyPage to continue. */
                             history: {
                                 /** Format: uuid */
@@ -45235,7 +45520,7 @@ export interface operations {
                                 /** Format: uuid */
                                 caseId: string;
                                 /** @enum {string} */
-                                kind: "proposal_submitted" | "proposal_commented" | "proposal_vote_approved" | "changes_requested" | "proposal_approved" | "amendment_requested" | "amendment_vote_approved" | "amendment_vote_rejected" | "amendment_approved" | "amendment_rejected";
+                                kind: "proposal_submitted" | "proposal_commented" | "proposal_vote_approved" | "changes_requested" | "proposal_approved" | "amendment_requested" | "amendment_vote_approved" | "amendment_vote_rejected" | "amendment_approved" | "amendment_rejected" | "amendment_withdrawn";
                                 title: string | null;
                                 reason: string | null;
                                 /** Format: uuid */
@@ -45469,7 +45754,7 @@ export interface operations {
                                 proposedTitle: string | null;
                                 requestReason: string | null;
                                 /** @enum {string} */
-                                status: "pending" | "approved" | "rejected";
+                                status: "pending" | "approved" | "rejected" | "withdrawn";
                                 decisionReason: string | null;
                                 /** Format: date-time */
                                 requestedAt: string;
@@ -45495,7 +45780,7 @@ export interface operations {
                                 remaining: number;
                             } | null;
                             /** @description Actions the current actor may attempt now. Sensitive finalization can still require recent verification. */
-                            availableActions: ("submit_title_proposal" | "request_title_amendment" | "comment_on_title_proposal" | "approve_title_proposal" | "request_title_changes" | "decide_title_amendment" | "finalize_title_amendment")[];
+                            availableActions: ("submit_title_proposal" | "request_title_amendment" | "comment_on_title_proposal" | "approve_title_proposal" | "request_title_changes" | "decide_title_amendment" | "finalize_title_amendment" | "withdraw_title_amendment")[];
                             /** @description Newest 25 events. Use title/history and historyPage to continue. */
                             history: {
                                 /** Format: uuid */
@@ -45505,7 +45790,7 @@ export interface operations {
                                 /** Format: uuid */
                                 caseId: string;
                                 /** @enum {string} */
-                                kind: "proposal_submitted" | "proposal_commented" | "proposal_vote_approved" | "changes_requested" | "proposal_approved" | "amendment_requested" | "amendment_vote_approved" | "amendment_vote_rejected" | "amendment_approved" | "amendment_rejected";
+                                kind: "proposal_submitted" | "proposal_commented" | "proposal_vote_approved" | "changes_requested" | "proposal_approved" | "amendment_requested" | "amendment_vote_approved" | "amendment_vote_rejected" | "amendment_approved" | "amendment_rejected" | "amendment_withdrawn";
                                 title: string | null;
                                 reason: string | null;
                                 /** Format: uuid */
@@ -45735,7 +46020,7 @@ export interface operations {
                                 proposedTitle: string | null;
                                 requestReason: string | null;
                                 /** @enum {string} */
-                                status: "pending" | "approved" | "rejected";
+                                status: "pending" | "approved" | "rejected" | "withdrawn";
                                 decisionReason: string | null;
                                 /** Format: date-time */
                                 requestedAt: string;
@@ -45761,7 +46046,7 @@ export interface operations {
                                 remaining: number;
                             } | null;
                             /** @description Actions the current actor may attempt now. Sensitive finalization can still require recent verification. */
-                            availableActions: ("submit_title_proposal" | "request_title_amendment" | "comment_on_title_proposal" | "approve_title_proposal" | "request_title_changes" | "decide_title_amendment" | "finalize_title_amendment")[];
+                            availableActions: ("submit_title_proposal" | "request_title_amendment" | "comment_on_title_proposal" | "approve_title_proposal" | "request_title_changes" | "decide_title_amendment" | "finalize_title_amendment" | "withdraw_title_amendment")[];
                             /** @description Newest 25 events. Use title/history and historyPage to continue. */
                             history: {
                                 /** Format: uuid */
@@ -45771,7 +46056,7 @@ export interface operations {
                                 /** Format: uuid */
                                 caseId: string;
                                 /** @enum {string} */
-                                kind: "proposal_submitted" | "proposal_commented" | "proposal_vote_approved" | "changes_requested" | "proposal_approved" | "amendment_requested" | "amendment_vote_approved" | "amendment_vote_rejected" | "amendment_approved" | "amendment_rejected";
+                                kind: "proposal_submitted" | "proposal_commented" | "proposal_vote_approved" | "changes_requested" | "proposal_approved" | "amendment_requested" | "amendment_vote_approved" | "amendment_vote_rejected" | "amendment_approved" | "amendment_rejected" | "amendment_withdrawn";
                                 title: string | null;
                                 reason: string | null;
                                 /** Format: uuid */
@@ -45966,7 +46251,7 @@ export interface operations {
                 "application/json": {
                     expectedRevision: number;
                     /** @enum {string} */
-                    decision: "approve" | "reject";
+                    decision: "approve" | "reject" | "withdraw";
                     reason?: string;
                 };
             };
@@ -46007,7 +46292,7 @@ export interface operations {
                                 proposedTitle: string | null;
                                 requestReason: string | null;
                                 /** @enum {string} */
-                                status: "pending" | "approved" | "rejected";
+                                status: "pending" | "approved" | "rejected" | "withdrawn";
                                 decisionReason: string | null;
                                 /** Format: date-time */
                                 requestedAt: string;
@@ -46033,7 +46318,7 @@ export interface operations {
                                 remaining: number;
                             } | null;
                             /** @description Actions the current actor may attempt now. Sensitive finalization can still require recent verification. */
-                            availableActions: ("submit_title_proposal" | "request_title_amendment" | "comment_on_title_proposal" | "approve_title_proposal" | "request_title_changes" | "decide_title_amendment" | "finalize_title_amendment")[];
+                            availableActions: ("submit_title_proposal" | "request_title_amendment" | "comment_on_title_proposal" | "approve_title_proposal" | "request_title_changes" | "decide_title_amendment" | "finalize_title_amendment" | "withdraw_title_amendment")[];
                             /** @description Newest 25 events. Use title/history and historyPage to continue. */
                             history: {
                                 /** Format: uuid */
@@ -46043,7 +46328,7 @@ export interface operations {
                                 /** Format: uuid */
                                 caseId: string;
                                 /** @enum {string} */
-                                kind: "proposal_submitted" | "proposal_commented" | "proposal_vote_approved" | "changes_requested" | "proposal_approved" | "amendment_requested" | "amendment_vote_approved" | "amendment_vote_rejected" | "amendment_approved" | "amendment_rejected";
+                                kind: "proposal_submitted" | "proposal_commented" | "proposal_vote_approved" | "changes_requested" | "proposal_approved" | "amendment_requested" | "amendment_vote_approved" | "amendment_vote_rejected" | "amendment_approved" | "amendment_rejected" | "amendment_withdrawn";
                                 title: string | null;
                                 reason: string | null;
                                 /** Format: uuid */
@@ -55377,6 +55662,9 @@ export interface operations {
                                 versionId: string | null;
                                 /** Format: uuid */
                                 sourceReportId: string | null;
+                                sourceReportIds: string[];
+                                pendingCorrectionReportIds: string[];
+                                originalExaminationComplete: boolean;
                                 /** Format: uuid */
                                 programmeId: string;
                                 stage: string;
@@ -63352,6 +63640,8 @@ export interface operations {
                             clearanceId: string | null;
                             /** Format: uuid */
                             approvalId: string | null;
+                            /** Format: uuid */
+                            supervisorSignoffId: string | null;
                             /** Format: date-time */
                             approvedAt: string | null;
                             /** @enum {string} */
@@ -63561,6 +63851,8 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": {
+                    /** @enum {string} */
+                    action?: "approve" | "supervisor_signoff";
                     expectedCaseRevision: number;
                     /** Format: uuid */
                     expectedOutcomeId: string;
@@ -63602,6 +63894,8 @@ export interface operations {
                             clearanceId: string | null;
                             /** Format: uuid */
                             approvalId: string | null;
+                            /** Format: uuid */
+                            supervisorSignoffId: string | null;
                             /** Format: date-time */
                             approvedAt: string | null;
                             /** @enum {string} */
@@ -69723,6 +70017,10 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": {
+                    /** @enum {string} */
+                    action?: "prepare" | "confirm";
+                    /** Format: uuid */
+                    preparationId?: string;
                     /** Format: date */
                     officialDate: string;
                     /** Format: uuid */
@@ -69771,6 +70069,22 @@ export interface operations {
                                 /** Format: uuid */
                                 enrolmentId: string;
                                 code: string;
+                            }[];
+                        } | {
+                            /** @enum {string} */
+                            status: "prepared";
+                            /** Format: uuid */
+                            preparationId: string;
+                            /** Format: date */
+                            officialDate: string;
+                            /** Format: uuid */
+                            academicYearId: string;
+                            entries: {
+                                /** Format: uuid */
+                                enrolmentId: string;
+                                eligibilityToken: string;
+                                /** Format: uuid */
+                                grantId: string | null;
                             }[];
                         };
                         meta: {
@@ -69978,6 +70292,10 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": {
+                    /** @enum {string} */
+                    action?: "prepare" | "confirm";
+                    /** Format: uuid */
+                    preparationId?: string;
                     /** Format: date */
                     officialDate: string;
                     /** Format: uuid */
@@ -70010,6 +70328,22 @@ export interface operations {
                             qualificationLevel?: string;
                             recordedAt?: string;
                             blockedReasons?: string[];
+                        } | {
+                            /** @enum {string} */
+                            status: "prepared";
+                            /** Format: uuid */
+                            preparationId: string;
+                            /** Format: date */
+                            officialDate: string;
+                            /** Format: uuid */
+                            academicYearId: string;
+                            entries: {
+                                /** Format: uuid */
+                                enrolmentId: string;
+                                eligibilityToken: string;
+                                /** Format: uuid */
+                                grantId: string | null;
+                            }[];
                         };
                         meta: {
                             requestId: string;

@@ -78,6 +78,8 @@ interface BackendProgramme extends BackendSchool {
   departmentId: string;
   qualificationLevel: string;
   requiredSupervisorCount: number | null;
+  /** Programme examiner-count override (1–20); null inherits the applicable policy. */
+  requiredExaminerCount?: number | null;
 }
 
 interface BackendYear {
@@ -107,6 +109,7 @@ const toProgramme = (item: BackendProgramme): Programme => ({
   level: item.qualificationLevel as QualificationLevel,
   active: item.status === 'active',
   minimumSupervisors: item.requiredSupervisorCount ?? 0,
+  examinerCount: item.requiredExaminerCount ?? null,
   supervisorCategories: ['primary'],
   internalReviewRequirement: 'all_reviewers',
   correctionReviewDays: 14,
@@ -186,12 +189,21 @@ export const createProgramme = async (input: { name: string; code: string; level
 };
 
 /** Saves the supervisor count, and deactivates the programme when it is switched off. */
-export const saveProgrammeConfig = async (id: string, config: { active: boolean; minimumSupervisors: number }, expectedVersion: number): Promise<Programme> => {
+export const saveProgrammeConfig = async (
+  id: string,
+  config: { active: boolean; minimumSupervisors: number; examinerCount?: number | null },
+  expectedVersion: number,
+): Promise<Programme> => {
   const institutionId = await requireInstitution();
   const path = API.programme(institutionId, id);
   let saved = await write<BackendProgramme>(
     path,
-    { action: 'update', expectedRevision: expectedVersion, requiredSupervisorCount: config.minimumSupervisors || null },
+    {
+      action: 'update',
+      expectedRevision: expectedVersion,
+      requiredSupervisorCount: config.minimumSupervisors || null,
+      ...(config.examinerCount === undefined ? {} : { requiredExaminerCount: config.examinerCount }),
+    },
     expectedVersion,
     'PATCH',
   );
@@ -238,6 +250,10 @@ export interface SupervisionRule {
   primaryMinimum: number | null;
   coSupervisorMinimum: number | null;
   clearance: ClearanceMode | null;
+  /** External examiners a thesis needs by default (1–20); null when not configured. */
+  examinerDefault: number | null;
+  /** Examiner counts per qualification level, e.g. { PhD: 3 }. Programmes may override both. */
+  examinerOverrides: Record<string, number>;
   /** Configuration revision the rule was read at; null before the first configuration write. */
   revision: number | null;
 }
@@ -251,6 +267,7 @@ interface BackendSupervision {
       clearance: ClearanceMode | null;
     };
   };
+  externalExamination?: { institutionDefault: number | null; qualificationOverrides: Record<string, number> } | null;
 }
 
 export const getSupervisionRule = async (): Promise<SupervisionRule> => {
@@ -261,8 +278,27 @@ export const getSupervisionRule = async (): Promise<SupervisionRule> => {
     primaryMinimum: rule.categories?.primaryMinimum ?? null,
     coSupervisorMinimum: rule.categories?.coSupervisorMinimum ?? null,
     clearance: rule.clearance,
+    examinerDefault: config.externalExamination?.institutionDefault ?? null,
+    examinerOverrides: config.externalExamination?.qualificationOverrides ?? {},
     revision: config.revision,
   };
+};
+
+/**
+ * Saves how many external examiners a thesis needs: the institution default and
+ * per-qualification overrides. A programme's own count still takes precedence.
+ */
+export const saveExaminerRule = async (
+  input: { institutionDefault: number | null; qualificationOverrides: Record<string, number> },
+  reason: string,
+  revision: number | null,
+): Promise<void> => {
+  await write(
+    API.configuration(await requireInstitution()),
+    { expectedRevision: revision, reason: oneLine(reason, 240) || undefined, patch: { externalExamination: input } },
+    revision ?? 0,
+    'PATCH',
+  );
 };
 
 /** Supervision and review settings that apply to one programme, and where they come from. */
@@ -560,7 +596,7 @@ export const BACKEND_ROLES = {
 
 type BackendRole = keyof typeof BACKEND_ROLES;
 
-const ACADEMIC_ROLES: readonly BackendRole[] = ['academic_coordinator', 'academic_final_approver', 'academic_directory_reader'];
+const ACADEMIC_ROLES: readonly BackendRole[] = ['academic_coordinator', 'academic_directory_reader'];
 
 /** Refused at institution and school scope ("Current institution authority is required"); allowed for a department or programme. */
 const UNIT_ROLES: readonly BackendRole[] = ['academic_coordinator'];
@@ -573,6 +609,39 @@ export const LIVE_ROLES: TenantRole[] = (Object.keys(BACKEND_ROLES) as BackendRo
   group: ACADEMIC_ROLES.includes(id) ? 'academic' : 'administration',
   needsUnit: UNIT_ROLES.includes(id),
 }));
+
+/**
+ * Since the December 2026 API update these are the only roles an invitation can start with
+ * (POST /institution-users/invitations) and the only ones POST /institution-users/{id}/roles
+ * accepts. Academic Final Approver, Graduation Officer, Hold Manager and Title Amendment
+ * Finaliser can no longer be given: their work moved to Graduate School Staff and Administrators.
+ */
+export const INVITE_ROLE_IDS: readonly string[] = [
+  'institution_admin',
+  'graduate_school_admin',
+  'graduate_school_staff',
+  'graduate_school_management',
+  'academic_coordinator',
+  'repository_officer',
+];
+export const ASSIGN_ROLE_IDS: readonly string[] = [
+  ...INVITE_ROLE_IDS,
+  'academic_directory_reader',
+  'submission_validation_queue_reader',
+  'report_exporter',
+  'support_handler',
+];
+
+export type RoleScope = { kind: 'institution' } | { kind: 'school' | 'department' | 'programme'; id: string };
+
+/** Roles the signed-in person may give at this scope: personnel roles and extra responsibilities. */
+export async function getRoleOptions(scope: RoleScope): Promise<{ personnel: string[]; responsibilities: string[] }> {
+  const data = await call<{ personnel: { key: string }[]; responsibilities: { key: string }[] }>(API.userRoleOptions, {
+    institutionId: await requireInstitution(),
+    query: { kind: scope.kind, id: scope.kind === 'institution' ? undefined : scope.id },
+  });
+  return { personnel: data.personnel.map((item) => item.key), responsibilities: data.responsibilities.map((item) => item.key) };
+}
 
 /** A department or programme chosen for a role that needs one. */
 export interface UnitScope { kind: 'department' | 'programme'; id: string }
@@ -615,7 +684,8 @@ const toMembership = (record: BackendMembership, institutionId: string, names: M
   const membership: Membership = {
     id: record.id,
     institutionId,
-    name: record.name ?? '',
+    // The backend sends no name for some members (for example before they accept): show their role instead of a blank heading.
+    name: record.name ?? (active[0] ? `${BACKEND_ROLES[active[0].role] ?? humanise(active[0].role)} (name not on record)` : 'Member (name not on record)'),
     email: '',
     roleIds: active.map((role) => role.role),
     unit: active[0] ? scopeLabel(active[0].scope, names) : '',

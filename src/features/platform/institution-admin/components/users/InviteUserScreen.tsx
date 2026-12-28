@@ -2,9 +2,10 @@ import { useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Button, buttonClasses, Card, Input, PageHeader, Panel, Select, StatusBadge } from '@/shared/components/ui';
 import { useMutation } from '@/shared/hooks/useMutation';
+import { useQuery } from '@/shared/hooks/useQuery';
 import { useCurrentUser } from '@/shared/hooks/useSession';
 import { useToast } from '@/shared/hooks/useToast';
-import { inviteMember, isMemberEmailTaken, tenantRoles } from '@/features/platform/institution-admin/api/usersApi';
+import { invitableRoles, inviteMember, isMemberEmailTaken } from '@/features/platform/institution-admin/api/usersApi';
 import { IA_COMMON } from '@/features/platform/institution-admin/content/common';
 import { INVITE_TEXT, USERS_TEXT } from '@/features/platform/institution-admin/content/users';
 import { useDepartments, useProgrammes, useSchools } from '@/features/platform/institution-admin/hooks';
@@ -20,23 +21,35 @@ export function InviteUserScreen({ links }: LinksProps) {
   const toast = useToast();
   const navigate = useNavigate();
   const invite = useMutation(inviteMember);
-  const roles = tenantRoles();
   const schools = (useSchools().data ?? []).filter((school) => school.active);
   const departments = useDepartments().data ?? [];
   const programmes = useProgrammes().data ?? [];
   const [schoolId, setSchoolId] = useState('');
   const [departmentId, setDepartmentId] = useState('');
   const [programmeId, setProgrammeId] = useState('');
+  const scopeRef: NonNullable<InviteMemberInput['scopeRef']> = programmeId
+    ? { kind: 'programme', id: programmeId }
+    : departmentId
+      ? { kind: 'department', id: departmentId }
+      : schoolId
+        ? { kind: 'school', id: schoolId }
+        : { kind: 'institution' };
+  // The roles offered depend on the chosen scope and on what the signed-in person may give there.
+  const roleOptions = useQuery(`ia:invite-roles:${JSON.stringify(scopeRef)}`, () => invitableRoles(scopeRef));
+  const roles = roleOptions.data ?? [];
   const [values, setValues] = useState<InviteMemberInput>({
     name: '',
     email: '',
-    roleId: roles.find((role) => role.id === 'r_gs_staff' || role.id === 'graduate_school_staff')?.id ?? roles[0]?.id ?? '',
+    roleId: 'graduate_school_staff',
     unit: TEXT.offices[0],
     scope: TEXT.offices[0],
     expiryDays: TEXT.expiryOptions[1],
     welcomeNote: '',
   });
   const [errors, setErrors] = useState<{ name?: string; email?: string }>({});
+
+  // When the scope changes the options, fall back to the first role offered there.
+  const roleId = roles.some((role) => role.id === values.roleId) ? values.roleId : (roles[0]?.id ?? '');
 
   const onSubmit = async (event: FormEvent) => {
     event.preventDefault();
@@ -46,17 +59,10 @@ export function InviteUserScreen({ links }: LinksProps) {
       name: values.name.trim() ? undefined : TEXT.errors.name,
     };
     setErrors(next);
-    if (next.email || next.name) return;
+    if (next.email || next.name || !roleId) return;
     const school = schools.find((item) => item.id === schoolId);
     const department = departments.find((item) => item.id === departmentId);
-    const scopeRef: InviteMemberInput['scopeRef'] = programmeId
-      ? { kind: 'programme', id: programmeId }
-      : departmentId
-        ? { kind: 'department', id: departmentId }
-        : schoolId
-          ? { kind: 'school', id: schoolId }
-          : { kind: 'institution' };
-    const input = { ...values, unit: school?.name ?? TEXT.wholeInstitution, scope: department?.name ?? school?.name ?? TEXT.wholeInstitution, scopeRef };
+    const input = { ...values, roleId, unit: school?.name ?? TEXT.wholeInstitution, scope: department?.name ?? school?.name ?? TEXT.wholeInstitution, scopeRef };
     const created = await invite.mutate(user, input);
     toast.success(TEXT.sent(created.name));
     void navigate(created.id ? links.membership(created.id) : links.users);
@@ -69,7 +75,13 @@ export function InviteUserScreen({ links }: LinksProps) {
         <Card padding="lg" className="grid animate-rise grid-cols-1 gap-x-6 gap-y-5 md:grid-cols-2">
           <Input type="email" leftIcon="mail" label={TEXT.email} value={values.email} error={errors.email} onChange={(e) => setValues({ ...values, email: e.target.value })} />
           <Input label={TEXT.name} value={values.name} error={errors.name} onChange={(e) => setValues({ ...values, name: e.target.value })} />
-          <Select label={TEXT.role} options={roles.map((role) => ({ value: role.id, label: role.label }))} value={values.roleId} onChange={(e) => setValues({ ...values, roleId: e.target.value })} />
+          <Select
+            label={TEXT.role}
+            disabled={roles.length === 0}
+            options={roles.length ? roles.map((role) => ({ value: role.id, label: role.label })) : [{ value: '', label: roleOptions.status === 'loading' ? TEXT.rolesLoading : TEXT.noRolesHere }]}
+            value={roleId}
+            onChange={(e) => setValues({ ...values, roleId: e.target.value })}
+          />
           {(
             <>
               <Select

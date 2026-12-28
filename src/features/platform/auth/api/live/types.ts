@@ -20,6 +20,8 @@ export type InvitationResponse =
   | { status: 'active'; user: AuthUser }
   | { status: 'invitation_declined' }
   | { status: 'membership_active'; institutionId: string; membershipId: string }
+  /** External academic registered in the directory ahead of any examination; no session is issued. */
+  | { status: 'academic_registered'; institutionId: string; academicId: string }
   | { status: 'mfa_setup_required'; setupToken: string; expiresAt: string };
 
 export interface RoleRef {

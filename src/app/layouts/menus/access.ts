@@ -19,8 +19,11 @@ export const GS_ACCESS = {
   students: [ADMIN, STAFF, MANAGEMENT, 'academic_coordinator', 'hold_manager', 'graduation_officer'],
   /** GET /research-cases: scoped Graduate School readers, title finalizers and final approvers. */
   researchCases: [ADMIN, STAFF, MANAGEMENT, 'academic_coordinator', 'title_amendment_finalizer', 'academic_final_approver'],
-  /** GET /academics: Graduate School Administrator grant or directory-reader delegation. */
-  supervisors: [ADMIN, MANAGEMENT, 'academic_coordinator', 'academic_directory_reader'],
+  /**
+   * GET /academics: Graduate School Administrator grant or directory-reader delegation.
+   * Staff open the page too: they may invite academics in their scope (academic.internal_invite).
+   */
+  supervisors: [ADMIN, STAFF, MANAGEMENT, 'academic_coordinator', 'academic_directory_reader'],
   /** GET /graduate-school/submission-validation: staff and the queue-reader grant. */
   submissionValidation: [ADMIN, STAFF, 'submission_validation_queue_reader'],
   /** External dispatch, invitations, reports and reminders: scoped Graduate School Staff. */
@@ -29,10 +32,16 @@ export const GS_ACCESS = {
   corrections: [ADMIN, STAFF],
   /** GET /defense/eligibility and sessions: defence office (defense.clear / defense.schedule). */
   defenses: [ADMIN, STAFF, MANAGEMENT],
-  /** POST /research-cases/{id}/academic-final-approval. */
-  finalApproval: ['academic_final_approver'],
-  /** GET /graduation/queue, holds and graduation records. */
-  graduation: ['graduation_officer', 'hold_manager'],
+  /**
+   * POST /research-cases/{id}/academic-final-approval (action=approve): scoped Graduate School
+   * Staff or an Administrator since the December 2026 update. The old role is kept for existing grants.
+   */
+  finalApproval: [ADMIN, STAFF, 'academic_final_approver'],
+  /**
+   * GET /graduation/queue, holds and records. Staff or an Administrator prepares and holds,
+   * only an Administrator confirms. The old roles are kept for existing grants.
+   */
+  graduation: [ADMIN, STAFF, 'graduation_officer', 'hold_manager'],
   /** GET /repository/processing-queue and record processing. */
   repository: ['repository_officer'],
   /** GET /reports/operational and /reports/management; POST /exports needs report_exporter. */

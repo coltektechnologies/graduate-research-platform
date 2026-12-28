@@ -5,9 +5,19 @@ const E = ENDPOINTS.examination;
 
 // ------------------------------------------------------------ final approval
 
-/** Cases waiting on the Academic Final Approver. */
-export const listFinalApprovals = (institutionId: string): Promise<CaseListItem[]> =>
-  listResearchCases(institutionId, { actionOwner: 'academic_final_approver' });
+/**
+ * Cases waiting for academic final approval. Since the December 2026 API update the
+ * Primary Supervisor signs off first and Graduate School Staff or an Administrator
+ * approves, so completed defenses owned by the Graduate School are included too.
+ */
+export async function listFinalApprovals(institutionId: string): Promise<CaseListItem[]> {
+  const [legacy, completed] = await Promise.all([
+    listResearchCases(institutionId, { actionOwner: 'academic_final_approver' }),
+    listResearchCases(institutionId, { stage: 'defense_completed' }),
+  ]);
+  const seen = new Set<string>();
+  return [...legacy, ...completed].filter((item) => !seen.has(item.id) && Boolean(seen.add(item.id)));
+}
 
 export interface FinalApprovalReadiness {
   caseId: string;
@@ -20,6 +30,8 @@ export interface FinalApprovalReadiness {
   outcomeCategory: string | null;
   versionId: string | null;
   approvalId: string | null;
+  /** Set once the Primary Supervisor has signed off the exact thesis version. */
+  supervisorSignoffId: string | null;
   approvedAt: string | null;
   /** ready, blocked or approved. */
   status: string;
@@ -35,13 +47,23 @@ export const getFinalApproval = (institutionId: string, caseId: string) =>
 export const getFinalApprovalFile = (institutionId: string, caseId: string) =>
   gale<{ versionId: string; downloadUrl: string; expiresAt: string }>(E.academicFinalApprovalFile(caseId), { institutionId });
 
-/** Irreversible: closes the case and hands it to repository processing. */
-export const approveFinalThesis = (institutionId: string, readiness: FinalApprovalReadiness, idempotencyKey: string) =>
+/**
+ * action=supervisor_signoff: the Primary Supervisor signs off the exact thesis and outcome.
+ * action=approve: Graduate School Staff or an Administrator confirms. Irreversible: closes
+ * the case and hands it to repository processing.
+ */
+export const approveFinalThesis = (
+  institutionId: string,
+  readiness: FinalApprovalReadiness,
+  idempotencyKey: string,
+  action: 'approve' | 'supervisor_signoff' = 'approve',
+) =>
   gale<FinalApprovalReadiness>(E.academicFinalApproval(readiness.caseId), {
     method: 'POST',
     institutionId,
     idempotencyKey,
     body: {
+      action,
       expectedCaseRevision: readiness.caseRevision,
       expectedOutcomeId: readiness.outcomeId,
       expectedVersionId: readiness.versionId,
@@ -136,18 +158,35 @@ export interface GraduationResult {
   blockedReasons?: string[];
 }
 
-export const recordGraduation = (
+/** First step of recording graduation: GS Staff or an Administrator prepares, only an Administrator confirms. */
+export interface GraduationPreparation {
+  status: 'prepared';
+  preparationId: string;
+  officialDate: string;
+  academicYearId: string;
+  entries: { enrolmentId: string; eligibilityToken: string; grantId: string | null }[];
+}
+
+export type GraduationStep = { action: 'prepare' } | { action: 'confirm'; preparationId: string };
+
+export const isPreparation = (value: unknown): value is GraduationPreparation =>
+  typeof value === 'object' && value !== null && (value as { status?: string }).status === 'prepared';
+
+/** One enrolment. Prepare returns a preparation; confirm returns the graduation result. */
+export async function recordGraduation(
   institutionId: string,
   candidate: GraduationCandidate,
   input: GraduationInput,
+  step: GraduationStep,
   idempotencyKey: string,
-) =>
-  gale<GraduationResult>(E.graduation.record(candidate.enrolmentId), {
+): Promise<GraduationPreparation | GraduationResult> {
+  return gale<GraduationPreparation | GraduationResult>(E.graduation.record(candidate.enrolmentId), {
     method: 'POST',
     institutionId,
     idempotencyKey,
-    body: { ...input, eligibilityToken: candidate.eligibilityToken },
+    body: { ...input, eligibilityToken: candidate.eligibilityToken, ...step },
   });
+}
 
 export interface BulkGraduationResult {
   processed: GraduationResult[];
@@ -156,21 +195,25 @@ export interface BulkGraduationResult {
 }
 
 /** At most 100 enrolments a call, sharing one official date and academic year. */
-export const recordGraduationBulk = (
+export async function recordGraduationBulk(
   institutionId: string,
   candidates: readonly GraduationCandidate[],
   input: GraduationInput,
+  step: GraduationStep,
   idempotencyKey: string,
-) =>
-  gale<BulkGraduationResult>(E.graduation.bulk, {
+): Promise<GraduationPreparation | BulkGraduationResult> {
+  return gale<GraduationPreparation | BulkGraduationResult>(E.graduation.bulk, {
     method: 'POST',
     institutionId,
     idempotencyKey,
     body: {
       ...input,
+      ...step,
       entries: candidates.slice(0, 100).map((item) => ({ enrolmentId: item.enrolmentId, eligibilityToken: item.eligibilityToken })),
     },
   });
+}
+
 
 // ------------------------------------------------------------ holds
 
