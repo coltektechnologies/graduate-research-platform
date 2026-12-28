@@ -28,8 +28,8 @@ import {
   type SupervisorResponsibility,
 } from '../api/casesApi';
 import { SUPERVISION_TEXT as TEXT } from '../content/supervision';
-import { canInviteAcademics } from '../api/academicInvitesApi';
-import { InviteAcademicDialog } from './InviteAcademicDialog';
+import { inviteScopes, type Affiliation } from '../api/academicInvitesApi';
+import { InviteAcademicDialog, type SentInvite } from './InviteAcademicDialog';
 import {
   useAcademicProfile,
   useAcademics,
@@ -82,12 +82,12 @@ function Metric({ label, value }: { label: string; value: number }) {
 export function GraduateSchoolSupervisors() {
   const [query, setQuery] = useState('');
   const [affiliation, setAffiliation] = useState('');
-  const [inviting, setInviting] = useState(false);
+  const [inviting, setInviting] = useState<Affiliation | null>(null);
   const search = useDebounced(query);
   const academics = useAcademics({ q: search, affiliation });
   const capabilities = useSession().user?.access?.capabilities;
-  // Before access details load (or without them) keep the button; the backend still checks.
-  const canInvite = capabilities ? canInviteAcademics(capabilities) : true;
+  // Before access details load (or without them) keep the buttons; the backend still checks.
+  const canInvite = (kind: Affiliation) => (capabilities ? inviteScopes(capabilities, kind).length > 0 : true);
   const directoryForbidden = academics.error instanceof ApiError && academics.error.status === 403;
 
   return (
@@ -96,14 +96,29 @@ export function GraduateSchoolSupervisors() {
         title={TEXT.directoryTitle}
         description={TEXT.directoryDescription}
         actions={
-          canInvite && (
-            <Button leftIcon="plus" onClick={() => setInviting(true)}>
-              {TEXT.invite.button}
-            </Button>
-          )
+          <>
+            {canInvite('internal') && (
+              <Button leftIcon="plus" onClick={() => setInviting('internal')}>
+                {TEXT.invite.inviteInternal}
+              </Button>
+            )}
+            {canInvite('external') && (
+              <Button variant="secondary" leftIcon="plus" onClick={() => setInviting('external')}>
+                {TEXT.invite.inviteExternal}
+              </Button>
+            )}
+          </>
         }
       />
-      <InviteAcademicDialog open={inviting} onClose={() => setInviting(false)} onSent={() => academics.refetch()} />
+      {inviting && (
+        <InviteAcademicDialog
+          key={inviting}
+          open
+          affiliation={inviting}
+          onClose={() => setInviting(null)}
+          onSent={() => academics.refetch()}
+        />
+      )}
       {directoryForbidden ? (
         <Panel tone="info" size="sm">
           {TEXT.directoryNotAllowed}
@@ -275,6 +290,12 @@ export function GraduateSchoolAssignSupervisors({ caseId }: { caseId: string }) 
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [saving, setSaving] = useState(false);
   const [problem, setProblem] = useState('');
+  const [adding, setAdding] = useState<Affiliation | null>(null);
+  const [invited, setInvited] = useState<SentInvite[]>([]);
+  const [externals, setExternals] = useState<SentInvite[]>([]);
+  const capabilities = useSession().user?.access?.capabilities;
+  // Before access details load keep the options; the backend still checks the invite permission.
+  const canAdd = (kind: Affiliation) => (capabilities ? inviteScopes(capabilities, kind).length > 0 : true);
   const retry = useRef<{ fingerprint: string; key: string } | null>(null);
 
   const rule = requirements.data?.status === 'resolved' ? requirements.data : null;
@@ -385,7 +406,64 @@ export function GraduateSchoolAssignSupervisors({ caseId }: { caseId: string }) 
             )}
           </QueryView>
         </div>
+        {(canAdd('internal') || canAdd('external')) && (
+          <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-border pt-4">
+            <p className="text-caption text-fg-muted">{TEXT.notListed}</p>
+            <div className="flex flex-wrap gap-2">
+              {canAdd('internal') && (
+                <Button size="sm" variant="secondary" leftIcon="plus" onClick={() => setAdding('internal')}>
+                  {TEXT.addNew}
+                </Button>
+              )}
+              {canAdd('external') && (
+                <Button size="sm" variant="secondary" leftIcon="plus" onClick={() => setAdding('external')}>
+                  {TEXT.addExternal}
+                </Button>
+              )}
+            </div>
+          </div>
+        )}
       </Card>
+
+      {adding && (
+        <InviteAcademicDialog
+          key={adding}
+          open
+          affiliation={adding}
+          initialName={query.trim()}
+          onClose={() => setAdding(null)}
+          onSent={(invite) => {
+            const keep = (current: SentInvite[]) => [...current.filter((item) => item.email !== invite.email), invite];
+            if (adding === 'external') setExternals(keep);
+            else {
+              setInvited(keep);
+              directory.refetch();
+            }
+          }}
+        />
+      )}
+
+      {externals.length > 0 && (
+        <Panel tone="info" size="sm" title={TEXT.externalsTitle}>
+          <p>{TEXT.externalsText}</p>
+          <ul className="mt-2 list-disc pl-5">
+            {externals.map((item) => (
+              <li key={item.email}>{TEXT.invitedItem(item.name, item.email)}</li>
+            ))}
+          </ul>
+        </Panel>
+      )}
+
+      {invited.length > 0 && (
+        <Panel tone="info" size="sm" title={TEXT.invitedTitle}>
+          <p>{TEXT.invitedText}</p>
+          <ul className="mt-2 list-disc pl-5">
+            {invited.map((item) => (
+              <li key={item.email}>{TEXT.invitedItem(item.name, item.email)}</li>
+            ))}
+          </ul>
+        </Panel>
+      )}
 
       <Card padding="lg">
         <h2 className="mb-4 text-body font-semibold text-fg">{TEXT.teamTitle}</h2>

@@ -20,15 +20,31 @@ const scopeName = (scope: AccessScope, structure: AcademicStructure | null) => {
   return unit?.name ?? `${scope.kind[0]?.toUpperCase()}${scope.kind.slice(1)} ${scope.id.slice(0, 8)}`;
 };
 
+export interface SentInvite {
+  name: string;
+  email: string;
+}
+
+interface InviteAcademicDialogProps {
+  open: boolean;
+  onClose: () => void;
+  onSent?: (invite: SentInvite) => void;
+  /** Fix the affiliation (for example internal when adding a supervisor to a case). */
+  affiliation?: Affiliation;
+  /** Name to start with, such as what was typed in a search. */
+  initialName?: string;
+}
+
 /** Invite an internal academic (supervisor) or an external examiner into the directory. */
-export function InviteAcademicDialog({ open, onClose, onSent }: { open: boolean; onClose: () => void; onSent?: () => void }) {
+export function InviteAcademicDialog({ open, onClose, onSent, affiliation: fixed, initialName = '' }: InviteAcademicDialogProps) {
   const institutionId = useInstitutionId();
   const toast = useToast();
   const capabilities = useSession().user?.access?.capabilities ?? [];
-  const [affiliation, setAffiliation] = useState<Affiliation>('internal');
+  const [chosenAffiliation, setAffiliation] = useState<Affiliation>('internal');
+  const affiliation = fixed ?? chosenAffiliation;
   const scopes = inviteScopes(capabilities, affiliation);
   const [scope, setScope] = useState('');
-  const [name, setName] = useState('');
+  const [name, setName] = useState(initialName);
   const [email, setEmail] = useState('');
   const [academicTitle, setAcademicTitle] = useState('');
   const [specialization, setSpecialization] = useState('');
@@ -73,12 +89,12 @@ export function InviteAcademicDialog({ open, onClose, onSent }: { open: boolean;
       await inviteAcademic(institutionId, input, retry.current.key);
       retry.current = null;
       toast.success(TEXT.sent(name.trim()));
+      onSent?.({ name: name.trim(), email: email.trim().toLowerCase() });
       setName('');
       setEmail('');
       setAcademicTitle('');
       setSpecialization('');
       setOrganization('');
-      onSent?.();
       onClose();
     } catch (error) {
       setProblem(error instanceof Error ? error.message : TEXT.failed);
@@ -92,8 +108,8 @@ export function InviteAcademicDialog({ open, onClose, onSent }: { open: boolean;
       open={open}
       onClose={onClose}
       size="lg"
-      title={TEXT.title}
-      description={TEXT.description}
+      title={fixed === 'internal' ? TEXT.supervisorTitle : fixed === 'external' ? TEXT.externalTitle : TEXT.title}
+      description={fixed === 'internal' ? TEXT.supervisorDescription : fixed === 'external' ? TEXT.externalDescription : TEXT.description}
       footer={
         <>
           <Button variant="secondary" onClick={onClose} disabled={saving}>
@@ -106,18 +122,20 @@ export function InviteAcademicDialog({ open, onClose, onSent }: { open: boolean;
       }
     >
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-        <Select
-          label={TEXT.affiliation}
-          value={affiliation}
-          onChange={(event) => {
-            setAffiliation(event.target.value);
-            setScope('');
-          }}
-          options={[
-            { value: 'internal', label: TEXT.internal },
-            { value: 'external', label: TEXT.external },
-          ]}
-        />
+        {!fixed && (
+          <Select
+            label={TEXT.affiliation}
+            value={affiliation}
+            onChange={(event) => {
+              setAffiliation(event.target.value);
+              setScope('');
+            }}
+            options={[
+              { value: 'internal', label: TEXT.internal },
+              { value: 'external', label: TEXT.external },
+            ]}
+          />
+        )}
         <Select
           label={TEXT.scope}
           disabled={scopes.length === 0}
